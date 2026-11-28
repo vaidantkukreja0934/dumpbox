@@ -22,7 +22,9 @@ const {
 const vfsFixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dumpbox-smb-config-vfs-'));
 const streamsProbe = path.join(vfsFixtureDir, 'streams_xattr.so');
 const recycleProbe = path.join(vfsFixtureDir, 'recycle.so');
+fs.writeFileSync(streamsProbe, '');
 fs.writeFileSync(recycleProbe, '');
+process.env.DUMPBOX_TEST_VFS_STREAMS_PATH = streamsProbe;
 process.env.DUMPBOX_TEST_VFS_RECYCLE_PATH = recycleProbe;
 process.on('exit', () => {
   delete process.env.DUMPBOX_TEST_VFS_STREAMS_PATH;
