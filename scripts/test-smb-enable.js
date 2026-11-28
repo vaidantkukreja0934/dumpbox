@@ -155,6 +155,7 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
   process.env.DUMPBOX_TEST_HELPER_HOST_ACCOUNTS = 'alice';
 
   const det = smbEnable.detect();
+  const testSudoMethod = det.elevation.methods[0];
   check('detect: distro apt', det.os.pkgMgr === 'apt', JSON.stringify(det.os));
   check('detect: samba installed', det.smbSoftware.installed === true, JSON.stringify(det.smbSoftware));
   check('detect: version found', typeof det.smbSoftware.version === 'string' && det.smbSoftware.version.includes('4.19'), det.smbSoftware.version);
@@ -232,7 +233,7 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
   check('script: no apt-get when not requested', !noInstallScript.includes('apt-get install'));
 
   // ---- apply via stub runner (success) ----
-  const okApply = smbEnable.apply({ det, installDeps: false, sudoMethod: 'pkexec', confText });
+  const okApply = smbEnable.apply({ det, installDeps: false, sudoMethod: testSudoMethod, confText });
   check('apply: ok', okApply.ok === true, JSON.stringify(okApply));
   check('apply: steps recorded', okApply.out.steps.includes('share-config'), JSON.stringify(okApply.out.steps));
   check('apply: verify service', okApply.out.verify.service === 'active');
@@ -241,7 +242,7 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
 
   const journal = smbEnable.readJournal();
   check('journal: written with stage applied', journal && journal.stage === 'applied', JSON.stringify(journal));
-  check('journal: sudo method recorded', journal && journal.sudoMethod === 'pkexec');
+  check('journal: sudo method recorded', journal && journal.sudoMethod === testSudoMethod);
   check('journal: conf sha present', journal && typeof journal.confSha256 === 'string' && journal.confSha256.length === 64);
   check('journal: installDeps false', journal && journal.installDeps === false);
 
@@ -258,7 +259,7 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
   const dnfInstallStep = smbEnable.buildPlan(detDnf).steps.find(s => s.id === 'install-deps');
   check('plan: auto-install not offered on non-apt', dnfInstallStep && dnfInstallStep.supported === false && /No automatic install for dnf/.test(dnfInstallStep.detail), JSON.stringify(dnfInstallStep));
 
-  const okPkgs = smbEnable.apply({ det: detNoSamba, installDeps: true, sudoMethod: 'pkexec', confText });
+  const okPkgs = smbEnable.apply({ det: detNoSamba, installDeps: true, sudoMethod: testSudoMethod, confText });
   check('apply: packages + config applied', okPkgs.ok === true && okPkgs.packagesInstalled === true, JSON.stringify(okPkgs));
   const logAfter = fs.readFileSync(process.env.DUMPBOX_TEST_HELPER_LOG, 'utf8');
   const lastPkgs = logAfter.lastIndexOf('OP install-packages');
@@ -268,12 +269,12 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
   check('journal: packagesInstalled recorded', journalPkgs && journalPkgs.packagesInstalled === true, JSON.stringify(journalPkgs));
   check('apply: last attempt done', smbEnable.getLastEnableAttempt() && smbEnable.getLastEnableAttempt().state === 'done', JSON.stringify(smbEnable.getLastEnableAttempt()));
 
-  const failOs = smbEnable.apply({ det: detDnf, installDeps: true, sudoMethod: 'pkexec', confText });
+  const failOs = smbEnable.apply({ det: detDnf, installDeps: true, sudoMethod: testSudoMethod, confText });
   check('apply: non-apt auto-install refused', failOs.ok === false && /apt-based/.test(failOs.error) && failOs.stage === 'install-packages', JSON.stringify(failOs));
   check('apply: non-apt last attempt failed', smbEnable.getLastEnableAttempt() && smbEnable.getLastEnableAttempt().state === 'failed', JSON.stringify(smbEnable.getLastEnableAttempt()));
 
   process.env.DUMPBOX_TEST_HELPER_FAIL_INSTALL_PKGS = '1';
-  const failPkgs = smbEnable.apply({ det: detNoSamba, installDeps: true, sudoMethod: 'pkexec', confText });
+  const failPkgs = smbEnable.apply({ det: detNoSamba, installDeps: true, sudoMethod: testSudoMethod, confText });
   check('apply: package install failure surfaces', failPkgs.ok === false && /apt install failed/.test(failPkgs.error) && failPkgs.stage === 'install-packages', JSON.stringify(failPkgs));
   const logFail = fs.readFileSync(process.env.DUMPBOX_TEST_HELPER_LOG, 'utf8');
   const confCountBefore = (logAfter.match(/OP install-config/g) || []).length;
@@ -283,19 +284,19 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
 
   // ---- apply failure modes ----
   process.env.DUMPBOX_STUB_MODE = 'fail-service';
-  const failSvc = smbEnable.apply({ det, installDeps: false, sudoMethod: 'pkexec', confText });
+  const failSvc = smbEnable.apply({ det, installDeps: false, sudoMethod: testSudoMethod, confText });
   check('apply: service verification failure surfaces', failSvc.ok === false && /service state is 'inactive'/.test(failSvc.error), JSON.stringify(failSvc));
 
   process.env.DUMPBOX_STUB_MODE = 'fail-testparm';
-  const failTp = smbEnable.apply({ det, installDeps: false, sudoMethod: 'pkexec', confText });
+  const failTp = smbEnable.apply({ det, installDeps: false, sudoMethod: testSudoMethod, confText });
   check('apply: testparm verification failure surfaces', failTp.ok === false && /testparm/.test(failTp.error), JSON.stringify(failTp));
 
   process.env.DUMPBOX_STUB_MODE = 'no-done';
-  const noDone = smbEnable.apply({ det, installDeps: false, sudoMethod: 'pkexec', confText });
+  const noDone = smbEnable.apply({ det, installDeps: false, sudoMethod: testSudoMethod, confText });
   check('apply: missing completion marker surfaces', noDone.ok === false && /completion marker/.test(noDone.error), JSON.stringify(noDone));
 
   process.env.DUMPBOX_STUB_MODE = 'script-error';
-  const scrErr = smbEnable.apply({ det, installDeps: false, sudoMethod: 'pkexec', confText });
+  const scrErr = smbEnable.apply({ det, installDeps: false, sudoMethod: testSudoMethod, confText });
   check('apply: script error surfaces stderr', scrErr.ok === false && scrErr.error.includes('stub: apply failed badly'), JSON.stringify(scrErr));
 
   process.env.DUMPBOX_STUB_MODE = 'ok';
@@ -303,13 +304,13 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
   const badMethod = smbEnable.apply({ det, installDeps: false, sudoMethod: 'gksudo', confText });
   check('apply: unsupported method rejected', badMethod.ok === false && /elevation method/.test(badMethod.error), JSON.stringify(badMethod));
 
-  const refBinding = smbEnable.apply({ det, installDeps: false, sudoMethod: 'pkexec', confText, binding: [] });
+  const refBinding = smbEnable.apply({ det, installDeps: false, sudoMethod: testSudoMethod, confText, binding: [] });
   check('apply: refuses empty binding', refBinding.ok === false && /trusted network/.test(refBinding.error), JSON.stringify(refBinding));
 
   const savedHelperPath = process.env.DUMPBOX_TEST_HELPER_PATH;
   process.env.DUMPBOX_TEST_HELPER_PATH = path.join(work, 'no-such-helper');
   process.env.DUMPBOX_TEST_HELPER_FORCE_OK = '0';
-  const noHelperApply = smbEnable.apply({ det, installDeps: false, sudoMethod: 'pkexec', confText });
+  const noHelperApply = smbEnable.apply({ det, installDeps: false, sudoMethod: testSudoMethod, confText });
   check('apply: missing helper fails closed', noHelperApply.ok === false && /helper unavailable/.test(noHelperApply.error), JSON.stringify(noHelperApply));
   process.env.DUMPBOX_TEST_HELPER_PATH = savedHelperPath;
   process.env.DUMPBOX_TEST_HELPER_FORCE_OK = '1';
@@ -346,12 +347,12 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
     check('route: invalid sudoMethod 400', bad.status === 400 && bad.body.code === 'INVALID_SUDO_METHOD', `${bad.status} ${JSON.stringify(bad.body)}`);
 
     // Dynamic default trusted binding (loopback + LAN + Tailscale) enables cleanly.
-    const deny = await admin.request('POST', '/api/admin/smb/enable', { sudoMethod: 'pkexec', installDeps: false });
+    const deny = await admin.request('POST', '/api/admin/smb/enable', { sudoMethod: testSudoMethod, installDeps: false });
     check('route: default binding enable 200 ok', deny.status === 200 && deny.body.ok === true, `${deny.status} ${JSON.stringify(deny.body)}`);
 
     // Explicit loopback-only config resolves as trusted (with warning).
     await admin.request('PUT', '/api/admin/smb/config', { enabled: true, interfaces: ['127.0.0.1'], shareName: 'dumpbox' });
-    const loopback = await admin.request('POST', '/api/admin/smb/enable', { sudoMethod: 'pkexec', installDeps: false });
+    const loopback = await admin.request('POST', '/api/admin/smb/enable', { sudoMethod: testSudoMethod, installDeps: false });
     check('route: loopback-only enable allowed with warning', loopback.status === 200 && loopback.body.ok === true && Array.isArray(loopback.body.warnings) && loopback.body.warnings.length > 0, `${loopback.status} ${JSON.stringify(loopback.body)}`);
 
     const delta = await admin.request('PUT', '/api/admin/smb/config', { enabled: true, interfaces: ['127.0.0.1', '192.168.1.0/24'], shareName: 'dumpbox' });
@@ -363,12 +364,12 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
     check('route: wrong confirmation token rejected', wrongToken.status === 400 && wrongToken.body.code === 'SMB_PUBLIC_BINDING_CONFIRMATION_REQUIRED', `${wrongToken.status}`);
     const confirmed = await admin.request('PUT', '/api/admin/smb/config', { enabled: true, interfaces: ['192.168.1.0/24', '8.8.8.8'], shareName: 'dumpbox', confirmPublicBinding: true, confirmPublicBindingToken: publicCfg.body.confirmationToken });
     check('route: exact confirmation allows public config save', confirmed.status === 200, `${confirmed.status} ${JSON.stringify(confirmed.body)}`);
-    const denyPublic = await admin.request('POST', '/api/admin/smb/enable', { sudoMethod: 'pkexec', installDeps: false });
+    const denyPublic = await admin.request('POST', '/api/admin/smb/enable', { sudoMethod: testSudoMethod, installDeps: false });
     check('route: public entry refused at enable 409', denyPublic.status === 409 && denyPublic.body.code === 'NETWORK_NOT_TRUSTED', `${denyPublic.status} ${JSON.stringify(denyPublic.body)}`);
 
     await admin.request('PUT', '/api/admin/smb/config', { enabled: true, interfaces: ['127.0.0.1', '192.168.1.0/24'], shareName: 'dumpbox' });
 
-    const enable = await admin.request('POST', '/api/admin/smb/enable', { sudoMethod: 'pkexec', installDeps: false });
+    const enable = await admin.request('POST', '/api/admin/smb/enable', { sudoMethod: testSudoMethod, installDeps: false });
     check('route: enable 200 ok', enable.status === 200 && enable.body.ok === true, `${enable.status} ${JSON.stringify(enable.body)}`);
     check('route: enable returns enableState', enable.body.enableState && enable.body.enableState.stage === 'applied');
 
