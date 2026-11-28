@@ -16,7 +16,7 @@ jobs:
     name: Server ZIP and checksums
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: '22.23.3'
@@ -59,7 +59,7 @@ jobs:
     name: Linux client (AppImage primary + .deb) and checksums
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: '22.23.3'
