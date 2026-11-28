@@ -134,7 +134,9 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
     { name: 'eth0', addresses: [{ family: 'IPv4', address: '192.168.1.5', internal: false }] },
   ];
   const passwdFixture = path.join(work, 'passwd');
-  fs.writeFileSync(passwdFixture, 'root:x:0:0:root:/root:/bin/bash\nalice:x:1000:1000::/srv/users/alice:/bin/bash\nbob:x:1001:1001::/srv/users/bob:/bin/bash\n');
+  const fixtureUid = typeof process.getuid === 'function' ? process.getuid() : 1000;
+  const fixtureGid = typeof process.getgid === 'function' ? process.getgid() : 1000;
+  fs.writeFileSync(passwdFixture, `root:x:0:0:root:/root:/bin/bash\nalice:x:${fixtureUid}:${fixtureGid}::/srv/users/alice:/bin/bash\nbob:x:1001:1001::/srv/users/bob:/bin/bash\n`);
 
   // ---- detection (fixture) ----
   const saved = { ...process.env };
