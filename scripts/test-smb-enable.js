@@ -76,7 +76,7 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
       DUMPBOX_TEST_SMB_MAIN_CONF: mainConf,
       DUMPBOX_TEST_SMB_INCLUDES_DIR: includesDir,
       DUMPBOX_TEST_OS_RELEASE_PATH: osRelease,
-      DUMPBOX_TEST_SMB_DAEMONS: '/usr/sbin/smbd',
+      DUMPBOX_TEST_SMB_DAEMONS: process.env.DUMPBOX_TEST_SMB_DAEMONS || '/usr/sbin/smbd',
       DUMPBOX_TEST_SYSTEMCTL_PRESENT: '1',
       DUMPBOX_TEST_HOST_INTERFACES: process.env.DUMPBOX_TEST_HOST_INTERFACES || '',
       DUMPBOX_TEST_PASSWD_PATH: process.env.DUMPBOX_TEST_PASSWD_PATH || '',
@@ -123,8 +123,10 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
   const mainConf = path.join(work, 'smb.conf');
   const includesDir = work;
   const osRelease = path.join(work, 'os-release');
+  const smbdPath = path.join(work, 'smbd');
   fs.writeFileSync(mainConf, '[global]\n   workgroup = WORKGROUP\n');
   fs.writeFileSync(osRelease, 'NAME="Linux Mint"\nID=linuxmint\nID_LIKE=ubuntu\n');
+  fs.writeFileSync(smbdPath, '#!/bin/sh\nexit 0\n', { mode: 0o755 });
   fs.writeFileSync(confPath, '# fixture conf\n');
   const stub = path.join(ROOT, 'scripts/fixtures/smb-enable-runner-stub.js');
   const hostIfaces = [
@@ -140,7 +142,7 @@ async function bootServer({ confPath, mainConf, includesDir, osRelease, mode } =
   process.env.DUMPBOX_TEST_SMB_CONF_PATH = confPath;
   process.env.DUMPBOX_TEST_SMB_MAIN_CONF = mainConf;
   process.env.DUMPBOX_TEST_SMB_INCLUDES_DIR = includesDir;
-  process.env.DUMPBOX_TEST_SMB_DAEMONS = '/usr/sbin/smbd';
+  process.env.DUMPBOX_TEST_SMB_DAEMONS = smbdPath;
   process.env.DUMPBOX_TEST_SYSTEMCTL_PRESENT = '1';
   process.env.DUMPBOX_TEST_SMB_RUNNER = stub;
   process.env.DUMPBOX_TEST_HOST_INTERFACES = JSON.stringify(hostIfaces);
