@@ -59,6 +59,8 @@ function makeClient(base) {
   // Point it at a fixture where both test SMB users map to the real process
   // account (which owns the disposable storage tree), so generation succeeds.
   const passwdPath = path.join(root, 'passwd');
+  const smbdPath = path.join(root, 'smbd');
+  fs.writeFileSync(smbdPath, '#!/bin/sh\nexit 0\n', { mode: 0o700 });
   const me = os.userInfo();
   fs.writeFileSync(passwdPath,
     `smbadmin:*:${me.uid}:${me.gid}::/home/${me.username}:/bin/bash\n` +
@@ -73,7 +75,10 @@ function makeClient(base) {
       DUMPBOX_SESSION_SECRET: crypto.randomBytes(48).toString('base64url'),
       DUMPBOX_SMB_RUN_USER: os.userInfo().username,
       DUMPBOX_TEST_PASSWD_PATH: passwdPath,
+      DUMPBOX_TEST_SMB_DAEMONS: smbdPath,
+      DUMPBOX_TEST_SYSTEMCTL_PRESENT: '1',
       DUMPBOX_TEST_SMB_MAIN_CONF: mainConfPath,
+      DUMPBOX_TEST_SMB_RUNNER: path.join(ROOT, 'scripts/fixtures/smb-enable-runner-stub.js'),
       DUMPBOX_TEST_HELPER_PATH: path.join(ROOT, 'backend/helper/dumpbox-smb-helper'),
       DUMPBOX_TEST_HELPER_FORCE_OK: '1',
       DUMPBOX_TEST_HELPER_SPAWN: path.join(ROOT, 'scripts/fixtures/smb-helper-spawn-stub.js'),
