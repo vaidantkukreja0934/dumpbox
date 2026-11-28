@@ -46,9 +46,9 @@ const smbController = require(path.join(ROOT, 'backend/core/smb-controller'));
 const { placeGlobalInclude } = require(path.join(ROOT, 'backend/core/smb-include'));
 const { resolveSambaRunAccount } = require(path.join(ROOT, 'backend/core/smb-account'));
 
-const MAIN_CONF = '/etc/samba/smb.conf';
-const INCLUDES_DIR = '/etc/samba/smb.conf.d';
-const FRAGMENT_PATH = path.join(INCLUDES_DIR, 'dumpbox.conf');
+const MAIN_CONF = process.env.DUMPBOX_TEST_SMB_MAIN_CONF || '/etc/samba/smb.conf';
+const INCLUDES_DIR = process.env.DUMPBOX_TEST_SMB_INCLUDES_DIR || '/etc/samba/smb.conf.d';
+const FRAGMENT_PATH = process.env.DUMPBOX_TEST_SMB_CONF_PATH || path.join(INCLUDES_DIR, 'dumpbox.conf');
 const INCLUDE_PREFIX = 'include = ';
 
 function cliRunUserOverride() {

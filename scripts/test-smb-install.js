@@ -132,14 +132,26 @@ check('--from-db dry run derives accounts from a temporary DumpBox database', ()
     db.exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT NOT NULL)');
     db.prepare('INSERT INTO users (id, username) VALUES (?, ?)').run(1, 'testuser');
     db.close();
-    const fragment = '/etc/samba/smb.conf.d/dumpbox.conf';
+    const includesDir = path.join(dir, 'smb.conf.d');
+    const mainConfPath = path.join(dir, 'smb.conf');
+    const fragment = path.join(includesDir, 'dumpbox.conf');
+    const testBin = path.join(dir, 'bin');
+    fs.mkdirSync(includesDir, { recursive: true });
+    fs.mkdirSync(testBin);
+    fs.writeFileSync(mainConfPath, '[global]\n   workgroup = WORKGROUP\n', 'utf8');
+    fs.writeFileSync(fragment, '[dumpbox]\n   path = /tmp/dumpbox-before-test\n', { mode: 0o600 });
+    fs.writeFileSync(path.join(testBin, 'testparm'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
     const before = fs.statSync(fragment).mtimeMs;
     const env = {
       ...process.env,
+      PATH: `${testBin}:${process.env.PATH || ''}`,
       DUMPBOX_DATA_DIR: dir,
       DUMPBOX_STORAGE_DIR: storageDir,
       DUMPBOX_TEST_DB_PATH: dbPath,
       DUMPBOX_TEST_PASSWD_PATH: passwdPath,
+      DUMPBOX_TEST_SMB_MAIN_CONF: mainConfPath,
+      DUMPBOX_TEST_SMB_INCLUDES_DIR: includesDir,
+      DUMPBOX_TEST_SMB_CONF_PATH: fragment,
     };
     const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/prod-smb-apply.js'), '--from-db'], { encoding: 'utf8', env });
     assert.equal(result.status, 0, `dry run failed: ${result.stderr}\n${result.stdout}`);

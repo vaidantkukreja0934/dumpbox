@@ -361,7 +361,7 @@ cd9133eb2147403e1bb918f52c8be1d984ffa6cc6fb4fec53513278440416160  ./scripts/inst
 c4f53171d8ba7baea728022ef300467f184bb57c06cbddee91ab4cd1e0b2f498  ./scripts/migrate-smb-logical-layout.js
 78176c95e6697a2d0d6b58a8c6a978ef940892455e4fe29b9ada1c3f2f91ae53  ./scripts/preflight-upgrade.js
 ff159501fded8b8fdbb933d9be2199f930630febad16606187be2d619a447928  ./scripts/privacy-scan.sh
-89f93e6c0dc2a0ab6d94093ff9315378d0d260b339c38783d4022dc3c736eb9f  ./scripts/prod-smb-apply.js
+69febdde685cf716080c0580449f90c696aaec983ed7473787f3683171fcab66  ./scripts/prod-smb-apply.js
 7de17ab5f60f35a58b73cab98a49a874ee12fc0f1a69aae3ea580891da400b16  ./scripts/prod-smb-deploy.sh
 1930bc90d83b78a53bd1c78c777a226e3b3186575a0a0268f3c47bb0fa5e1b6c  ./scripts/quota-reservation-worker.js
 11b38cad5bccbb317f581f63df1608e57a4f920d872ec4b5f4e4331db41bcbda  ./scripts/set-smb-interfaces.js
@@ -433,7 +433,7 @@ e364de8341bf71e9f619588bf9a7dff664e11d197d2ab3e31ba2c5fb18b26a2e  ./scripts/test
 9a6ea5e88175dcda8ec1e817c521a2296a095ebcd0e8e1ba23eb16c629eec670  ./scripts/test-smb-helper.sh
 6525b078b9bc78751732ec92590cba7255078da1c88eb5958931f11183e7f5f0  ./scripts/test-smb-include-helper.sh
 3985b4238bf912714fd26c3e2043f99698f5e41a97846a59c93ddd233e4c0c12  ./scripts/test-smb-include.js
-2ff40471a5df8f06211336e4f03b3592c9c41ae4db53946daf90fed8b1a27887  ./scripts/test-smb-install.js
+8dd4d41b9eef4ce95205b894e2e79d2910d54efa07c814d4b02c65ab355bbcd3  ./scripts/test-smb-install.js
 2e4939eb151a700a95bf458d330339fbf9d669ac72dc839186ac951941035b38  ./scripts/test-smb-interface-safety.js
 c0651deb7cf40cf2fd4667e3038bc31ddbb27c7f49a0d6643f9978fbd327aa12  ./scripts/test-smb-interfaces.js
 7aaf1b022ac4f3cdbb42390c2e725b125e3830ea380b4b36fae50df498ccc2af  ./scripts/test-smb-provision.js
