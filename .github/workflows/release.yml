@@ -48,7 +48,7 @@ jobs:
           (cd release && sha256sum "dumpbox-server-${{ inputs.version }}.zip" > SHA256SUMS)
           (cd release && sha256sum -c SHA256SUMS)
       - name: Upload artifact for manual review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dumpbox-server-${{ inputs.version }}
           path: |
@@ -140,7 +140,7 @@ jobs:
              "server-artifact/dumpbox-server-${{ inputs.version }}.zip" verify/
           (cd verify && sha256sum -c ../SHA256SUMS)
       - name: Upload artifacts for manual review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dumpbox-client-${{ inputs.version }}
           path: |
