@@ -58,5 +58,5 @@ enable `DUMPBOX_ALLOW_REMOTE_SETUP=1` to skip this.
 - Using Docker bridge `ports: 3070:3070` with the generic bundle: the container
   then sees the Docker gateway as the client address, and first-run setup and
   login are correctly rejected. Use host networking or a TLS proxy.
-- Claiming that the UmbrelOS app is tested — it is prepared but not device
-  verified. See [UmbrelOS installation](UMBREL-INSTALL.md).
+- Claiming platform compatibility without evidence from a supported host; see
+  [Platform support](PLATFORM-SUPPORT.md).

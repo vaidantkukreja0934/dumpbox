@@ -84,18 +84,19 @@ in writing by the owner.
 - [x] `RELEASE-NOTES.md` describes user-visible changes, known limitations and
       installation pointers without private details.
 - [x] The intended release tag name is `v1.0.0`; the tag has not been created.
-- [x] No claim says Fedora, Arch, Pop!_OS, UmbrelOS or a second machine was
-      tested when it was not. See `docs/PLATFORM-MATRIX.md`.
+- [x] No claim says Fedora, Arch, Pop!_OS or a second machine was tested when
+      it was not. See `docs/PLATFORM-MATRIX.md`.
 
 ## 5. Repository setup (owner action)
 
-These steps require the owner's GitHub account. The owner and repository URL
-are not invented here.
+The public repository is
+`https://github.com/vaidantkukreja0934/dumpbox` under owner
+`vaidantkukreja0934`.
 
-- [ ] Create the public repository named `dumpbox` under the owner's account
-      or organisation.
+- [x] The public repository named `dumpbox` exists under the owner's account.
 - [ ] Confirm the licence shown by GitHub is MIT.
-- [ ] Confirm the default branch name and branch protection settings.
+- [x] Confirm the default branch name (`main`) and its active ruleset
+      (`Protect main (DumpBox 1.0.0)`, id `28309659`).
 - [ ] Push the approved commit.
 - [ ] Confirm `.github/workflows/ci.yml`, `security.yml` and `release.yml` are
       present and their first runs pass.
@@ -123,7 +124,7 @@ are not invented here.
 
 Do not do any of these without a separate, explicit decision:
 
-- Submit DumpBox to the Umbrel Store or any other app store.
+- Submit DumpBox to any app store.
 - Copy artefacts to a USB drive or other removable media.
 - Publish a Docker image to a registry.
 - Announce the release on social media or mailing lists.

@@ -1,37 +1,84 @@
 version: 2
 updates:
+  # Root npm package: only sanitize-html is declared here. Tiptap packages are
+  # declared in /frontend; root-lock PRs for them are obsolete and ignored.
   - package-ecosystem: npm
-    directory: /
+    directory: "/"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+      day: monday
+      time: "05:00"
+    open-pull-requests-limit: 2
     labels: ["dependencies"]
+    ignore:
+      - dependency-name: "@tiptap/*"
+
   - package-ecosystem: npm
-    directory: /frontend
+    directory: "/frontend"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+      day: monday
+      time: "05:00"
+    open-pull-requests-limit: 3
     labels: ["dependencies"]
+    groups:
+      tiptap:
+        patterns:
+          - "@tiptap/*"
+      tauri-js:
+        patterns:
+          - "@tauri-apps/*"
+
   - package-ecosystem: npm
-    directory: /native
+    directory: "/native"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+      day: monday
+      time: "05:00"
+    open-pull-requests-limit: 2
     labels: ["dependencies"]
+    groups:
+      tauri-js:
+        patterns:
+          - "@tauri-apps/*"
+
   - package-ecosystem: cargo
-    directory: /native/src-tauri
+    directory: "/native/src-tauri"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+      day: monday
+      time: "05:00"
+    open-pull-requests-limit: 3
     labels: ["dependencies", "rust"]
+    groups:
+      tauri-rs:
+        patterns:
+          - "tauri"
+          - "tauri-*"
+
   - package-ecosystem: cargo
-    directory: /native/transport
+    directory: "/native/transport"
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+      day: monday
+      time: "05:00"
+    open-pull-requests-limit: 3
     labels: ["dependencies", "rust"]
+    groups:
+      routine:
+        update-types:
+          - minor
+          - patch
+
   - package-ecosystem: github-actions
-    directory: /
+    directory: "/"
     schedule:
       interval: weekly
+      day: monday
+      time: "05:00"
+    open-pull-requests-limit: 3
     labels: ["dependencies", "ci"]
+    groups:
+      actions:
+        patterns:
+          - "actions/*"

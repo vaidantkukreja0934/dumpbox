@@ -26,7 +26,7 @@ self-hosted service is only as secure as its host, network and passwords.
   working. Both archives are plaintext and must be stored privately — see
   [Backup and restore](BACKUP-RESTORE.md).
 - WebDAV uses device tokens, and its credentials should only travel over HTTPS.
-  The Umbrel/proxy template whitelists only the narrow WebDAV path.
+  A TLS reverse proxy can expose only the narrow WebDAV path.
 
 ## What you must do
 

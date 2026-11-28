@@ -91,7 +91,7 @@ check('release package carries scripts and docs', () => {
     assert.ok(fs.existsSync(path.join(ROOT, doc)), `${doc} missing`);
   }
   has(read('docs/SMB-INSTALLATION.md'), 'setup-smb.sh', 'install doc covers setup');
-  has(read('docs/PLATFORM-MATRIX.md'), 'UmbrelOS', 'platform limitation documented');
+  has(read('docs/PLATFORM-MATRIX.md'), 'Linux', 'platform support documented');
 });
 
 check('clean-install DB derivation is read-only and credential-free', () => {

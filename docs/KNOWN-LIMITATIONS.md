@@ -18,8 +18,6 @@ They are listed plainly so you can decide whether dumpbox fits your needs.
   loopback, so it is **Linux-only**. Docker Desktop on macOS/Windows is not
   equivalent; those hosts need the bridge-mode variant with a TLS proxy.
 - ARM64 server images are prepared but not verified on physical hardware.
-- The UmbrelOS app is **prepared, not submitted and not device-tested**. No
-  claim of UmbrelOS compatibility is made.
 - The primary desktop download is a Linux x86_64 AppImage built from the
   included source, with an additional Debian `.deb` package. Both need
   WebKitGTK 4.1 and GTK 3 on the target system; the AppImage does not fully
@@ -57,5 +55,5 @@ They are listed plainly so you can decide whether dumpbox fits your needs.
 
 Where this project says a feature is verified, that means it was tested on the
 development host or in a disposable container/environment. It does not mean it
-was tested on every distribution or on real UmbrelOS hardware. See
+was tested on every distribution or on real hardware. See
 [Platform support](PLATFORM-SUPPORT.md) for the evidence classification.

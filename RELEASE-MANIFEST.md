@@ -27,11 +27,13 @@ metadata. It is licensed under MIT; the former GPL-3.0-only dependency and
 licences and the evidence are recorded in `docs/THIRD-PARTY-NOTICES.md` and
 `docs/LICENSE-DECISION.md`.
 
-The snapshot is published from a clean Git repository with a tagged commit. The
-client packages were rebuilt from this source tree with recorded commands and
-locked dependencies, and their embedded webview assets match the bundled
-frontend build. Byte-for-byte reproducibility and clean-host install tests are
-not claimed; see `docs/reference/CLIENT-PROVENANCE.md`.
+The public source snapshot is maintained in
+`https://github.com/vaidantkukreja0934/dumpbox`; the intended release commit will
+be tagged `v1.0.0` when the release is published. The client packages were
+rebuilt from this source tree with recorded commands and locked dependencies,
+and their embedded webview assets match the bundled frontend build. Byte-for-byte
+reproducibility and clean-host install tests are not claimed; see
+`docs/reference/CLIENT-PROVENANCE.md`.
 
 The public `SHA256SUMS` asset is generated from `release/SHA256SUMS` and covers
 exactly the three binary packages. Verify them before use with:
@@ -40,5 +42,6 @@ exactly the three binary packages. Verify them before use with:
 sha256sum -c SHA256SUMS
 ```
 
-Repository owner and URL are determined by the authenticated GitHub account at
-publication time and are not asserted here.
+The public source repository is
+`https://github.com/vaidantkukreja0934/dumpbox` under owner
+`vaidantkukreja0934`. The official 1.0.0 release has not been published.

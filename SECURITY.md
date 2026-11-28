@@ -47,5 +47,5 @@
 ## Scope
 
 This policy covers the DumpBox application source. The host environment
-(firewall, SSH, Samba, Docker/Umbrel deployment, VPN) is the operator's
+(firewall, SSH, Samba, Docker deployment, VPN) is the operator's
 responsibility; guidance is in the documentation under `docs/`.

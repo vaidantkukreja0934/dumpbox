@@ -18,9 +18,6 @@ data/
 storage/
 local-files/
 
-# Umbrel app template: placeholder data directories are part of the template
-!deploy/umbrel/app-template/data/
-!deploy/umbrel/app-template/data/storage/
 .session-secret
 *.db
 *.db-wal

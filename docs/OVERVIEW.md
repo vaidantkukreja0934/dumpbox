@@ -13,7 +13,7 @@ different jobs:
 | --- | --- | --- |
 | What it is | The place your files live | A desktop window that talks to a server |
 | Where it runs | One central Linux computer, always on | Each person's own computer |
-| Installs Docker? | Uses Docker on Linux (or runs as an UmbrelOS app) | No |
+| Installs Docker? | Uses Docker on Linux (generic Linux bundle) | No |
 | Starts a server? | Yes — it *is* the server | Never |
 | Needs to be installed on every device? | No, just one | Yes, on each desktop you want the app on |
 | Can be used without the other? | Yes — the browser works on its own | No — it needs an existing server |

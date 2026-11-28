@@ -19,7 +19,6 @@ separate documentation website; every page is a Markdown file in this folder.
 | --- | --- |
 | Run the server on an ordinary Linux machine (supported) | [Server installation](SERVER-INSTALL.md) |
 | Install the desktop client | [Desktop client installation](CLIENT-INSTALL.md) |
-| Run the server on UmbrelOS (prepared, not device-tested) | [UmbrelOS installation](UMBREL-INSTALL.md) |
 | Reach a server from another device | [Remote access](REMOTE-ACCESS.md) |
 
 ## Set it up

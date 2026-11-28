@@ -4,7 +4,7 @@
 
 | Requirement | Detail |
 | --- | --- |
-| Operating system | Linux x86_64 (amd64). Generic Linux Docker deployment or UmbrelOS. |
+| Operating system | Linux x86_64 (amd64), using the generic Linux Docker deployment. |
 | Docker | Engine 24+ and Compose v2 for the generic Linux bundle. |
 | Memory | Roughly 2 GB free RAM for the server plus space for your files. |
 | Disk | About 2 GB free for the image build, plus room for stored files and backups. |
@@ -13,13 +13,9 @@
 
 The generic Linux bundle uses Docker **host networking** bound to `127.0.0.1`.
 That means it is Linux-only and is not equivalent to Docker Desktop on macOS or
-Windows. Those hosts need the bridge-mode/Portainer variant with a TLS proxy;
-see [Server distribution](SERVER-DISTRIBUTION.md). ARM64 server images are
-prepared but have not been verified on physical hardware.
-
-**UmbrelOS:** a package template is prepared for umbrelOS 2.0.x on amd64 and
-arm64, but it is **not submitted and not device-verified**. See
-[UmbrelOS installation](UMBREL-INSTALL.md).
+Windows. Those hosts need the portable Compose example with a loopback-published
+bridge port and a TLS proxy; see [Docker reference](DOCKER.md). ARM64 server
+images are prepared but have not been verified on physical hardware.
 
 ## Desktop client
 
@@ -56,4 +52,4 @@ Where this documentation says something is "verified", it means one of:
 - **Not tested** — no evidence; stated as a limitation.
 
 We never treat a configuration check as a successful install, and we do not
-claim UmbrelOS compatibility without an actual UmbrelOS device.
+claim compatibility with a platform that has not been tested.

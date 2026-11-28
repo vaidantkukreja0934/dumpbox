@@ -141,7 +141,7 @@ the sink. Do not weaken a control just to silence a scanner.
 
 ## What the suite does not prove
 
-- It does not test a clean install on Fedora, Arch, Pop!_OS or UmbrelOS.
+- It does not test a clean install on Fedora, Arch or Pop!_OS.
 - It does not test a real SMB client, a real WebDAV client or a phone.
 - It does not test the AppImage or `.deb` on a second machine.
 - It does not replace the owner's manual acceptance run.

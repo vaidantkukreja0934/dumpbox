@@ -93,8 +93,7 @@ Only expose these publicly through HTTPS or a tunnel; see
 The repository also contains a **manual, source-level install** (Node/npm and a
 systemd user unit) intended for developers. It is not the supported path for
 new users; see [Installation reference](INSTALLATION.md) and
-[Docker reference](DOCKER.md) if you need it. UmbrelOS is prepared but not
-device-tested — see [UmbrelOS installation](UMBREL-INSTALL.md).
+[Docker reference](DOCKER.md) if you need it.
 
 ## If something goes wrong
 
