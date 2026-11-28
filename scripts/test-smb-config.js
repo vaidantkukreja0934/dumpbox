@@ -24,10 +24,10 @@ const streamsProbe = path.join(vfsFixtureDir, 'streams_xattr.so');
 const recycleProbe = path.join(vfsFixtureDir, 'recycle.so');
 fs.writeFileSync(streamsProbe, '');
 fs.writeFileSync(recycleProbe, '');
-process.env.DUMPBOX_TEST_VFS_STREAMS_PATH = streamsProbe;
+process.env.DUMPBOX_TEST_VFS_STREAMS_XATTR_PATH = streamsProbe;
 process.env.DUMPBOX_TEST_VFS_RECYCLE_PATH = recycleProbe;
 process.on('exit', () => {
-  delete process.env.DUMPBOX_TEST_VFS_STREAMS_PATH;
+  delete process.env.DUMPBOX_TEST_VFS_STREAMS_XATTR_PATH;
   delete process.env.DUMPBOX_TEST_VFS_RECYCLE_PATH;
   fs.rmSync(vfsFixtureDir, { recursive: true, force: true });
 });
@@ -114,7 +114,7 @@ assert.ok(shared.text.includes('recycle:repository = /tmp/dumpbox-storage/.recyc
 // tree, and a fresh share name lets clients drop a stale cached definition.
 {
   fs.writeFileSync(streamsProbe, '');
-  process.env.DUMPBOX_TEST_VFS_STREAMS_PATH = streamsProbe;
+  process.env.DUMPBOX_TEST_VFS_STREAMS_XATTR_PATH = streamsProbe;
   const text = shared.text;
   assert.ok(text.includes('vfs objects = streams_xattr recycle'), 'Apple streams_xattr + recycle chain emitted');
   assert.ok(text.includes('[dumpbox-files-alice]'), 'fresh client share name for alice');
@@ -127,7 +127,7 @@ assert.ok(shared.text.includes('recycle:repository = /tmp/dumpbox-storage/.recyc
   assert.ok(aliasBlock.includes('read only = no'), 'alias share is writable');
   assert.ok(aliasBlock.includes('valid users = alice'), 'alias share keeps authentication');
   fs.unlinkSync(streamsProbe);
-  delete process.env.DUMPBOX_TEST_VFS_STREAMS_PATH;
+  delete process.env.DUMPBOX_TEST_VFS_STREAMS_XATTR_PATH;
 }
 
 const writable = buildPerUserSmbConf({ ...sharedBase, sharedFolders: [
