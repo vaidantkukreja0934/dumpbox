@@ -1,12 +1,16 @@
 # DumpBox — Third-Party Notices & Dependency License Inventory
 
-Complete offline inventory of every package installed from the npm lockfiles and
-every Rust crate in the locked Cargo dependency graph. licence texts are reproduced
-in `docs/THIRD-PARTY-LICENSE-TEXTS.md`. Both files ship in the source archive,
+Complete offline inventory of packages installed from the npm lockfiles and
+Rust crates in the locked Cargo dependency graph, including first-party roots.
+Available third-party licence texts are reproduced in
+`docs/THIRD-PARTY-LICENSE-TEXTS.md`. Both files ship in the source archive,
 the server ZIP and the Debian client package.
 
 DumpBox itself is licensed under the **MIT License**; the full text is at the
 repository root (`LICENSE`). Third-party packages keep their own licences.
+Rows marked `First-party Rust code` are repository-owned and covered by
+the root licence. They are included for build-graph completeness, not as
+third-party attributions.
 
 ## Packages
 
@@ -205,7 +209,7 @@ repository root (`LICENSE`). Third-party packages keep their own licences.
 | buffer | 5.7.1 | MIT | Backend (server) | [text](#caf96060dc6d) |
 | buffer | 6.0.3 | MIT | Backend (server) | [text](#caf96060dc6d) |
 | buffer-crc32 | 1.0.0 | MIT | Backend (server) | [text](#696568bf81c2) |
-| busboy | 1.6.0 | UNDECLARED | Backend (server) | [text](#d06b5d27bbbb) |
+| busboy | 1.6.0 | MIT | Backend (server) | [text](#d06b5d27bbbb) |
 | bytes | 3.1.2 | MIT | Backend (server) | [text](#811223f2d339) |
 | call-bind-apply-helpers | 1.0.2 | MIT | Backend (server) | [text](#3df72862fb6d) |
 | call-bound | 1.0.4 | MIT | Backend (server) | [text](#3df72862fb6d) |
@@ -458,7 +462,7 @@ repository root (`LICENSE`). Third-party packages keep their own licences.
 | source-map-js | 1.2.2 | BSD-3-Clause | Backend (server), Frontend (web client) | [text](#6ead954f9672) |
 | statuses | 2.0.2 | MIT | Backend (server) | [text](#bc11a2b203c7) |
 | std-env | 4.3.0 | MIT | Backend (server), Frontend (web client) | [text](#f7673e959327) |
-| streamsearch | 1.1.0 | UNDECLARED | Backend (server) | [text](#7c28463b739e) |
+| streamsearch | 1.1.0 | MIT | Backend (server) | [text](#7c28463b739e) |
 | streamx | 2.28.1 | MIT | Backend (server) | [text](#534b9a28dc55) |
 | string_decoder | 1.1.1 | MIT | Backend (server) | [text](#4f8ade273d40) |
 | string_decoder | 1.3.0 | MIT | Backend (server) | [text](#4f8ade273d40) |
@@ -614,8 +618,8 @@ repository root (`LICENSE`). Third-party packages keep their own licences.
 | rust:dpi | 0.1.2 | Apache-2.0 AND MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:dtoa | 1.0.11 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:dtoa-short | 0.3.5 | MPL-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:dumpbox-native | 1.0.0 | UNDECLARED | Desktop (Rust) | identifier unavailable |
-| rust:dumpbox-native-transport | 0.1.0 | UNDECLARED | Desktop (Rust) | identifier unavailable |
+| rust:dumpbox-native | 1.0.0 | MIT (project) | First-party Rust code | Project source; see root `LICENSE` |
+| rust:dumpbox-native-transport | 0.1.0 | MIT (project) | First-party Rust code | Project source; see root `LICENSE` |
 | rust:dunce | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:dyn-clone | 1.0.20 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:embed_plist | 1.2.2 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
@@ -1039,5 +1043,5 @@ repository root (`LICENSE`). Third-party packages keep their own licences.
 
 - The former `better-sqlite3-session-store@0.1.0` (GPL-3.0-only) dependency was replaced by a project-owned MIT session store with identical schema and behaviour.
 - The former `html-to-docx@1.8.0` chain (which pulled in `virtual-dom` → `error@4.4.0`, with no published copyright notice) was replaced by a project-owned MIT converter using the MIT `docx` and `htmlparser2` packages. DOCX export is preserved.
-- No GPL/AGPL-only dependency remains in the shipped runtime or build graph; all npm dependencies are MIT/BSD/ISC/Apache/Unlicense/OFL compatible with the project MIT licence.
+- Package licence identifiers are listed individually above. No third-party licence is inferred from DumpBox's MIT licence; bundled licence texts are reproduced below when present in the package.
 

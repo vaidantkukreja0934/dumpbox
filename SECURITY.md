@@ -1,4 +1,4 @@
-# Security Policy (dumpbox)
+# Security Policy (DumpBox)
 
 ## Supported versions
 
@@ -8,9 +8,11 @@
 
 ## Reporting a vulnerability
 
-- **Do not open a public issue** for security defects. Use GitHub's private
-  vulnerability reporting on this repository, or contact the maintainers
-  privately through the channel linked from the README.
+- **Do not open a public issue** for security defects. Use this repository's
+  GitHub private vulnerability reporting feature through **Security → Report a
+  vulnerability**. The maintainers must enable and verify this feature in the
+  repository settings before public release. No alternate private contact
+  address is published.
 - Include affected version(s), reproduction steps, and impact; state whether
   the issue is exploitable without an account.
 - **Never include real credentials, cookies, tokens, `.env` contents, personal
@@ -44,6 +46,6 @@
 
 ## Scope
 
-This policy covers the dumpbox application source. The host environment
+This policy covers the DumpBox application source. The host environment
 (firewall, SSH, Samba, Docker/Umbrel deployment, VPN) is the operator's
-responsibility; guidance is in the documentation and the engineering reports.
+responsibility; guidance is in the documentation under `docs/`.

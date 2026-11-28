@@ -1,8 +1,9 @@
 # Publication checklist — DumpBox 1.0.0
 
-This is the final publication gate for DumpBox 1.0.0. It records the checks
-performed before publication and the owner-approved steps. No package has been
-submitted to any store or copied to removable media.
+This is the final publication gate for DumpBox 1.0.0. It records verified
+pre-publication checks and owner actions. Unchecked owner actions remain
+pending. No package has been submitted to any store or copied to removable
+media.
 
 Do not start until every **blocker** below is resolved or explicitly accepted
 in writing by the owner.
@@ -18,12 +19,15 @@ in writing by the owner.
       recorded assets `main-C1zTDRGl.js` and `Notes-CKJ9bMJn.js`.
       `SHA256SUMS` matches the final packages. See
       [Client provenance](reference/CLIENT-PROVENANCE.md).
-- [ ] **Manual acceptance completed.** `docs/ACCEPTANCE-CHECKLIST.md` has been
-      performed on the release candidate. Every failure is fixed or documented
-      in `docs/KNOWN-LIMITATIONS.md`.
-- [x] **Owner approval.** The owner has explicitly approved publication of the
-      exact commit and the exact artefact checksums listed in
-      `release/SHA256SUMS`.
+- [ ] **Manual acceptance — pending owner confirmation.**
+      `docs/ACCEPTANCE-CHECKLIST.md` contains no recorded results. The prior
+      automated test result does not establish manual acceptance. The owner
+      must perform the checklist or explicitly confirm that publication may
+      proceed without it; failures must be fixed or documented in
+      `docs/KNOWN-LIMITATIONS.md`.
+- [ ] **Owner approval — pending.** The owner must explicitly approve
+      publication of the exact commit and the exact artefact checksums listed
+      in `release/SHA256SUMS`.
 
 ## 2. Source tree
 
@@ -75,10 +79,11 @@ in writing by the owner.
 - [x] Version `1.0.0` is consistent in `package.json`, `frontend/package.json`,
       `native/package.json`, `native/src-tauri/tauri.conf.json` and
       `native/src-tauri/Cargo.toml`.
-- [x] `CHANGELOG.md` has a `1.0.0` entry with the release date.
+- [x] `CHANGELOG.md` has one `1.0.0` boundary marked pending publication; set
+      the actual release date when the release is published.
 - [x] `RELEASE-NOTES.md` describes user-visible changes, known limitations and
       installation pointers without private details.
-- [x] The release tag name is exactly `v1.0.0`.
+- [x] The intended release tag name is `v1.0.0`; the tag has not been created.
 - [x] No claim says Fedora, Arch, Pop!_OS, UmbrelOS or a second machine was
       tested when it was not. See `docs/PLATFORM-MATRIX.md`.
 
@@ -95,7 +100,9 @@ are not invented here.
 - [ ] Confirm `.github/workflows/ci.yml`, `security.yml` and `release.yml` are
       present and their first runs pass.
 - [ ] Confirm issue templates and the pull-request template render correctly.
-- [ ] Confirm `SECURITY.md` points to a monitored reporting channel.
+- [ ] Enable GitHub private vulnerability reporting and verify that the
+      `Security → Report a vulnerability` path works. `SECURITY.md` documents
+      this intended channel; the setting is not claimed as enabled.
 
 ## 6. Release creation (owner action)
 

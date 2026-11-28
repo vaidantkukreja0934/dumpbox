@@ -13,30 +13,30 @@ One server. Many clients. Your files stay on your storage.
 
 ---
 
-![dumpbox architecture](assets/architecture-diagram.svg)
+![DumpBox architecture](assets/architecture-diagram.svg)
 
 *Diagram of the product architecture. Product artwork is in [assets/](assets/);
 it is original vector illustration, not a product screenshot.*
 
 ## Who is this for?
 
-dumpbox is for people who want a private place for their files without relying
+DumpBox is for people who want a private place for their files without relying
 on a cloud company. You run one **server** on a Linux machine you control, then
 reach it from a **browser** on any device — or from the optional **desktop
 client** if you prefer an app window to a browser tab. It suits a household, a
 small team or anyone who wants to keep files on their own disks.
 
-There is no dumpbox cloud, no third-party account and no telemetry. Your files
+There is no DumpBox cloud, no third-party account and no telemetry. Your files
 live on storage you choose and control.
 
-> **Before you rely on it:** dumpbox does not encrypt data at rest and has no
+> **Before you rely on it:** DumpBox does not encrypt data at rest and has no
 > automatic update channel. The desktop client launch was checked only in the
 > available Linux environment, not on clean Fedora/Arch/Pop!_OS machines.
 > See [Known limitations](docs/KNOWN-LIMITATIONS.md).
 
 ## Server, browser and client — how they fit
 
-| | **dumpbox server** | **browser at `/dumpbox/`** | **dumpbox client** |
+| | **DumpBox server** | **browser at `/dumpbox/`** | **DumpBox client** |
 | --- | --- | --- | --- |
 | What it is | The place files live | The main interface | A desktop window onto the server |
 | Where it runs | One Linux machine, always on | Any modern browser/device | Each person's desktop |
@@ -54,7 +54,7 @@ you prefer a native window. Both talk to the same server and the same data. See
         +-------- HTTPS -------+
                     |
              +------v-------+
-             | dumpbox server|
+             | DumpBox server|
              | files + DB   |
              +--------------+
 ```
@@ -119,7 +119,7 @@ is prepared but not submitted or device-tested. See
   machines. RPM/Flatpak/Arch packages are not built yet.
   No native mobile app — use the browser.
 - **Not implemented:** encryption at rest, automatic updates, built-in remote
-  access setup. SMB host integration is not configured by dumpbox.
+  access setup. SMB host integration is not configured by DumpBox.
 
 See [Platform support](docs/PLATFORM-SUPPORT.md) and
 [Known limitations](docs/KNOWN-LIMITATIONS.md).
@@ -142,10 +142,11 @@ and impact, and never include real credentials or personal data.
 
 ## License and contribution
 
-dumpbox is licensed under the **MIT License**
+DumpBox is licensed under the **MIT License**
 ([LICENSE](LICENSE)). Third-party dependencies keep their own licences — see
 [Third-party notices](docs/THIRD-PARTY-NOTICES.md).
 
 Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[Code of Conduct](CODE_OF_CONDUCT.md) first. Please keep visible branding
-lowercase `dumpbox` and preserve compatibility identifiers.
+[Code of Conduct](CODE_OF_CONDUCT.md) first. Use **DumpBox** for the product
+name; preserve lowercase technical identifiers such as `dumpbox`,
+`dumpbox-client` and `DUMPBOX_*` for compatibility.

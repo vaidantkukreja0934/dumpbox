@@ -24,7 +24,7 @@ Other desktop formats (RPM, Flatpak, Arch) and device-specific UmbrelOS support
 are not included as verified packages. See `docs/PLATFORM-SUPPORT.md` for
 support boundaries and `docs/DOWNLOADS.md` for publication status.
 
-## Fixed in this release candidate
+## Fixed in this release
 
 - Copying a folder into a chosen destination now honours the selected folder;
   previously the copy always landed beside the original.

@@ -42,7 +42,8 @@ function collectNpm() {
       if (fs.existsSync(metaPath)) meta = readJson(metaPath);
       const declared = typeof locked.license === 'string' ? locked.license :
         (Array.isArray(locked.licenses) ? locked.licenses.map(x => x.type || x).join(' OR ') :
-          (locked.license?.type || meta.license || 'UNDECLARED'));
+          (locked.license?.type || meta.license ||
+            (Array.isArray(meta.licenses) ? meta.licenses.map(x => x.type || x).join(' OR ') : 'UNDECLARED')));
       const file = findLicenseFile(pkgDir);
       let licenseText = '';
       if (file) licenseText = fs.readFileSync(file, 'utf8').trim();
@@ -60,10 +61,15 @@ function collectRust() {
   try {
     const raw = execFileSync('cargo', ['metadata', '--locked', '--offline', '--format-version', '1',
       '--manifest-path', path.join(ROOT, 'native/src-tauri/Cargo.toml')], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    return JSON.parse(raw).packages.map(p => ({
-      name: `rust:${p.name}`, version: p.version, license: p.license || 'UNDECLARED',
-      author: '', homepage: p.homepage || p.repository || '', licenseText: '', projects: new Set(['Desktop (Rust)'])
-    })).sort((a, b) => a.name.localeCompare(b.name));
+    return JSON.parse(raw).packages.map(p => {
+      const firstParty = p.source == null && path.resolve(p.manifest_path).startsWith(`${ROOT}${path.sep}`);
+      return {
+        name: `rust:${p.name}`, version: p.version,
+        license: firstParty ? 'MIT (project)' : (p.license || 'UNDECLARED'),
+        author: '', homepage: p.homepage || p.repository || '', licenseText: '',
+        firstParty, projects: new Set([firstParty ? 'First-party Rust code' : 'Desktop (Rust)'])
+      };
+    }).sort((a, b) => a.name.localeCompare(b.name));
   } catch (err) {
     console.error('Rust metadata unavailable:', err.message);
     return [];
@@ -83,20 +89,25 @@ function main() {
   const index = [];
   index.push('# DumpBox — Third-Party Notices & Dependency License Inventory');
   index.push('');
-  index.push('Complete offline inventory of every package installed from the npm lockfiles and');
-  index.push('every Rust crate in the locked Cargo dependency graph. licence texts are reproduced');
-  index.push('in `docs/THIRD-PARTY-LICENSE-TEXTS.md`. Both files ship in the source archive,');
+  index.push('Complete offline inventory of packages installed from the npm lockfiles and');
+  index.push('Rust crates in the locked Cargo dependency graph, including first-party roots.');
+  index.push('Available third-party licence texts are reproduced in');
+  index.push('`docs/THIRD-PARTY-LICENSE-TEXTS.md`. Both files ship in the source archive,');
   index.push('the server ZIP and the Debian client package.');
   index.push('');
   index.push('DumpBox itself is licensed under the **MIT License**; the full text is at the');
   index.push('repository root (`LICENSE`). Third-party packages keep their own licences.');
+  index.push('Rows marked `First-party Rust code` are repository-owned and covered by');
+  index.push('the root licence. They are included for build-graph completeness, not as');
+  index.push('third-party attributions.');
   index.push('');
   index.push('## Packages');
   index.push('');
   index.push('| Package | Version | License | Projects | Notice |');
   index.push('|---|---|---|---|---|');
   for (const p of packages) {
-    const notice = p.licenseHash ? `[text](#${p.licenseHash})` : (p.license === 'UNDECLARED' ? 'identifier unavailable' : 'identifier only (no bundled text)');
+    const notice = p.firstParty ? 'Project source; see root `LICENSE`' :
+      (p.licenseHash ? `[text](#${p.licenseHash})` : (p.license === 'UNDECLARED' ? 'identifier unavailable' : 'identifier only (no bundled text)'));
     index.push(`| ${p.name} | ${p.version} | ${p.license} | ${[...p.projects].join(', ')} | ${notice} |`);
   }
   index.push('');
@@ -108,7 +119,7 @@ function main() {
   index.push('');
   index.push('- The former `better-sqlite3-session-store@0.1.0` (GPL-3.0-only) dependency was replaced by a project-owned MIT session store with identical schema and behaviour.');
   index.push('- The former `html-to-docx@1.8.0` chain (which pulled in `virtual-dom` → `error@4.4.0`, with no published copyright notice) was replaced by a project-owned MIT converter using the MIT `docx` and `htmlparser2` packages. DOCX export is preserved.');
-  index.push('- No GPL/AGPL-only dependency remains in the shipped runtime or build graph; all npm dependencies are MIT/BSD/ISC/Apache/Unlicense/OFL compatible with the project MIT licence.');
+  index.push('- Package licence identifiers are listed individually above. No third-party licence is inferred from DumpBox\'s MIT licence; bundled licence texts are reproduced below when present in the package.');
   index.push('');
 
   const texts = [];

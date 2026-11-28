@@ -1,11 +1,12 @@
 # Changelog
 
-## [1.0.0] — 2026-11-29
+## [1.0.0] — Pending publication
 
-DumpBox 1.0.0 is the first public release. The entries below describe changes
-that are actually present in the published source tree and packages. Historical
-development notes after this entry are retained as pre-1.0.0 engineering
-history; no automatic update channel exists.
+Prepared 2026-11-29 as the first public release. Publication has not occurred;
+set the release date when the release is published. The entries below define
+the 1.0.0 release boundary and describe changes included in the prepared source
+tree and packages. Historical development notes after this entry are retained
+as pre-1.0.0 engineering history; no automatic update channel exists.
 
 - Folder copy now honours an explicitly chosen destination while preserving the
   original default of copying beside the source.
@@ -25,7 +26,7 @@ history; no automatic update channel exists.
 - Desktop integration helpers moved to `deploy/desktop/`.
 - Full isolated suite: 43/43 test files and 318/318 tests, plus dist drift.
 
-## [Unreleased] — 2026-11-18 (SMB status truthfulness + internal namespace repair)
+## Pre-1.0.0 development — 2026-11-18 (SMB status truthfulness + internal namespace repair)
 - SMB host status is now derived from real host evidence (Samba package/service,
   main config include line, fragment presence, Unix account mapping, passdb
   probe) instead of only the application enable journal. `summarizeStatus` in
@@ -72,7 +73,7 @@ history; no automatic update channel exists.
   cancel gating), extended `service-status.test.jsx` (shared classification
   categories) and `smb-card.test.jsx` (readiness states).
 
-## [Unreleased] — 2026-11-17 (SMB source repair)
+## Pre-1.0.0 development — 2026-11-17 (SMB source repair)
 - Empty “Trusted interfaces / networks” now means automatic discovery and
   persists (`normalizeInterfaces` returns automatic mode; settings validation
   accepts `[]`). New operator CLI `scripts/set-smb-interfaces.js` manages the
@@ -95,7 +96,7 @@ history; no automatic update channel exists.
   case-insensitive mapping, passdb probe, frontend payload contract), updated
   `test-smb-config.js` automatic-mode expectations; full isolated suite green.
 
-## [Unreleased] — 2026-11-17 (SMB deploy-defect corrections)
+## Pre-1.0.0 development — 2026-11-17 (SMB deploy-defect corrections)
 - Forced Samba account never derived from the invoking euid anymore: new
   `backend/core/smb-account.js` resolves the configured SMB user against
   `/etc/passwd` (exact → lowercase), rejects root/unknown/mismatched
@@ -114,7 +115,7 @@ history; no automatic update channel exists.
   `scripts/test-isolated.sh`; `test-smb-enable.js` now seeds a real SMB
   user/account for route coverage (86 checks).
 
-## [Unreleased] — 2026-11-17
+## Pre-1.0.0 development — 2026-11-17
 - SMB logical folder view: physical layout now mirrors the logical model —
   per-user share exposes `DUMP/` (temporary Dump storage, flat) and `FILES/`
   (organized cloud files, nested by folder path); internal identifiers
@@ -140,7 +141,7 @@ history; no automatic update channel exists.
   — fixes 404 "File data not found"/"shared files no longer available"
   regressions introduced by the logical layout (suite round 7).
 
-## [Unreleased] — 2026-11-17
+## Pre-1.0.0 development — 2026-11-17
 - SMB provisioning script generator repaired: single-quote shell wrapping (shq) for all interpolated values, awk-based include-line matching (no regex path embedding), sh -n syntax gate before any elevation. Regression suite extended to 85 checks (paths with spaces/quotes, syntax parsing).
 - SMB admin interface simplified: SMB File Sharing ON/OFF toggle + Enabled/Disabled/Needs-setup status pill; host setup, configuration and provisioning instructions moved into collapsed “Advanced settings”; per-user SMB password field with confirmation, never re-displayed.
 - Full isolated suite EXIT=0 (frontend Vitest 31 files/236 tests; backend incl 85 SMB enable checks + real Samba sandbox round-trip; dist drift 13/13).
