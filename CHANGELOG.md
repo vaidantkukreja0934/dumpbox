@@ -1,0 +1,248 @@
+# Changelog
+
+## [1.0.0] — 2026-11-29
+
+DumpBox 1.0.0 is the first public release. The entries below describe changes
+that are actually present in the published source tree and packages. Historical
+development notes after this entry are retained as pre-1.0.0 engineering
+history; no automatic update channel exists.
+
+- Folder copy now honours an explicitly chosen destination while preserving the
+  original default of copying beside the source.
+- WebDAV device-password creation returns the credential ID so the one-time
+  secret panel reflects revocation correctly.
+- Bundle-share downloads are saved with a `.zip` extension.
+- Appearance writes that lose an optimistic-concurrency conflict now adopt the
+  authoritative server profile instead of silently discarding it.
+- Desktop icons regenerated from the official black-background, white-cube
+  artwork (no colour, gradient or decorative border).
+- Server ZIP documentation and combined checksum manifest corrected.
+- Licensing: the project is MIT. The GPL-3.0-only session store and the
+  `error@4.4.0` attribution gap were removed; project-owned MIT code preserves
+  session handling and DOCX export. See `docs/LICENSE-DECISION.md`.
+- Client packages rebuilt from the final lockfile-pinned source tree with
+  deterministic webview assets. See `docs/reference/CLIENT-PROVENANCE.md`.
+- Desktop integration helpers moved to `deploy/desktop/`.
+- Full isolated suite: 43/43 test files and 318/318 tests, plus dist drift.
+
+## [Unreleased] — 2026-11-18 (SMB status truthfulness + internal namespace repair)
+- SMB host status is now derived from real host evidence (Samba package/service,
+  main config include line, fragment presence, Unix account mapping, passdb
+  probe) instead of only the application enable journal. `summarizeStatus` in
+  `backend/core/smb-enable.js` distinguishes: disabled, unknown, samba-missing
+  (with package-manager suggestion), host-unavailable, service-stopped,
+  config-missing, config-not-applied, account-missing, operational (journal
+  applied) and operational-external (host deployed outside dumpbox, e.g.
+  `scripts/prod-smb-apply.js` — no longer falsely “Needs setup”). Passdb
+  unverified states are reported honestly (“not verified”, with reason), never
+  guessed. The Admin Console renders the backend-reported label, tone, detail
+  and next action.
+- The internal `@smb` storage namespace no longer leaks into the user
+  interface: `backend/core/folders.js` filters `@smb` and `@smb/…`
+  pseudo-roots from folder listings, All Folders, and mutation routes
+  (rename/move/copy/delete/trash/restore return 400), the v1 folders CTE and
+  v1 shares reject them, and legacy `@smb` file rows still surface at the
+  root of Files (viewable/downloadable). No rows or files are deleted; SMB
+  reconciliation behavior is unchanged.
+- SMB add-user form: four children now sit in a deliberate responsive grid
+  (3+action columns, wraps on ≤767px), inputs keep full width, the Add action
+  is never compressed, labels/validation/focus retained, passwords stay masked
+  and never persist.
+- Tests: new `scripts/test-internal-namespace.js` (16 checks), SMB enable
+  suite extended to 98 checks (12 new status cases), `smb-card.test.jsx`
+  extended to 17 (external-deploy enabled state, backend reason label, field
+  order/type, CSS grid contract); full isolated suite green (frontend 32
+  files/249 tests, backend all, dist drift 13/13).
+
+### 2026-11-17 — frontend bugfix workstream (pre-1.0.0 development line)
+- Service state is now classified once and shared by Overview, Services and
+  Maintenance: managed-active / healthy-outside-systemd (warn, never red) /
+  unhealthy / service-unavailable / manager-unavailable. Healthy backends never
+  show a red failure indicator and Start is never offered when it could create a
+  second instance on the same port.
+- Activity/Background jobs table: friendly job labels (technical id secondary),
+  "Scheduled" status with start-time tooltip for future-dated pending jobs,
+  readable attempts/updated/detail columns, job table responsive styling and
+  longer detail ellipsis; loading/empty/error/refresh states unchanged.
+- SMB readiness pills integrated with backend account/passdb prerequisites
+  (Unix missing / root rejected / ready / provisioning required / needs host
+  check); provisioning is only prompted when the backend confirms it is
+  required; passwords never exposed.
+- New tests: `frontend/tests/admin-jobs.test.jsx` (labels, scheduled state,
+  cancel gating), extended `service-status.test.jsx` (shared classification
+  categories) and `smb-card.test.jsx` (readiness states).
+
+## [Unreleased] — 2026-11-17 (SMB source repair)
+- Empty “Trusted interfaces / networks” now means automatic discovery and
+  persists (`normalizeInterfaces` returns automatic mode; settings validation
+  accepts `[]`). New operator CLI `scripts/set-smb-interfaces.js` manages the
+  setting through the product settings store (atomic temp-write + fsync) — no
+  manual JSON editing.
+- Unix account mapping is case-insensitive everywhere: configured dumpbox
+  usernames resolve to canonical `/etc/passwd` accounts (e.g. `example-user` →
+  the canonical Unix login name) for account checks, generated share `valid users`, and
+  provisioning commands; root/unknown accounts are rejected. Samba passdb
+  probing exposed (`probePassdb`) with an honest “needs authorized host check”
+  state when running unprivileged.
+- `scripts/prod-smb-apply.js` generates canonical per-user shares using the
+  validated forced identity only; `--dry-run` shows resolved user/group,
+  interfaces, storage ownership, fragment preview, and testparm result.
+- Admin Console: per-user SMB host-account status pills distinguish Unix account
+  missing / root rejected / Samba account ready / provisioning required /
+  password status needs host check; provisioning prompts only for accounts known
+  to lack a passdb entry.
+- Tests: `scripts/test-smb-source-repair.js` (settings persistence/CLI,
+  case-insensitive mapping, passdb probe, frontend payload contract), updated
+  `test-smb-config.js` automatic-mode expectations; full isolated suite green.
+
+## [Unreleased] — 2026-11-17 (SMB deploy-defect corrections)
+- Forced Samba account never derived from the invoking euid anymore: new
+  `backend/core/smb-account.js` resolves the configured SMB user against
+  `/etc/passwd` (exact → lowercase), rejects root/unknown/mismatched
+  UID:GID, and validates storage-subtree ownership; used by
+  `scripts/prod-smb-apply.js` and the Admin enable/conf-preview routes
+  (409 `SMB_RUN_USER_UNRESOLVED` on failure). Fixes `force user/group =
+  root` seen when running the deploy tool under pkexec.
+- Trusted-interface auto-selection now uses interface identity/state, not
+  blanket RFC1918 classification: loopback always; physical `en*/wl*/eth*`
+  private addresses; Tailscale interface addresses when present; Docker
+  (`docker0`, `br-*`, `veth*`) and virtual (`virbr*`, `vmnet*`, `tun*`,
+  `tap*`, `podman*`) interfaces and public addresses excluded. Explicit
+  trusted overrides remain honored.
+- New regression tests: `scripts/test-smb-account.js` (9 checks),
+  `scripts/test-smb-interfaces.js` (9 checks), wired into
+  `scripts/test-isolated.sh`; `test-smb-enable.js` now seeds a real SMB
+  user/account for route coverage (86 checks).
+
+## [Unreleased] — 2026-11-17
+- SMB logical folder view: physical layout now mirrors the logical model —
+  per-user share exposes `DUMP/` (temporary Dump storage, flat) and `FILES/`
+  (organized cloud files, nested by folder path); internal identifiers
+  (`@dump`, `@smb`, `u<id>`) are never exposed. Single copy, no symlinks, no
+  Samba config changes.
+- Path resolution is folder-aware everywhere (`storage-ownership.js`); folder
+  create/rename/move/delete mirror physical dirs (best-effort); reconciler
+  understands the DUMP/FILES containers; WebDAV PUT/COPY/MOVE mirror physical
+  files and folder trees (fixes overwrite MOVE + missing parent dirs); trash
+  stays flat; legacy→subtree migration targets logical paths.
+- New/updated tests: test-storage-layout.js (new), test-storage-integrity.js
+  (containers + flat trash), test-migration-admin-api.js (logical dest),
+  test-webdav.js (overwrite MOVE) — all green; real Samba sandbox round-trip
+  asserts DUMP/FILES root.
+- Production migration script `scripts/migrate-smb-logical-layout.js`
+  (dry-run: 17 moves + 14 flat-original quarantines, 0 errors) — NOT applied,
+  awaits approval.
+- File move/copy now physically relocates storage when the logical folder
+  changes (`managed-file-store.relocateOwned` via `file-metadata-service`),
+  so legacy and v1 `MOVE`/`COPY` stay consistent with `ownerPath` after a
+  move; file shares and bundle zips include the folder column
+  (`shares.js`), and local imports carry their folder (`local-files.js`)
+  — fixes 404 "File data not found"/"shared files no longer available"
+  regressions introduced by the logical layout (suite round 7).
+
+## [Unreleased] — 2026-11-17
+- SMB provisioning script generator repaired: single-quote shell wrapping (shq) for all interpolated values, awk-based include-line matching (no regex path embedding), sh -n syntax gate before any elevation. Regression suite extended to 85 checks (paths with spaces/quotes, syntax parsing).
+- SMB admin interface simplified: SMB File Sharing ON/OFF toggle + Enabled/Disabled/Needs-setup status pill; host setup, configuration and provisioning instructions moved into collapsed “Advanced settings”; per-user SMB password field with confirmation, never re-displayed.
+- Full isolated suite EXIT=0 (frontend Vitest 31 files/236 tests; backend incl 85 SMB enable checks + real Samba sandbox round-trip; dist drift 13/13).
+
+## Historical development notes (pre-1.0.0 engineering ledger)
+
+- 2026-11-17: Share dialog source-tab layout repair. `.sc-source`
+  grid now uses three equal columns `repeat(3, minmax(0,1fr))` (was `1fr 1fr`
+  → third tab wrapped to row 2) so **dumpbox Files / This Device / Server
+  Folders** sit on one row; tab buttons get `min-width:0`, `white-space:nowrap`,
+  ellipsis overflow, balanced label padding, and a narrow-screen rule
+  (`≤600px`: smaller font/padding). No skin overrides exist for `.sc-source`.
+  Added regression tests: CSS layout contract + tab-switch preserves picks and
+  queued device files (`tests/share-sources.test.jsx`, 6 → green).
+- (2026-11-16): colour-picker interaction repair. Custom SVG-style
+  popover picker (`frontend/src/ColorPicker.jsx`) replaces the native
+  `<input type="color">` control on Linux/WebKitGTK (whose GTK chooser
+  committed on swatch press and closed the popup). Swatches preview on
+  press and commit only via **Select**; a >8px movement threshold treats a
+  press as scroll/drag, so swatch lists still scroll smoothly. The
+  gradient square and hue slider drag continuously using Pointer Events
+  with `setPointerCapture`, bounds cached once per drag, and
+  `requestAnimationFrame` batching; the thumb has no movement transition
+  (no trailing). Cancel discards; Escape cancels, Enter commits. New
+  tests: `tests/color-picker.test.jsx` (11) + `appearance-picker` rewrite
+  (6) — 24/24 focused pass; full frontend suite green under
+  `scripts/test-isolated.sh` (ambient-server files require that harness).
+- (2026-11-16): production website login repair. Root causes:
+  (1) frontend `Auth` stage initialized inverted (`useState(setup?"login":"setup")`)
+  so existing installs showed the setup form and POSTed `/api/setup`; the
+  sign-in form was unreachable. Frontend `Auth` rewritten (setup/login
+  stages), with a `SessionError` retry state when the session probe fails.
+  (2) `auth.js setupSession` passed `expiredInterval` top-level and the
+  raw database handle to better-sqlite3-session-store, so its
+  `clearExpiredSessions()` timer threw "The database connection is not open"
+  once the DB closed; now guarded client + `expired:{clear:true,intervalMs:3600000}`.
+  New auth-login.test.jsx (4 tests). Full isolated suite EXIT=0 (frontend 31
+  files/216 tests; dist drift 13/13). Production frontend assets live
+  immediately (served from dist); backend auth.js change requires a reviewed
+  restart to take effect (approval pending).
+- (2026-11-16): SMB setup repair & validation. `detect()` now runs
+  `systemctl show smbd` (service state detail; manager-unavailable distinguished
+  from probe errors) and reads host interfaces through the network seam; new
+  `accountCheck()` reads /etc/passwd (seam `DUMPBOX_TEST_PASSWD_PATH`), and
+  `buildPlan` gained a `host-accounts` required step (satisfied only when every
+  configured SMB user has a matching Unix account — never guessed from the
+  dumpbox login). Trusted-network gate added end-to-end: `smb-config.js`
+  helpers (`addrToBytes`/`ipKind`/`cidrContains`/`classifyTrustedValue`/
+  `resolveTrustedBinding`) fail closed on public or unmatched bindings and warn
+  on loopback-only; `POST /api/admin/smb/enable` returns
+  `409 NETWORK_NOT_TRUSTED` / `409 CONFIG_VALIDATION_FAILED`; validation now
+  parses the real merged config via `testparm` without touching /etc;
+  `pendingProvisionCommands` skips users without a Unix account (with an
+  explanatory comment) and never emits credentials. SmbCard: “Host setup”
+  block surfaces warnings/network hints, gates Enable on a trusted binding, and
+  adds a Disable action in the active state. Tests: test-smb-enable.js 79
+  checks, smb-card.test.jsx 8/8, kernel-integration SMB CLI shape; full isolated
+  suite EXIT=0 (frontend 30 files/211 tests, dist drift 13/13).
+- (2026-11-16): SMB one-click host enable. New `backend/core/smb-enable.js`
+  (detect → plan → consent-gated script apply with backup/testparm/service verify →
+  journal; revert/disable with confirm). Routes `GET/POST /api/admin/smb/enable-plan`,
+  `POST /api/admin/smb/enable`, `POST /api/admin/smb/disable` (+ v1 aliases, audit,
+  OpenAPI 125 groups/117 paths). SmbCard gained a “Host setup” section: readiness
+  steps, auto-install Samba checkbox, approval-method select (pkexec recommended /
+  sudo / direct), active state banner with disable. Test harness: `test-smb-enable.js`
+  52 checks (fixture runner); backup-restore suites tolerate full root filesystems via
+  `DUMPBOX_TEST_TMP_BASE` (512 MiB staging reserve moves to a mounted filesystem);
+  real Samba sandbox validation added (`scripts/test-smb-real-sandbox.sh`: unprivileged
+  `smbd` 4.19.5 on a loopback high port, real `smbclient` put/get/rename/delete with
+  byte-identical hash asserts; wired into the isolated suite); full isolated suite
+  EXIT=0 (frontend 30 files/210 tests, dist drift 13/13).
+- (2026-11-16): colour-picker UI restored to original native
+  `<input type="color">` + hex rows + custom-accent circle (HSV popover
+  removed — no popup clipping/dismissal surface). Backend service-status:
+  `systemd --user` now reachable when the backend runs outside a desktop
+  session (XDG_RUNTIME_DIR/DBUS_SESSION_BUS_ADDRESS defaults), and runtime()
+  reports truthful `unavailable` / `manager-unavailable` modes with
+  actionable reasons (was generic "Service state unknown"). Tests:
+  appearance-picker 6/6, admin-runtime 33/33, full isolated suite EXIT=0
+  (frontend 30 files/207 tests, v1 coverage, D13 drill, dist drift 13/13).
+- Earlier local package lifecycle checks were recorded during development.
+  They do not verify the provenance or clean installation of the package
+  prepared for this release.
+- Added user acceptance test guide (`docs/DUMPBOX-USER-ACCEPTANCE-TESTING.md`)
+  and Android handoff (`docs/ANDROID-HANDOFF.md`).
+- Added a managed SQLite v0 baseline and checksummed migrations through v5.
+- Added atomic quota reservations, a durable SQLite job queue, and persistent
+  authenticated LocalDrop signalling.
+- Added session lifecycle APIs, audit integration, and initial `/api/v1`
+  discovery, file metadata, cursor pagination, upload compatibility, search,
+  and self-profile routes.
+- Added source-publication safeguards and portable configuration documentation.
+
+### Known gaps
+
+- The v1 API still uses legacy request/response shapes for most resources.
+- SMB server configuration and WebDAV are implemented source-side; host-level
+  provisioning (Samba install/service, kernel project quotas, real-device
+  testing) remains gated on host approval.
+- Full backup/restore failure drills, WebDAV interoperability, and storage
+  provider/root migration remain incomplete.
+- DumpBox is licensed under MIT. The GPL-3.0-only session store and the
+  `error@4.4.0` attribution gap were removed; package provenance is recorded in
+  `docs/reference/CLIENT-PROVENANCE.md`.
+

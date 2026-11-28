@@ -1,0 +1,44 @@
+# DumpBox 1.0.0 release manifest
+
+**Version:** 1.0.0. The public release is identified by the Git tag `v1.0.0`.
+
+## Intended public assets
+
+| Name | Contents / status |
+|---|---|
+| `dumpbox-server-1.0.0.zip` | Generic Linux server bundle; generated from `deploy/server/build-server-zip.sh` |
+| `DumpBox-1.0.0-x86_64.AppImage` | Primary Linux desktop client, built from this candidate's native/Tauri source; provenance in `docs/reference/CLIENT-PROVENANCE.md` |
+| `dumpbox-client_1.0.0_amd64.deb` | Additional Debian-family desktop package, rebuilt from this candidate source; provenance in `docs/reference/CLIENT-PROVENANCE.md` |
+| `SHA256SUMS` | Combined SHA-256 checksums for exactly the three binary packages above |
+| `SOURCE-MANIFEST.sha256` | SHA-256 inventory of the public source tree, including `deploy/desktop/` integration sources; excludes generated manifests, checksums and release binaries |
+| `SOURCE-MANIFEST.digest` | SHA-256 digest of `SOURCE-MANIFEST.sha256` |
+
+Desktop integration helpers (`dumpbox.desktop`, `dumpbox-icon.png`,
+`integrate-desktop.sh`, `unintegrate-desktop.sh`) are source files under
+`deploy/desktop/`, not separate release assets. Their checksums are recorded in
+`SOURCE-MANIFEST.sha256`.
+
+## Source and verification
+
+The public source snapshot contains backend, frontend, native Rust/Tauri
+source, deployment files, user documentation, license texts and release
+metadata. It is licensed under MIT; the former GPL-3.0-only dependency and
+`error@4.4.0` attribution gap were resolved before release. Third-party
+licences and the evidence are recorded in `docs/THIRD-PARTY-NOTICES.md` and
+`docs/LICENSE-DECISION.md`.
+
+The snapshot is published from a clean Git repository with a tagged commit. The
+client packages were rebuilt from this source tree with recorded commands and
+locked dependencies, and their embedded webview assets match the bundled
+frontend build. Byte-for-byte reproducibility and clean-host install tests are
+not claimed; see `docs/reference/CLIENT-PROVENANCE.md`.
+
+The public `SHA256SUMS` asset is generated from `release/SHA256SUMS` and covers
+exactly the three binary packages. Verify them before use with:
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+Repository owner and URL are determined by the authenticated GitHub account at
+publication time and are not asserted here.

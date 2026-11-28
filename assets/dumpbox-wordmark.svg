@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" role="img" aria-label="dumpbox wordmark">
+  <title>dumpbox wordmark</title>
+  <g fill="none" fill-rule="evenodd">
+    <rect x="0" y="8" width="80" height="80" rx="18" fill="#000000" stroke="#ffffff" stroke-width="3"/>
+    <path d="M18 34 40 23l22 11v28L40 73 18 62z" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M18 34 40 45l22-11M40 45v28" stroke="#ffffff" stroke-width="4" stroke-linejoin="round"/>
+    <text x="100" y="68" font-family="Inter, 'Segoe UI', system-ui, sans-serif" font-size="56" font-weight="600" letter-spacing="-2" fill="#ffffff">dumpbox</text>
+  </g>
+</svg>

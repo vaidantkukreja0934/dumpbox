@@ -1,0 +1,51 @@
+# dumpbox — UmbrelOS app manifest template (NOT yet validated upstream).
+#
+# This template documents the source-side integration intended for UmbrelOS.
+# It has NOT been validated against an UmbrelOS store, and the image is not
+# built here. Before claiming UmbrelOS support:
+#   1. Build the container image per docs/DOCKER.md on adequate resources.
+#   2. Validate this manifest against the CURRENT Umbrel store format.
+#   3. Run the app on an UmbrelOS device and record acceptance evidence.
+#
+# Replace every <CHANGE_ME> placeholder with values for the concrete release.
+
+version: "2.1"
+id: dumpbox
+title: dumpbox
+description: >-
+  Self-hosted NAS / private cloud: one storage, shared by web, SMB and
+  WebDAV. Accounts, quotas, sharing, Drop Rooms and backups in one app.
+tagline: Your private file cloud
+release: <CHANGE_ME_RELEASE>
+port: 3070
+assets:
+  - type: "icon"
+    url: |-
+      <CHANGE_ME_ICON_URL>
+  - type: "screenshot"
+    url: |-
+      <CHANGE_ME_SCREENSHOT_URL>
+main: dumpbox_docker_amd64
+min_umbrel_version: "1.0.0"
+tor: false
+path: ""
+defaultPassword: <CHANGE_ME_FIRST_ADMIN_PASSWORD>
+dependencies: []
+services:
+  "268435456":
+    image: <CHANGE_ME_IMAGE>:<CHANGE_ME_TAG>
+    environment:
+      DUMPBOX_DATA_DIR: /data
+      DUMPBOX_STORAGE_DIR: /storage
+      DUMPBOX_SESSION_SECRET: <CHANGE_ME_LONG_RANDOM_SECRET>
+      DUMPBOX_REGISTRATION_ENABLED: "false"
+    # Loopback-only publish: the app must be reached through Umbrel's TLS
+    # reverse proxy, never by an unrestricted host port. Validate the exact
+    # proxy path on a real UmbrelOS device in Phase 7.
+    ports:
+      - "127.0.0.1:3070:3070"
+    volumes:
+      - "${APP_DATA_DIR}/data:/data"
+      - "${APP_DATA_DIR}/storage:/storage"
+    restart: on-failure
+    stop_grace_period: 30s

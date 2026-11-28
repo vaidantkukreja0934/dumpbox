@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=DumpBox
+GenericName=File Workspace Client
+Comment=Desktop client for the DumpBox private file workspace server
+Exec=/path/to/DumpBox-1.0.0-x86_64.AppImage
+Icon=dumpbox
+Terminal=false
+Categories=Utility;
+StartupWMClass=Dumpbox

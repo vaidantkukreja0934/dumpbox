@@ -1,0 +1,24 @@
+# DumpBox — example container deployment.
+# Copy to docker-compose.yml, inspect, then run `docker compose up -d`.
+# Generate a real secret before use: openssl rand -base64 48
+# This example binds the application to 127.0.0.1 only. For remote access, put a
+# TLS reverse proxy (or Tailscale Serve) in front and set DUMPBOX_COOKIE_SECURE=1;
+# never expose plain HTTP publicly. WebDAV Basic credentials require HTTPS.
+services:
+  dumpbox:
+    build: .
+    image: dumpbox:local
+    restart: unless-stopped
+    init: true
+    stop_grace_period: 30s
+    ports:
+      - "127.0.0.1:3070:3070"
+    environment:
+      - DUMPBOX_SESSION_SECRET=REPLACE_WITH_OUTPUT_OF_OPENSSL_RAND_BASE64_48
+      - DUMPBOX_REGISTRATION_ENABLED=false
+      # - DUMPBOX_COOKIE_SECURE=1  # enable behind an HTTPS reverse proxy
+      - DUMPBOX_DATA_DIR=/data
+      - DUMPBOX_STORAGE_DIR=/storage
+    volumes:
+      - ./dumpbox-data:/data
+      - ./dumpbox-storage:/storage

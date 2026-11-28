@@ -1,0 +1,131 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.3'
+          cache: npm
+      - run: npm ci
+      - name: Syntax check
+        run: node --check backend/server.js && for f in backend/core/*.js; do node --check "$f"; done
+      - name: Focused backend tests
+        run: |
+          node scripts/test-migrations.js
+          node scripts/test-permission-acl.js
+          node scripts/test-app-integration.js
+
+  frontend:
+    name: Frontend build and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.3'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm --prefix frontend ci
+      - name: Unit tests (isolated backend on :3072)
+        # The frontend unit suite talks to a disposable backend on :3072,
+        # started and stopped by scripts/test-isolated.sh. No live server is used.
+        run: npm --prefix frontend test
+      - name: Build
+        run: npm run build
+      - name: Asset parity (frontend dist vs bundled webview)
+        run: |
+          npm --prefix native ci
+          npm --prefix native run build:web
+          node scripts/test-frontend-dist-drift.js
+
+  packaging:
+    name: Packaging and script checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.3'
+          cache: npm
+      - run: npm ci
+      - name: ShellCheck deployment scripts (SC1091 is informational)
+        run: shellcheck -e SC1091 deploy/server/*.sh
+      - name: Validate Compose template
+        run: |
+          export DUMPBOX_DATA_DIR=/tmp/dumpbox-ci/data
+          export DUMPBOX_STORAGE_DIR=/tmp/dumpbox-ci/storage
+          export DUMPBOX_SESSION_SECRET=ci-placeholder-not-a-real-secret
+          docker compose -f deploy/server/docker-compose.yml config -q
+      - name: Build and screen source archive
+        run: |
+          bash scripts/test-privacy-gates.sh
+          bash scripts/test-source-manifest.sh
+          bash scripts/test-shell-backup-restore.sh
+          bash scripts/build-release.sh
+          bash scripts/test-release-archive.sh
+
+  native:
+    name: Rust and Tauri client checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.3'
+          cache: npm
+      - name: Install Tauri Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl wget file libssl-dev \
+            libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev \
+            libwebkit2gtk-4.1-dev libxdo-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.99.1'
+          components: rustfmt
+      - run: npm ci
+      - run: npm --prefix frontend ci
+      - run: npm --prefix native ci
+      - run: npm --prefix native run build:web
+      - name: Rust format, transport tests, and native compile check
+        run: |
+          cargo fmt --manifest-path native/src-tauri/Cargo.toml -- --check
+          cargo fmt --manifest-path native/transport/Cargo.toml -- --check
+          cargo test --locked --manifest-path native/transport/Cargo.toml
+          cargo check --locked --manifest-path native/src-tauri/Cargo.toml
+
+  audit:
+    name: Dependency and licence checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.3'
+          cache: npm
+      - run: npm ci
+      - name: npm audit (production)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Licence notices present
+        run: |
+          test -f LICENSE
+          test -f docs/THIRD-PARTY-NOTICES.md
+          test -f docs/THIRD-PARTY-LICENSE-TEXTS.md

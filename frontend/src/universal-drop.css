@@ -1,0 +1,201 @@
+/* Universal Drop owner workspace.
+   Built only from DumpBox tokens (--s1..s3, --line, --tx/--mu/--dim, --ac/--acs/--on, --ok, --red) so every skin,
+   theme and accent applies. Skin-specific shape lives at the end of this file. */
+
+.udrop-page{gap:0}
+.ud-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex:none}
+.ud-title{min-width:0}
+.ud-title h1{margin:0 0 3px;font-size:1.35rem;font-weight:650;letter-spacing:-.02em}
+.ud-title p{margin:0;color:var(--mu);font-size:.9rem;line-height:1.45;max-width:84ch}
+.ud-actions{display:flex;align-items:center;gap:8px;flex:none}
+.ud-short{display:none}
+
+/* Receiving status: one quiet row. Colour only appears when something needs attention. */
+.ud-status{display:flex;align-items:center;gap:12px;flex:none;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r-lg,14px);background:var(--s1)}
+.ud-status-ico{width:18px;height:18px;flex:none;color:var(--mu)}
+.ud-status.warn{border-color:color-mix(in srgb,var(--ac) 40%,var(--line))}.ud-status.warn .ud-status-ico{color:var(--ac)}
+.ud-status.bad{border-color:color-mix(in srgb,var(--red) 45%,var(--line))}.ud-status.bad .ud-status-ico{color:var(--red)}
+.ud-status-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.ud-status-body strong{font-size:.88rem;font-weight:600}
+.ud-status-body span{color:var(--mu);font-size:.82rem;line-height:1.45}
+.ud-status-side{flex:none;color:var(--dim);font-size:.8rem;font-variant-numeric:tabular-nums}
+
+.ud-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:1px 2px 6px}
+.ud-scroll>*{flex:none}
+
+/* Shared surface. */
+.ud-panel{background:var(--s2);border:1px solid var(--line);border-radius:var(--r-xl,18px);min-width:0}
+
+/* Link switcher */
+.ud-tabs{display:flex;flex-wrap:wrap;gap:8px;max-height:100px;overflow-y:auto}
+.ud-tab{display:inline-flex;align-items:center;gap:9px;min-height:40px;max-width:260px;padding:0 15px;border-radius:999px;background:var(--s2);border:1px solid var(--line);color:var(--mu);font-weight:560;font-size:.88rem;transition:background .12s,border-color .12s,color .12s}
+.ud-tab:hover{border-color:var(--line2);color:var(--tx)}
+.ud-tab.on{background:var(--acs);border-color:var(--ac);color:var(--tx)}
+.ud-tab.closed:not(.on){opacity:.65}
+.ud-tab-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ud-tab-state{flex:none;font-size:.74rem;font-weight:500;color:var(--dim)}
+.ud-count{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--ac);color:var(--on);font-size:.72rem;font-weight:650;display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
+.ud-tab:focus-visible,.ud-select:focus-visible,.ud-sheet-row:focus-visible{outline:2px solid var(--ring-c,var(--ac));outline-offset:2px}
+.ud-select{display:none;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 16px;text-align:left;font-weight:600;color:var(--tx)}
+.ud-select svg{width:18px;height:18px;margin-left:auto;flex:none;color:var(--mu)}
+.ud-select .ud-tab-name{flex:0 1 auto}.ud-select .ud-count{margin-left:2px}
+
+/* Empty states */
+.ud-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:48px 20px}
+.ud-empty h2{margin:6px 0 0;font-size:1.05rem;font-weight:620}
+.ud-empty p{margin:0 0 12px;color:var(--mu);max-width:44ch;line-height:1.5}
+
+/* Hero */
+.ud-stage{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.ud-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;padding:26px}
+.ud-hero-main{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.ud-hero h2{margin:10px 0 6px;max-width:100%;font-size:1.7rem;line-height:1.15;font-weight:650;letter-spacing:-.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ud-meta{display:flex;align-items:center;gap:7px;margin:0;color:var(--mu);font-size:.88rem}
+.ud-meta svg{width:14px;height:14px;flex:none}
+.ud-linkbox{width:100%;margin-top:18px}
+.ud-linkbox label{display:block;margin-bottom:7px;font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+.ud-field{display:flex;align-items:center;gap:6px;padding:5px 5px 5px 14px;border:1px solid var(--line2);border-radius:var(--r-lg,14px);background:var(--bg);min-width:0}
+.ud-field input{flex:1;min-width:0;height:32px;border:0;outline:0;background:none;color:var(--tx);font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace);font-size:.82rem;text-overflow:ellipsis}
+.ud-field:focus-within{border-color:var(--ac)}
+.ud-field .btn{flex:none}
+.ud-note{margin:9px 0 0;color:var(--mu);font-size:.82rem;line-height:1.5;max-width:56ch}
+.ud-note.block{display:flex;align-items:flex-start;gap:10px;margin:16px 0 0;padding:12px 14px;border:1px solid var(--line);background:var(--s1);border-radius:var(--r-md,12px)}
+.ud-note.block svg{width:16px;height:16px;flex:none;margin-top:2px}
+.ud-note.block strong{display:block;color:var(--tx);font-weight:600;margin-bottom:2px}
+.ud-note.block span{display:block}
+.ud-actions-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ud-actions-row:empty{display:none}
+.ud-actions-row a.btn{text-decoration:none;color:var(--tx)}
+.ud-hero-qr{display:flex;flex-direction:column;align-items:center;gap:10px}
+.ud-hero-qr .qr-box{padding:10px;border-radius:14px}
+.ud-hero-qr .qr-box svg{width:160px;height:160px}
+.ud-hero-qr .qr-hint{max-width:20ch;font-size:.78rem;text-align:center;color:var(--dim)}
+
+/* Badges */
+.ud-badge{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:.74rem;font-weight:560;white-space:nowrap;background:var(--s3);color:var(--mu);border:1px solid var(--line)}
+.ud-badge.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.ud-badge.ac{color:var(--ac);background:var(--acs);border-color:color-mix(in srgb,var(--ac) 35%,transparent)}
+.ud-badge.bad{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent);border-color:color-mix(in srgb,var(--red) 32%,transparent)}
+
+/* Rings and limits */
+.ud-side{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ud-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:18px 12px;text-align:center}
+.ud-card-cap{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ud-card-cap small,.ud-limits small{color:var(--dim);font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.ud-card-cap strong{font-size:.84rem;font-weight:560;color:var(--mu)}
+.ud-ring{position:relative;width:112px;height:112px;flex:none}
+.ud-ring svg{width:100%;height:100%;display:block}
+.ud-ring circle{fill:none;stroke-width:8}
+.ud-ring .trk{stroke:var(--line2)}
+.ud-ring .val{stroke:var(--ac);stroke-linecap:round}
+.ud-ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.ud-ring-txt b{font-size:1.2rem;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ud-ring-txt small{margin-top:2px;color:var(--dim);font-size:.7rem}
+.ud-limits{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);padding:14px 4px}
+.ud-limits>div{padding:0 16px;border-left:1px solid var(--line);min-width:0}
+.ud-limits>div:first-child{border-left:0}
+.ud-limits strong{display:block;margin-top:3px;font-size:.98rem;font-weight:620;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Incoming files */
+.ud-files{padding:6px 8px 8px}
+.ud-files-head{display:flex;align-items:center;gap:8px;padding:12px 10px 10px}
+.ud-files-head h3{margin:0;font-size:.95rem;font-weight:620}
+.ud-total{color:var(--dim);font-size:.82rem;font-variant-numeric:tabular-nums}
+.ud-files-head .btn{margin-left:auto}
+.ud-files-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 16px 30px;text-align:center}
+.ud-files-empty p{margin:0;max-width:44ch;color:var(--mu);font-size:.86rem;line-height:1.5}
+.ud-list{display:flex;flex-direction:column}
+.ud-file{display:grid;grid-template-columns:34px minmax(0,1fr) 72px 96px 168px;align-items:center;gap:12px;min-height:56px;padding:8px 10px;border-top:1px solid var(--line);border-radius:0}
+.ud-file:first-child{border-top-color:transparent}
+.ud-file-ico{width:34px;height:34px;border-radius:10px;background:var(--s3);color:var(--mu);display:grid;place-items:center}
+.ud-file-ico svg{width:16px;height:16px}
+.ud-file-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ud-file-name{font-weight:540;font-size:.88rem;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ud-file-meta{color:var(--dim);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ud-file-size{text-align:right;font-size:.86rem;font-variant-numeric:tabular-nums;color:var(--mu)}
+.ud-file .ud-badge{justify-self:start}
+.ud-file-actions{display:flex;gap:6px;justify-content:flex-end;min-width:0}
+.ud-file-actions .btn.sm{height:30px;padding:0 10px}
+.ud-files-head .btn.sm{height:30px}
+
+/* Dialogs keep the shared DumpBox modal styles. */
+.udrop-page .scrim{z-index:200}
+body:has(.udrop-page .scrim) .bnav{display:none}
+.udrop-page .sc-modal .mbody>.udrop-error{margin-top:12px}
+.udrop-page .sc-modal .mfoot>.row{width:100%}
+.udrop-page .sc-modal .mfoot .btn{min-height:40px}
+@media(prefers-reduced-motion:reduce){.udrop-page .scrim,.udrop-page .modal{animation:none}.ud-tab{transition:none}}
+.udrop-error{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:12px;border-radius:9px;border:1px solid color-mix(in srgb,var(--red) 35%,transparent);background:color-mix(in srgb,var(--red) 9%,var(--s2));color:var(--red);font-size:.85rem}
+.udrop-limits{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.udrop-hint{display:block;color:var(--dim);font-size:.76rem;margin-top:5px}
+.ud-sheet .mbody{padding:10px 12px 14px}
+.ud-sheet-list{display:flex;flex-direction:column;gap:4px}
+.ud-sheet-row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0 14px;border-radius:var(--r-lg,14px);text-align:left;font-weight:580;color:var(--tx)}
+.ud-sheet-row:hover{background:var(--hover)}
+.ud-sheet-row.on{background:var(--acs)}
+.ud-sheet-row.closed:not(.on){opacity:.65}
+.ud-sheet-row .ud-tab-name{flex:1}
+.ud-sheet-row .ud-badge{flex:none}
+
+/* Tablet: stacked stage, compact cards. */
+@media(max-width:1099px){
+  .ud-stage{grid-template-columns:minmax(0,1fr)}
+  .ud-side{grid-template-columns:1fr 1fr 1.3fr}
+  .ud-limits{grid-column:auto;grid-template-columns:1fr;align-content:center;gap:12px;padding:14px 18px}
+  .ud-limits>div{padding:0;border:0}
+  .ud-card{flex-direction:row;justify-content:flex-start;text-align:left;padding:14px}
+  .ud-ring{width:80px;height:80px}.ud-ring-txt b{font-size:.98rem}.ud-ring-txt small{display:none}
+  .ud-hero{padding:22px;gap:22px}.ud-hero h2{font-size:1.5rem}
+  .ud-hero-qr .qr-box svg{width:132px;height:132px}
+  .ud-file{grid-template-columns:34px minmax(0,1fr) 72px 96px;row-gap:8px}
+  .ud-file-actions{grid-column:2/-1;justify-content:flex-start}
+  .ud-file-actions:empty{display:none}
+  .ud-actions .btn,.ud-status .btn,.ud-files-head .btn,.ud-actions-row .btn{min-height:40px}
+  .ud-file-actions .btn.sm{min-height:40px;padding:0 14px}
+  .ud-tab{min-height:44px}
+}
+
+/* Phone */
+@media(max-width:767px){
+  .ud-head{flex-wrap:wrap;gap:10px}
+  .ud-title{flex:1 1 100%}
+  .ud-title h1{font-size:1.25rem}
+  .ud-title p{display:none}
+  .ud-actions{width:100%}
+  .ud-actions .btn.primary{flex:1;justify-content:center;min-height:44px}
+  .ud-long{display:none}.ud-short{display:inline}
+  .ud-status{align-items:flex-start;flex-wrap:wrap}
+  .ud-status-side{width:100%;padding-left:30px}
+  .ud-tabs{display:none}
+  .ud-select{display:flex}
+  .ud-hero{grid-template-columns:minmax(0,1fr);gap:18px;padding:20px 18px}
+  .ud-hero-qr{order:-1}
+  .ud-hero-qr .qr-box svg{width:152px;height:152px}
+  .ud-hero h2{font-size:1.4rem;white-space:normal}
+  .ud-hero-main{align-items:stretch}
+  .ud-hero-main>.ud-badge{align-self:flex-start}
+  .ud-actions-row .btn{flex:1;justify-content:center;min-height:44px}
+  .ud-side{grid-template-columns:1fr 1fr}
+  .ud-card{flex-direction:column;text-align:center}
+  .ud-ring{width:96px;height:96px}.ud-ring-txt b{font-size:1.05rem}
+  .ud-limits{grid-column:1/-1;grid-template-columns:repeat(3,1fr);gap:0;padding:14px 4px}
+  .ud-limits>div{padding:0 12px;border-left:1px solid var(--line)}.ud-limits>div:first-child{border-left:0}
+  .ud-limits strong{font-size:.9rem}.ud-limits small{font-size:.66rem;letter-spacing:.05em}
+  .ud-file{grid-template-columns:34px minmax(0,1fr) auto;row-gap:8px}
+  .ud-file-size{grid-column:3;grid-row:1}
+  .ud-file .ud-badge{grid-column:2;grid-row:2}
+  .ud-file-actions{grid-column:1/-1;justify-content:stretch}
+  .ud-file-actions .btn.sm{flex:1;justify-content:center}
+  .ud-file-actions .ud-file-meta{flex:1}
+  .udrop-limits{grid-template-columns:1fr}
+}
+
+/* Skin shape. Colour always comes from the tokens above. */
+html[data-skin="glass"] .ud-panel,html[data-skin="glass"] .ud-status,html[data-skin="glass"] .ud-tab{background:var(--panel-bg,color-mix(in srgb,var(--s1) 38%,transparent));border-color:var(--glass-bd,var(--line));-webkit-backdrop-filter:blur(var(--blur,16px));backdrop-filter:blur(var(--blur,16px))}
+html[data-skin="glass"] .ud-tab.on{background:var(--acs);border-color:var(--ac)}
+html[data-skin="glass"] .ud-field{background:color-mix(in srgb,var(--bg) 55%,transparent)}
+html[data-skin="obsidian"] .ud-panel,html[data-skin="obsidian"] .ud-status{box-shadow:inset 0 0 0 var(--bw-fx,1px) var(--hair2);border-color:transparent;border-radius:var(--r-md,10px)}
+html[data-skin="obsidian"] .ud-tab{border-radius:var(--r-sm,8px)}
+.ud-actions-row .btn.danger{background:transparent;border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+/* Keep the last file row clear of the fixed bottom tab bar on phones and tablet portrait. */
+@media(max-width:767px),(max-width:1099px) and (orientation:portrait){.udrop-page .ud-scroll{padding-bottom:calc(84px + var(--safe-b,env(safe-area-inset-bottom,0px)))}}

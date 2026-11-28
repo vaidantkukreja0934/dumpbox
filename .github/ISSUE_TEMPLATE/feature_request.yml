@@ -1,0 +1,41 @@
+name: Feature request
+description: Suggest an improvement or new capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please describe the problem you are trying to solve, not only the
+        solution you have in mind. Note that dumpbox deliberately keeps the
+        server and client separate; proposals to merge them or add a server to
+        the client will not be accepted.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which component?
+      options:
+        - Server
+        - Client
+        - Browser / web
+        - Documentation
+        - Packaging
+        - Other
+    validations:
+      required: true

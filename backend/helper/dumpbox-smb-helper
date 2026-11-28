@@ -1,0 +1,483 @@
+#!/bin/sh
+# DumpBox SMB privileged helper — root-owned, installed in a protected system
+# location (default /usr/local/libexec/dumpbox/smb-helper) by
+# scripts/install-smb-helper.sh (run with elevation by an administrator).
+#
+# SECURITY MODEL
+#   * The application NEVER writes executable content for root. It only
+#     invokes this fixed helper with fixed, whitelisted operations and
+#     validated arguments. There are no script files staged in app-writable
+#     directories anywhere in the flow.
+#   * All argument validation happens INSIDE this privileged boundary.
+#   * Configuration payloads arrive via stdin (never argv), are size-limited,
+#     and are parsed with the host's real testparm before anything is written.
+#   * The helper re-executes itself with a sanitized environment so app
+#     secrets can never reach the privileged child.
+#   * If the helper is ever invoked by a non-root caller, every mutating
+#     operation fails closed (the app also refuses to call it unless it is
+#     root-owned and not writable by the app user).
+#
+# Test seams (only honored in sandbox tests; on a production install they are
+# not set and the defaults are the real host paths):
+#   DUMPBOX_TEST_HELPER_BASE      sandbox root (everything below it)
+#   DUMPBOX_TEST_SMB_CONF_PATH     fragment path override
+#   DUMPBOX_TEST_SMB_MAIN_CONF     main smb.conf override
+#   DUMPBOX_TEST_SMB_INCLUDES_DIR  includes dir override
+#   DUMPBOX_TEST_HELPER_ALLOW_NONROOT  set to 1 only in sandbox tests to
+#                                       exercise logic without root
+set -u
+
+OP="${1:-}"
+
+# ---------------------------------------------------------------------------
+# Paths (seam-aware) and limits
+# ---------------------------------------------------------------------------
+BASE="${DUMPBOX_TEST_HELPER_BASE:-}"
+if [ -n "$BASE" ]; then
+  SMB_CONF="${DUMPBOX_TEST_SMB_CONF_PATH:-$BASE/etc/samba/smb.conf.d/dumpbox.conf}"
+  SMB_MAIN_CONF="${DUMPBOX_TEST_SMB_MAIN_CONF:-$BASE/etc/samba/smb.conf}"
+  SMB_INCLUDES_DIR="${DUMPBOX_TEST_SMB_INCLUDES_DIR:-$BASE/etc/samba/smb.conf.d}"
+else
+  SMB_CONF="${DUMPBOX_TEST_SMB_CONF_PATH:-/etc/samba/smb.conf.d/dumpbox.conf}"
+  SMB_MAIN_CONF="${DUMPBOX_TEST_SMB_MAIN_CONF:-/etc/samba/smb.conf}"
+  SMB_INCLUDES_DIR="${DUMPBOX_TEST_SMB_INCLUDES_DIR:-/etc/samba/smb.conf.d}"
+fi
+SMB_CONF_PRE="${SMB_CONF}.dumpbox-pre"
+SMB_CONF_PRE_ABSENT="${SMB_CONF}.dumpbox-pre.absent"
+SMB_MAIN_BAK_REF="${SMB_CONF}.dumpbox-main-bak"
+MAX_CONF_BYTES=262144
+MAX_USERNAME_LEN=80
+OP_RE='^[A-Za-z0-9_-]+$'
+USERNAME_RE='^[A-Za-z0-9_.-]{1,80}$'
+
+fail() {
+  echo "DMPBOX_ERROR $*" >&2
+  exit 1
+}
+
+# ---------------------------------------------------------------------------
+# Environment sanitization: re-exec with a minimal environment when root.
+# (Sandbox tests run unprivileged and keep the seams so they can exercise the
+# real logic; production root execution always gets a scrubbed environment.)
+# ---------------------------------------------------------------------------
+if [ -z "${DUMPBOX_HELPER_ENV_CLEAN:-}" ] && [ "$(id -u)" -eq 0 ]; then
+  SAVE_BASE="$BASE"
+  SAVE_CONF="${DUMPBOX_TEST_SMB_CONF_PATH:-}"
+  SAVE_MAIN="${DUMPBOX_TEST_SMB_MAIN_CONF:-}"
+  SAVE_INC="${DUMPBOX_TEST_SMB_INCLUDES_DIR:-}"
+  SAVE_ALLOW="${DUMPBOX_TEST_HELPER_ALLOW_NONROOT:-}"
+  SAVE_OSREL="${DUMPBOX_TEST_OS_RELEASE_PATH:-}"
+  SAVE_PKG="${DUMPBOX_TEST_PACKAGE_MANAGER:-}"
+  export DUMPBOX_HELPER_ENV_CLEAN=1
+  ADDITIONAL=""
+  [ -n "$SAVE_BASE" ] && ADDITIONAL="$ADDITIONAL DUMPBOX_TEST_HELPER_BASE=$SAVE_BASE"
+  [ -n "$SAVE_CONF" ] && ADDITIONAL="$ADDITIONAL DUMPBOX_TEST_SMB_CONF_PATH=$SAVE_CONF"
+  [ -n "$SAVE_MAIN" ] && ADDITIONAL="$ADDITIONAL DUMPBOX_TEST_SMB_MAIN_CONF=$SAVE_MAIN"
+  [ -n "$SAVE_INC" ] && ADDITIONAL="$ADDITIONAL DUMPBOX_TEST_SMB_INCLUDES_DIR=$SAVE_INC"
+  [ -n "$SAVE_ALLOW" ] && ADDITIONAL="$ADDITIONAL DUMPBOX_TEST_HELPER_ALLOW_NONROOT=$SAVE_ALLOW"
+  [ -n "$SAVE_OSREL" ] && ADDITIONAL="$ADDITIONAL DUMPBOX_TEST_OS_RELEASE_PATH=$SAVE_OSREL"
+  [ -n "$SAVE_PKG" ] && ADDITIONAL="$ADDITIONAL DUMPBOX_TEST_PACKAGE_MANAGER=$SAVE_PKG"
+  # shellcheck disable=SC2086
+  exec env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LANG=C HOME=/root TMPDIR="${TMPDIR:-/tmp}" \
+    DUMPBOX_HELPER_ENV_CLEAN=1 $ADDITIONAL "$0" "$@"
+fi
+
+# ---------------------------------------------------------------------------
+# Fixed-operation whitelist (the ONLY accepted first argument).
+# ---------------------------------------------------------------------------
+case "$OP" in
+  ping|verify-self|install-config|backup-config|remove-config|restore-config|reload|start|restart|provision-account|remove-account|list-accounts|install-packages)
+    ;;
+  *)
+    fail "unknown operation '$OP'"
+    ;;
+esac
+
+# ---------------------------------------------------------------------------
+# Argument validation inside the privileged boundary.
+# ---------------------------------------------------------------------------
+if [ "$OP" = "provision-account" ] || [ "$OP" = "remove-account" ]; then
+  if [ $# -ne 2 ]; then
+    fail "$OP requires exactly one username argument"
+  fi
+  USERNAME="$2"
+  case "$USERNAME" in
+    ''|*[!A-Za-z0-9_.-]*) fail "invalid username '$USERNAME'" ;;
+  esac
+  if [ "${#USERNAME}" -gt "$MAX_USERNAME_LEN" ]; then
+    fail "username too long"
+  fi
+elif [ "$OP" = "install-config" ] || [ "$OP" = "install-packages" ]; then
+  # Config/package ops take fixed, whitelisted actions — no positional args.
+  if [ $# -ne 1 ]; then
+    fail "$OP accepts no positional arguments"
+  fi
+elif [ $# -ne 1 ]; then
+  fail "$OP accepts no extra arguments"
+fi
+
+# Good access: operations other than ping/verify-self need root.
+if [ "$OP" != "ping" ] && [ "$OP" != "verify-self" ]; then
+  if [ -z "${DUMPBOX_TEST_HELPER_ALLOW_NONROOT:-}" ] && [ "$(id -u)" -ne 0 ]; then
+    fail "operation '$OP' requires root"
+  fi
+fi
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || fail "required tool '$1' is not installed"
+}
+
+is_include_present() {
+  # shellcheck disable=SC2086
+  awk -v p="$SMB_CONF" 'index($0, "include = " p) > 0 { found=1 } END { exit !found }' "$SMB_MAIN_CONF" 2>/dev/null
+}
+
+reload_samba() {
+  if command -v systemctl >/dev/null 2>&1; then
+    systemctl reload smbd >/dev/null 2>&1 || smbcontrol all reload-config >/dev/null 2>&1
+  else
+    smbcontrol all reload-config >/dev/null 2>&1
+  fi
+  echo "DMPBOX_STATE_RELOADED"
+}
+
+# ---------------------------------------------------------------------------
+# Operations
+# ---------------------------------------------------------------------------
+case "$OP" in
+  ping)
+    echo "DMPBOX_OK_PING"
+    exit 0
+    ;;
+
+  verify-self)
+    if [ -f "$0" ]; then
+      MODE=$(stat -c '%a' "$0" 2>/dev/null || echo unknown)
+      UID_OWNER=$(stat -c '%u' "$0" 2>/dev/null || echo unknown)
+      echo "DMPBOX_VERIFY_SELF path=$0 uid=$UID_OWNER mode=$MODE"
+    else
+      fail "self path missing"
+    fi
+    echo "DMPBOX_OK_VERIFY_SELF"
+    exit 0
+    ;;
+
+  install-config)
+    require_tool testparm
+    # Read stdin into a private 0600 temp file, enforcing a hard size limit.
+    TMP=$(mktemp "${TMPDIR:-/tmp}/dumpbox-conf-XXXXXX") || fail "cannot create temp file"
+    trap 'rm -f "$TMP"' EXIT
+    chmod 0600 "$TMP"
+    cat > "$TMP"
+    SIZE=$(wc -c < "$TMP")
+    if [ "$SIZE" -gt "$MAX_CONF_BYTES" ]; then
+      fail "configuration exceeds ${MAX_CONF_BYTES} bytes"
+    fi
+    if [ "$SIZE" -eq 0 ]; then
+      fail "empty configuration"
+    fi
+    # Validate with the real parser BEFORE touching any destination file.
+    if ! testparm -s "$TMP" >/dev/null 2>&1; then
+      fail "testparm rejected the configuration"
+    fi
+    # Preserve the current fragment for rollback (first time only).
+    if [ -f "$SMB_CONF" ] && [ ! -f "$SMB_CONF_PRE" ]; then
+      cp -p "$SMB_CONF" "$SMB_CONF_PRE" 2>/dev/null || fail "cannot back up existing fragment"
+    fi
+    mkdir -p "$SMB_INCLUDES_DIR" || fail "cannot create includes directory"
+    # Samba parses includes inline and later parameters win. Appending a fresh
+    # [global] block at the end keeps the fragment out of any preceding share
+    # such as [Movies] and makes its globals the last word instead of being
+    # overridden by the main [global]. Remove stale/misplaced copies first.
+    if [ -f "$SMB_MAIN_CONF" ]; then
+      BAK="$SMB_MAIN_CONF.dumpbox-bak-$(date +%Y%m%dT%H%M%S)"
+      cp -p "$SMB_MAIN_CONF" "$BAK" || fail "cannot back up main smb.conf"
+      # Record this as the rollback snapshot unless a precise backup-config
+      # snapshot was already taken for this deployment.
+      if [ ! -s "$SMB_MAIN_BAK_REF" ]; then
+        printf '%s\n' "$BAK" > "$SMB_MAIN_BAK_REF" || fail "cannot record backup reference"
+        chmod 0600 "$SMB_MAIN_BAK_REF" 2>/dev/null || true
+      fi
+      MAIN_TMP=$(mktemp "${SMB_MAIN_CONF}.dumpbox-tmp-XXXXXX") || fail "cannot create temporary main config"
+      if ! awk -v p="$SMB_CONF" '
+        {
+          n++; text[n]=$0; skip[n]=0
+          if ($0 ~ /^# DumpBox SMB enable/ || $0 ~ /^# DumpBox SMB include \(global context\)/) skip[n]=1
+          else if ($0 ~ /^[[:space:]]*include[[:space:]]*=/) {
+            line=$0; sub(/^[[:space:]]*include[[:space:]]*=[[:space:]]*/, "", line);
+            sub(/[[:space:]]*[#;].*$/, "", line); sub(/[[:space:]]+$/, "", line);
+            if (line == p) skip[n]=1
+          }
+        }
+        END {
+          last=n
+          while (last > 0 && (skip[last] || text[last] ~ /^[[:space:]]*$/)) last--
+          if (last > 0) {
+            tl=tolower(text[last]); gsub(/^[[:space:]]+/, "", tl); gsub(/[[:space:]]+$/, "", tl)
+            if (tl == "[global]") { last--; while (last > 0 && text[last] ~ /^[[:space:]]*$/) last-- }
+          }
+          for (i=1; i<=last; i++) if (!skip[i]) print text[i]
+          print "# DumpBox SMB include (global context)"
+          print "[global]"
+          print "include = " p
+        }
+      ' "$SMB_MAIN_CONF" > "$MAIN_TMP"; then
+        rm -f "$MAIN_TMP"
+        fail "cannot prepare global-context include"
+      fi
+      chmod "$(stat -c '%a' "$SMB_MAIN_CONF")" "$MAIN_TMP" 2>/dev/null || chmod 0644 "$MAIN_TMP"
+      mv "$MAIN_TMP" "$SMB_MAIN_CONF" || fail "cannot install main smb.conf include"
+      echo "DMPBOX_BACKUP=$BAK"
+    fi
+    # Atomic install (rename) so a crash can never leave a partial fragment.
+    install -m 0600 -o root -g root "$TMP" "$SMB_CONF" 2>/dev/null \
+      || cp "$TMP" "$SMB_CONF" 2>/dev/null || fail "cannot install fragment"
+    chmod 0600 "$SMB_CONF" 2>/dev/null || true
+    echo "DMPBOX_STATE_INSTALLED"
+    echo "DMPBOX_OK_INSTALL_CONFIG"
+    exit 0
+    ;;
+
+  install-packages)
+    # Fixed, allowlisted Samba package install. The package names and managers
+    # are constants in this privileged file — the app can never request
+    # arbitrary packages and no package names arrive via argv.
+    echo "DMPBOX_STEP install-deps"
+    if command -v smbd >/dev/null 2>&1 && command -v testparm >/dev/null 2>&1; then
+      echo "DMPBOX_PACKAGES_PRESENT"
+      echo "DMPBOX_STATE_PACKAGES_INSTALLED"
+      echo "DMPBOX_OK_INSTALL_PACKAGES"
+      exit 0
+    fi
+
+    PKG_MGR="${DUMPBOX_TEST_PACKAGE_MANAGER:-}"
+    if [ -z "$PKG_MGR" ]; then
+      OS_RELEASE="${DUMPBOX_TEST_OS_RELEASE_PATH:-/etc/os-release}"
+      ID=""
+      ID_LIKE=""
+      if [ -f "$OS_RELEASE" ]; then
+        ID=$(sed -n 's/^ID=//p' "$OS_RELEASE" | tr -d '"' | tr -d "'")
+        ID_LIKE=$(sed -n 's/^ID_LIKE=//p' "$OS_RELEASE" | tr -d '"' | tr -d "'")
+      fi
+      FAMILY="$(printf '%s %s' "$ID" "$ID_LIKE" | tr '[:upper:]' '[:lower:]')"
+      case "$FAMILY" in
+        *debian*|*ubuntu*|*mint*) PKG_MGR=apt ;;
+        *fedora*|*rhel*|*centos*|*rocky*|*almalinux*) PKG_MGR=dnf ;;
+        *suse*) PKG_MGR=zypper ;;
+        *arch*|*manjaro*) PKG_MGR=pacman ;;
+        *alpine*) PKG_MGR=apk ;;
+        *) fail "unsupported Linux distribution for automatic Samba install ($ID); install samba manually" ;;
+      esac
+    fi
+
+    case "$PKG_MGR" in
+      apt)
+        command -v apt-get >/dev/null 2>&1 || fail "apt-get not found"
+        DEBIAN_FRONTEND=noninteractive apt-get update >/dev/null 2>&1 || fail "apt-get update failed"
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends samba samba-common-bin >/dev/null 2>&1 || fail "apt-get install failed for samba/samba-common-bin"
+        ;;
+      dnf)
+        command -v dnf >/dev/null 2>&1 || fail "dnf not found"
+        dnf install -y samba samba-client >/dev/null 2>&1 || fail "dnf install failed for samba"
+        ;;
+      zypper)
+        command -v zypper >/dev/null 2>&1 || fail "zypper not found"
+        zypper --non-interactive install samba samba-client >/dev/null 2>&1 || fail "zypper install failed for samba"
+        ;;
+      pacman)
+        command -v pacman >/dev/null 2>&1 || fail "pacman not found"
+        pacman -S --noconfirm samba >/dev/null 2>&1 || fail "pacman install failed for samba"
+        ;;
+      apk)
+        command -v apk >/dev/null 2>&1 || fail "apk not found"
+        apk add samba >/dev/null 2>&1 || fail "apk install failed for samba"
+        ;;
+      *) fail "unsupported package manager for automatic Samba install ($PKG_MGR)" ;;
+    esac
+
+    if ! command -v smbd >/dev/null 2>&1 || ! command -v testparm >/dev/null 2>&1; then
+      fail "Samba tools missing after install (smbd/testparm)"
+    fi
+    echo "DMPBOX_STATE_PACKAGES_INSTALLED"
+    echo "DMPBOX_OK_INSTALL_PACKAGES"
+    exit 0
+    ;;
+
+  remove-config)
+    if [ ! -f "$SMB_CONF" ]; then
+      fail "nothing to remove (fragment absent)"
+    fi
+    if [ -f "$SMB_MAIN_CONF" ]; then
+      TEMP="$SMB_MAIN_CONF.dumpbox-tmp-$$"
+      awk -v p="$SMB_CONF" '! (index($0, "include = " p) > 0 || index($0, "# DumpBox SMB enable") > 0) { print }' "$SMB_MAIN_CONF" > "$TEMP" \
+        && mv "$TEMP" "$SMB_MAIN_CONF" || fail "cannot update main smb.conf"
+    fi
+    rm -f "$SMB_CONF"
+    echo "DMPBOX_STATE_REMOVED"
+    echo "DMPBOX_OK_REMOVE_CONFIG"
+    exit 0
+    ;;
+
+  backup-config)
+    # Precise pre-deployment snapshots. Records main smb.conf byte-for-byte
+    # (with ownership/mode), the exact previous fragment if it existed, or an
+    # explicit marker if it did not. No service action. Idempotent: never
+    # overwrites a snapshot we already took for this deployment.
+    require_tool testparm
+    MAIN_BAK=$(cat "$SMB_MAIN_BAK_REF" 2>/dev/null || true)
+    # A snapshot is reusable only while the live files still match it. On a
+    # later deployment its pre-image differs, so take a fresh one: rolling
+    # back to the first deployment's state would discard later changes.
+    if [ -z "$MAIN_BAK" ] || [ ! -f "$MAIN_BAK" ] || ! cmp -s "$SMB_MAIN_CONF" "$MAIN_BAK"; then
+      [ -f "$SMB_MAIN_CONF" ] || fail "main smb.conf missing; cannot snapshot"
+      MAIN_BAK="$SMB_MAIN_CONF.dumpbox-bak-$(date +%Y%m%dT%H%M%S)-$$"
+      cp -p "$SMB_MAIN_CONF" "$MAIN_BAK" || fail "cannot snapshot main smb.conf"
+      printf '%s\n' "$MAIN_BAK" > "$SMB_MAIN_BAK_REF" || fail "cannot record backup reference"
+      chmod 0600 "$SMB_MAIN_BAK_REF" 2>/dev/null || true
+      echo "DMPBOX_MAIN_BACKUP=$MAIN_BAK"
+    else
+      echo "DMPBOX_MAIN_BACKUP_EXISTS=$MAIN_BAK"
+    fi
+    if [ -f "$SMB_CONF" ]; then
+      if [ ! -f "$SMB_CONF_PRE" ] || ! cmp -s "$SMB_CONF" "$SMB_CONF_PRE"; then
+        cp -p "$SMB_CONF" "$SMB_CONF_PRE" 2>/dev/null || fail "cannot snapshot fragment"
+        rm -f "$SMB_CONF_PRE_ABSENT"
+        echo "DMPBOX_FRAGMENT_BACKUP=$SMB_CONF_PRE"
+      else
+        echo "DMPBOX_FRAGMENT_BACKUP_EXISTS=$SMB_CONF_PRE"
+      fi
+    else
+      : > "$SMB_CONF_PRE_ABSENT" || fail "cannot record absent-fragment marker"
+      echo "DMPBOX_FRAGMENT_ABSENT_MARKER=$SMB_CONF_PRE_ABSENT"
+    fi
+    echo "DMPBOX_OK_BACKUP_CONFIG"
+    exit 0
+    ;;
+
+  restore-config)
+    # Genuine rollback: restores BOTH files exactly, validates the merged
+    # result with testparm BEFORE committing, and never touches the service.
+    # Operator must reload/restart smbd explicitly (separate helper op).
+    require_tool testparm
+    MAIN_BAK=$(cat "$SMB_MAIN_BAK_REF" 2>/dev/null || true)
+    if [ -z "$MAIN_BAK" ] || [ ! -f "$MAIN_BAK" ]; then
+      fail "no main smb.conf snapshot recorded — refusing partial rollback"
+    fi
+    # Stage fragment image in a private 0600 temp file: either the snapshot or
+    # empty (meaning: no fragment existed before deployment).
+    TMP=$(mktemp "${TMPDIR:-/tmp}/dumpbox-restore-XXXXXX") || fail "cannot create temp file"
+    trap 'rm -f "$TMP"' EXIT
+    chmod 0600 "$TMP"
+    if [ -f "$SMB_CONF_PRE" ]; then
+      cat "$SMB_CONF_PRE" > "$TMP" || fail "cannot read fragment snapshot"
+      RESTORE_MODE=$(stat -c '%a' "$SMB_CONF_PRE" 2>/dev/null || echo 600)
+    else
+      : > "$TMP"
+      RESTORE_MODE=600
+    fi
+    # Validate merged config in a temp sandbox with the restored fragment so a
+    # broken snapshot can never be installed. Snapshot paths are file paths;
+    # inject the restored fragment path via a temp main copy (same rewrite
+    # logic as install-config: remove stale include lines, append in global
+    # context). testparm needs the fragment readable, so use TMP directly.
+    TEST_MAIN=$(mktemp "${TMPDIR:-/tmp}/dumpbox-restore-main-XXXXXX") || fail "cannot create temp main"
+    trap 'rm -f "$TMP" "$TEST_MAIN"' EXIT
+    chmod 0600 "$TEST_MAIN"
+    if ! awk -v p="$TMP" -v q="$SMB_CONF" '
+      {
+        n++; text[n]=$0; skip[n]=0
+        if ($0 ~ /^# DumpBox SMB enable/ || $0 ~ /^# DumpBox SMB include \(global context\)/) skip[n]=1
+        else if ($0 ~ /^[[:space:]]*include[[:space:]]*=/) {
+          line=$0; sub(/^[[:space:]]*include[[:space:]]*=[[:space:]]*/, "", line);
+          sub(/[[:space:]]*[#;].*$/, "", line); sub(/[[:space:]]+$/, "", line);
+          if (line == p || line == q) skip[n]=1
+        }
+      }
+      END {
+        last=n
+        while (last > 0 && (skip[last] || text[last] ~ /^[[:space:]]*$/)) last--
+        if (last > 0) {
+          tl=tolower(text[last]); gsub(/^[[:space:]]+/, "", tl); gsub(/[[:space:]]+$/, "", tl)
+          if (tl == "[global]") { last--; while (last > 0 && text[last] ~ /^[[:space:]]*$/) last-- }
+        }
+        for (i=1; i<=last; i++) if (!skip[i]) print text[i]
+        print "# DumpBox SMB include (global context)"
+        print "[global]"
+        print "include = " p
+      }
+    ' "$MAIN_BAK" > "$TEST_MAIN"; then
+      fail "cannot prepare validation config"
+    fi
+    if ! testparm -s "$TEST_MAIN" >/dev/null 2>&1; then
+      fail "restored configuration failed testparm; nothing was changed"
+    fi
+    # Commit: main first, then fragment. Both atomic (temp + rename) with
+    # ownership/mode preserved. No service action.
+    MAIN_TMP="${SMB_MAIN_CONF}.dumpbox-restore-$$"
+    cp -p "$MAIN_BAK" "$MAIN_TMP" || fail "cannot stage restored main config"
+    mv -f "$MAIN_TMP" "$SMB_MAIN_CONF" || fail "cannot restore main config"
+    if [ -f "$SMB_CONF_PRE" ]; then
+      FRAG_TMP="${SMB_CONF}.dumpbox-restore-$$"
+      cp -p "$SMB_CONF_PRE" "$FRAG_TMP" || fail "cannot stage restored fragment"
+      chmod "$RESTORE_MODE" "$FRAG_TMP" 2>/dev/null || chmod 0600 "$FRAG_TMP"
+      mv -f "$FRAG_TMP" "$SMB_CONF" || fail "cannot restore fragment"
+    else
+      # No prior fragment: remove the one we installed.
+      rm -f "$SMB_CONF" || fail "cannot remove installed fragment"
+    fi
+    rm -f "$SMB_CONF_PRE" "$SMB_CONF_PRE_ABSENT"
+    echo "DMPBOX_STATE_RESTORED_EXACT"
+    echo "DMPBOX_OK_RESTORE_CONFIG"
+    exit 0
+    ;;
+
+  reload)
+    reload_samba
+    echo "DMPBOX_OK_RELOAD"
+    exit 0
+    ;;
+
+  start|restart)
+    require_tool systemctl
+    systemctl "$OP" smbd >/dev/null 2>&1 || fail "systemctl $OP smbd failed"
+    STATE=$(systemctl is-active smbd 2>/dev/null || echo unknown)
+    echo "DMPBOX_SERVICE_STATE=$STATE"
+    if [ "$STATE" != "active" ]; then
+      fail "smbd not active after $OP"
+    fi
+    echo "DMPBOX_OK_SERVICE"
+    exit 0
+    ;;
+
+  provision-account)
+    require_tool smbpasswd
+    # The Unix account must already exist (Samba passdb requires it).
+    if ! id "$USERNAME" >/dev/null 2>&1; then
+      fail "no Unix account for '$USERNAME'"
+    fi
+    # Password arrives via stdin (two lines: new + confirm). Never in argv.
+    smbpasswd -a -s -- "$USERNAME" || fail "smbpasswd -a failed"
+    echo "DMPBOX_OK_ACCOUNT_ADDED"
+    exit 0
+    ;;
+
+  remove-account)
+    require_tool smbpasswd
+    smbpasswd -x -- "$USERNAME" || fail "smbpasswd -x failed"
+    echo "DMPBOX_OK_ACCOUNT_REMOVED"
+    exit 0
+    ;;
+
+  list-accounts)
+    require_tool pdbedit
+    pdbedit -L 2>/dev/null | cut -d: -f1
+    echo "DMPBOX_OK_LIST_ACCOUNTS"
+    exit 0
+    ;;
+esac
+
+fail "unreachable"

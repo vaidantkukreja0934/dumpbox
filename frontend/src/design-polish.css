@@ -1,0 +1,266 @@
+/* Focused layout and interaction polish for the integrated dumpbox client. */
+
+/* Appearance controls stay in normal document flow and fit narrow panes. */
+.ap2-preview{position:relative;top:auto;z-index:auto;flex:none}
+.ap2,.ap2-sec,.ap2-split,.ap2-pane{min-width:0}
+.ap2-skins{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+.ap2-pals{grid-template-columns:repeat(auto-fit,minmax(82px,1fr))}
+.ap2-color{grid-template-columns:minmax(0,1fr) 34px minmax(76px,96px) 28px;gap:7px}
+.ap2-color .ap2-cl{min-width:0}
+.ap2-color .ap2-cl strong,.ap2-color .ap2-cl small{word-break:normal;overflow-wrap:normal}
+.ap2-split{min-width:0}
+body[data-editing="appearance"] .modal.lg{width:min(780px,calc(100vw - 36px));max-width:none}
+html[data-skin] body[data-editing="appearance"] .modal.lg{width:min(780px,calc(100vw - 36px));max-width:none}
+body[data-editing="appearance"] .ap2-split{flex-direction:column;gap:12px;min-height:0}
+body[data-editing="appearance"] .ap2-cats{width:100%;flex-direction:row;gap:4px;overflow-x:auto;padding:0 0 7px;border-bottom:1px solid var(--hair)}
+body[data-editing="appearance"] .ap2-cats button{flex:none;white-space:nowrap}
+body[data-editing="appearance"] .ap2-pane{width:100%}
+.ap2-pal{border-radius:10px;padding:3px;transition:background .15s,border-color .15s,transform .15s}
+.ap2-pal.on{background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--tx)}
+.ap2-pal.on>span{box-shadow:0 0 0 2px var(--ac)}
+.ap2-pal:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* Animation settings apply consistently to every file-manager skin. */
+html[data-anim="off"] .files .item{animation:none!important}
+html[data-anim="off"] .files.grid .item:hover,html[data-anim="off"] .app .btn:hover:not(:disabled),html[data-anim="off"] .files.grid .folder-strip .item.folder-item:hover{transform:none!important}
+html[data-anim="off"] *,html[data-anim="off"] *::before,html[data-anim="off"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+
+/* Explorer's old ribbon has no role in the simplified file manager. */
+.fm-ribbon{display:none!important}
+
+/* The section disclosure stays aligned, including in the compact sidebar rail. */
+.app .sidebar nav button.nav-chev{top:50%;right:4px;transform:translateY(-50%)}
+@media(min-width:768px){
+  .app[data-nav=rail] .sidebar .nav-group-head{display:flex;position:relative;width:40px;height:40px;flex:none}
+  .app[data-nav=rail] .sidebar .nav-group-head .nav-group-btn{width:40px;height:40px;padding:0;justify-content:center}
+  .app[data-nav=rail] .sidebar .nav-group-head .nav-group-btn>span{display:none}
+  .app[data-nav=rail] .sidebar nav button.nav-chev{display:grid!important;position:absolute;right:0;top:auto;bottom:0;transform:none;width:15px;height:15px;min-width:15px;padding:0;border:1px solid var(--glass-bd,var(--line));border-radius:50%;background:var(--s2);color:var(--mu);z-index:4}
+  .app[data-nav=rail] .sidebar nav button.nav-chev svg{width:9px;height:9px}
+}
+
+/* Cohesive selection: restrained accent surface, clear outline, one check style. */
+.fm-files .item.sel{background:color-mix(in srgb,var(--ac) 10%,var(--s1))!important;border-color:color-mix(in srgb,var(--ac) 62%,var(--line2))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 56%,transparent)!important}
+.fm-files .item.folder-item.sel,.fm-files .item.folder-item.sel:hover{background:color-mix(in srgb,var(--ac) 10%,var(--s1))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 62%,var(--line2))!important}
+.fm-files .item.folder-item.sel .fs-front{background:color-mix(in srgb,var(--ac) 17%,var(--s2))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 48%,transparent)!important}
+.fm-files .item .fm-check,.fm-files .item .fm-check.checked{width:22px!important;height:22px!important;border-radius:7px!important}
+.fm-files .item .fm-check.checked{background:var(--ac)!important;border-color:var(--ac)!important;color:var(--on)!important;box-shadow:0 2px 8px color-mix(in srgb,#000 24%,transparent)!important}
+.fm-select-btn.active{background:color-mix(in srgb,var(--ac) 13%,var(--s1))!important;border-color:color-mix(in srgb,var(--ac) 44%,var(--line2))!important;color:var(--tx)!important}
+
+/* Remove extra glass layers inside the main surface; keep contrast and depth. */
+html[data-skin="glass"] .app[data-tab] .sidebar,html[data-skin="glass"] .app[data-tab] .fm-main{border-radius:20px;border-color:color-mix(in srgb,var(--glass-bd) 78%,transparent);box-shadow:0 12px 34px -26px rgb(0 0 0/.75),inset 0 1px 0 rgb(255 255 255/.06)}
+html[data-skin="glass"] .app[data-tab] .sidebar{-webkit-backdrop-filter:blur(min(var(--blur,24px),18px)) saturate(1.35);backdrop-filter:blur(min(var(--blur,24px),18px)) saturate(1.35)}
+html[data-skin="glass"] .app[data-tab] .fm-main{-webkit-backdrop-filter:blur(min(var(--blur,24px),16px));backdrop-filter:blur(min(var(--blur,24px),16px))}
+html[data-skin="glass"] .app .sidebar .nav-group{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;margin:2px 0!important}
+html[data-skin="glass"] .app .sidebar nav button.dump-nav{background:transparent;box-shadow:none}
+html[data-skin="glass"] .app .sidebar nav button.dump-nav.on{background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 26%,transparent),color-mix(in srgb,var(--ac2) 9%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 38%,transparent)}
+html[data-skin="glass"] .app .sidebar .store{border:0;border-top:1px solid var(--glass-bd);border-radius:0;background:transparent;box-shadow:none}
+html[data-skin="glass"] .app .sidebar .user{box-shadow:none;border:1px solid var(--glass-bd)}
+html[data-skin="glass"] .app .fm-toolbar .fm-collapse{display:grid;place-items:center;align-self:center;flex:none;width:36px;height:36px;margin:0;border-radius:11px;background:var(--glass);border:1px solid var(--glass-bd);line-height:0}
+html[data-skin="glass"] .app .fm-toolbar .fm-collapse svg{display:block;width:17px;height:17px;margin:0}
+html[data-skin="glass"] .app .btn,html[data-skin="glass"] .fm-location button,html[data-skin="glass"] .sort-btn,html[data-skin="glass"] .app .fm-actions .seg,html[data-skin="glass"] .app .fm-actions .seg button,html[data-skin="glass"] .fm-select-btn{border-radius:var(--pill,14px)!important}
+html[data-skin="glass"] .app .fm-toolbar .fm-search{border-radius:var(--pill,14px)!important}
+html[data-skin="glass"] .files.grid .item{border-radius:var(--r-lg);padding:8px;background:color-mix(in srgb,var(--glass) 78%,transparent);box-shadow:inset 0 1px 0 rgb(255 255 255/.035)}
+html[data-skin="glass"] .files.grid .item:hover{transform:translateY(-2px);box-shadow:0 10px 22px -16px rgb(0 0 0/.75);border-color:color-mix(in srgb,var(--ac) 28%,var(--glass-bd))}
+html[data-skin="glass"] .files.grid .item.sel{background:color-mix(in srgb,var(--ac) 11%,var(--s1))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 58%,transparent)!important}
+html[data-skin="glass"] .ap2-preview{position:relative;top:auto;z-index:auto}
+html[data-skin="glass"] .ap2-pal,html[data-skin="glass"] .ap2-color{box-shadow:none}
+
+@media(max-width:900px){
+  html[data-skin] body[data-editing="appearance"] .modal.lg{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 28px)}
+}
+@media(max-width:700px){
+  body[data-editing="appearance"] .ap2-split{flex-direction:column;min-height:0}
+  body[data-editing="appearance"] .ap2-cats{width:100%;flex-direction:row;overflow-x:auto}
+  body[data-editing="appearance"] .ap2-cats button{flex:none}
+  .ap2-color{grid-template-columns:minmax(0,1fr) 32px minmax(72px,84px) 26px}
+  .ap2-actions .btn{min-height:38px}
+}
+@media(max-width:430px){
+  html[data-skin] body[data-editing="appearance"] .modal.lg{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+  body[data-editing="appearance"] .ap2-color{grid-template-columns:34px minmax(80px,1fr) 28px;grid-template-rows:auto auto;gap:6px;padding:7px}
+  body[data-editing="appearance"] .ap2-cl{grid-column:1/-1}
+  body[data-editing="appearance"] .ap2-color input[type="color"]{grid-column:1;grid-row:2;width:32px}
+  body[data-editing="appearance"] .ap2-color input[type="text"]{grid-column:2;grid-row:2}
+  body[data-editing="appearance"] .ap2-reset{grid-column:3;grid-row:2}
+}
+
+/* Keep the shared disclosure behavior intact; adjust only the Glass rail row. */
+.app .sidebar nav button.nav-chev{top:50%;right:4px;transform:translateY(-50%)}
+@media(min-width:768px){
+  .app[data-nav=rail] .sidebar .nav-group-head{display:flex;position:relative;width:40px;height:40px;flex:none}
+  .app[data-nav=rail] .sidebar .nav-group-head .nav-group-btn{width:40px;height:40px;padding:0;justify-content:center}
+  .app[data-nav=rail] .sidebar .nav-group-head .nav-group-btn>span{display:none}
+  .app[data-nav=rail] .sidebar nav button.nav-chev{display:grid!important;position:absolute;right:0;top:auto;bottom:0;transform:none;width:15px;height:15px;min-width:15px;padding:0;border:1px solid var(--glass-bd,var(--line));border-radius:50%;background:var(--s2);color:var(--mu);z-index:4}
+  .app[data-nav=rail] .sidebar nav button.nav-chev svg{width:9px;height:9px}
+}
+html[data-skin="glass"] .app .sidebar nav button.nav-chev{right:12px}
+html[data-skin="glass"] .app .sidebar .userbar .user{margin:0;height:44px;background:transparent;border:0;box-shadow:none}
+
+/* Simple file-type filters: keep the icons and labels without individual capsules. */
+html[data-skin] .app .sidebar nav .type-chips .type-chip{height:46px;background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:var(--mu)}
+html[data-skin] .app .sidebar nav .type-chips .type-chip:hover:not(.on){background:transparent!important;color:var(--tx)}
+html[data-skin] .app .sidebar nav .type-chips .type-chip.on{background:transparent!important;border-bottom-color:color-mix(in srgb,var(--ac) 72%,transparent)!important;box-shadow:none!important;color:var(--tx)}
+html[data-skin] .app .sidebar nav .type-chips .type-chip.on>svg{color:var(--ac)}
+
+/* Phone: keep account access in the navigation drawer and reserve the toolbar
+   for navigation, view, selection, search, and sorting. The Glass skin styles
+   the desktop collapse control later in its own cascade, so hide it explicitly. */
+@media(max-width:767px){
+  html[data-skin] .app .fm-toolbar>.fm-avatar{display:none!important;position:absolute!important;width:0!important;height:0!important;overflow:hidden!important}
+  .app .fm-toolbar .fm-collapse{display:none!important}
+  .app .fm-toolbar{grid-template-columns:36px minmax(0,1fr) auto 36px;grid-template-areas:"menu loc seg sel" "search search search sort";gap:6px 5px;padding:6px 12px;overflow:visible}
+  .app .fm-browser-head{gap:8px;padding:10px 14px 9px}
+  .app .fm-browser-head h1{font-size:1.38rem}
+  .app .fm-browser-head .m-chips{gap:3px;justify-content:space-between;margin-top:0}
+  .app .fm-browser-head .m-chips button{height:30px;padding-inline:8px;font-size:.76rem}
+  .app .fm-primary-actions .action-bar{border-radius:14px}
+  .app .fm-primary-actions .action-bar button{gap:4px;padding:7px 2px;font-size:.68rem}
+  .app .fm-primary-actions .action-bar .ab-ic{display:grid;place-items:center;align-self:center;margin:0 auto;width:30px;height:30px;position:static;transform:none}
+  .app .fm-primary-actions .action-bar .ab-ic svg{display:block;width:17px;height:17px;margin:0;transform:none}
+  .app .fm-content-scroll .fm-files.grid>.folder-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .app .fm-content-scroll .fm-files.grid>.folder-strip .folder-item{min-width:0}
+  .app .fm-content-scroll .fm-empty{height:auto!important;min-height:220px!important;padding:22px 14px!important}
+  .app .fm-content-scroll .fm-empty .eicon{width:46px!important;height:46px!important;border-radius:14px!important}
+  .app .fm-content-scroll .fm-empty h2{margin-top:8px!important;font-size:1rem!important}
+  .app .fm-content-scroll .fm-empty p{margin-bottom:0!important;font-size:.8rem!important}
+  .app .fm-content-scroll .fm-empty>.row.gap{display:none!important}
+}
+
+/* Portrait tablets get a tablet-width canvas with drawer navigation and a
+   bottom bar. This avoids squeezing the desktop sidebar beside file content. */
+@media(min-width:768px) and (max-width:1099px) and (orientation:portrait){
+  .app[data-tab],.app[data-tab].has-details{grid-template-columns:minmax(0,1fr)!important}
+  .app[data-tab] .sidebar{position:fixed!important;inset:0 auto 0 0;z-index:90;width:min(82vw,340px);height:100dvh;padding:calc(14px + var(--safe-t)) 12px calc(12px + var(--safe-b)) calc(12px + var(--safe-l));align-items:stretch;background:var(--sb-solid);border-right:1px solid var(--hair2);box-shadow:var(--sh-win);transform:translateX(-104%);visibility:hidden;transition:transform .26s var(--ease),visibility 0s linear .26s}
+  .app[data-tab] .sidebar.open{transform:none;visibility:visible;transition:transform .26s var(--ease),visibility 0s}
+  .app[data-tab] .sidebar .logo{justify-content:flex-start;height:40px;width:auto;margin:0 0 10px;padding:0 9px}
+  .app[data-tab] .sidebar .logo span{display:block!important}
+  .app[data-tab] .sidebar .drawer-close{display:grid;place-items:center;margin-left:auto;width:40px;height:40px}
+  .app[data-tab] .sidebar nav{align-items:stretch;width:auto;margin:0 -4px;padding:0 4px 8px;gap:2px}
+  .app[data-tab] .sidebar nav button,.app[data-tab] .sidebar .side-btn,.app[data-tab] .sidebar .user{width:100%;height:44px;padding:0 10px;justify-content:flex-start;gap:10px;border-radius:var(--r-md)}
+  .app[data-tab] .sidebar nav button>span,.app[data-tab] .sidebar .side-btn>span,.app[data-tab] .sidebar .user>span:not(.avatar),.app[data-tab] .sidebar nav b{display:block!important}
+  .app[data-tab] .sidebar nav button>svg,.app[data-tab] .sidebar .side-btn>svg{width:19px;height:19px}
+  .app[data-tab] .sidebar .nav-group{align-items:stretch;width:auto;gap:2px;padding:0;margin:0;border:0}
+  .app[data-tab] .sidebar .nav-group-head{display:flex!important;position:relative;width:auto;height:auto}
+  .app[data-tab] .sidebar .nav-group-head .nav-group-btn{width:100%;height:44px;padding:0 36px 0 10px;justify-content:flex-start}
+  .app[data-tab] .sidebar nav button.nav-chev{display:grid!important;position:absolute;right:3px;top:50%;bottom:auto;transform:translateY(-50%);width:28px;height:28px;min-width:28px;padding:0;border:0;border-radius:var(--r-xs);background:transparent;color:var(--mu);z-index:4}
+  .app[data-tab] .sidebar .nav-sub{display:flex;align-items:stretch;width:auto}
+  .app[data-tab] .sidebar .nav-sub button{width:100%;padding:0 10px 0 36px}
+  .app[data-tab] .sidebar nav .type-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:2px}
+  .app[data-tab] .sidebar nav .type-chips .type-chip{height:36px;justify-content:flex-start;gap:7px;padding:0 7px;font-size:.8rem}
+  .app[data-tab] .sidebar .store{display:block;margin-top:4px;padding:12px 10px 8px}
+  .app[data-tab] .sidebar .userbar{display:flex;align-items:center}
+  .app[data-tab] .sidebar .side-collapse{display:none!important}
+  .drawer-scrim{display:block;position:fixed;inset:0;z-index:80;background:rgb(0 0 0/.5);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  body.drawer-open{overflow:hidden;touch-action:none}
+  body.drawer-open .app[data-tab] .sidebar{touch-action:pan-y}
+  .app[data-tab] .fm-main{padding-top:var(--safe-t);padding-bottom:calc(68px + var(--safe-b))}
+  .app[data-tab] .fm-toolbar{display:grid;grid-template-columns:36px auto minmax(0,1fr) auto 36px;grid-template-areas:"menu nav loc seg sel" "search search search search sort";gap:8px 6px;align-items:center;min-height:0;padding:8px 16px}
+  .app[data-tab] .fm-menu{display:grid;grid-area:menu;width:36px;height:36px}
+  .app[data-tab] .fm-collapse{display:none!important}
+  .app[data-tab] .fm-nav{grid-area:nav;display:flex}
+  .app[data-tab] .fm-nav-btn{width:30px;height:36px}
+  .app[data-tab] .fm-location{grid-area:loc;min-width:0}
+  .app[data-tab] .fm-location>*:not(:last-child){display:none}
+  .app[data-tab] .fm-actions{display:contents}
+  .app[data-tab] .fm-toolbar .fm-search{grid-area:search;width:auto!important;height:42px!important}
+  .app[data-tab] .sort-btn{grid-area:sort;width:42px;height:42px;justify-content:center;padding:0}
+  .app[data-tab] .sort-btn .sort-label,.app[data-tab] .sort-btn .sort-chev{display:none}
+  .app[data-tab] .seg.icons{grid-area:seg;height:36px!important}
+  .app[data-tab] .seg.icons button{width:32px!important;height:30px!important}
+  .app[data-tab] .fm-select-btn{grid-area:sel;width:36px;height:36px;padding:0!important;justify-content:center}
+  .app[data-tab] .fm-select-btn>span{display:none!important}
+  .app[data-tab] .fm-browser-head{flex-direction:column;align-items:stretch;gap:12px;padding:18px 20px 12px;border-bottom:0}
+  .app[data-tab] .fm-browser-head h1{font-size:1.7rem}
+  .app[data-tab] .fm-primary-actions{display:block;width:100%}
+  .app[data-tab] .fm-primary-actions .desk-only{display:none!important}
+  .app[data-tab] .fm-primary-actions .action-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;overflow:hidden;border:1px solid var(--hair2);border-radius:16px;background:var(--chip-bg)}
+  .app[data-tab] .fm-primary-actions .action-bar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;height:64px;padding:6px 4px;border:0;border-radius:0;background:transparent;color:var(--tx);font-size:.78rem;font-weight:600;line-height:1.1;text-align:center}
+  .app[data-tab] .fm-primary-actions .action-bar button+button{border-left:1px solid var(--hair2)}
+  .app[data-tab] .fm-primary-actions .action-bar .ab-ic{display:grid;place-items:center;align-self:center;margin:0 auto;width:32px;height:32px;position:static;transform:none}
+  .app[data-tab] .fm-primary-actions .action-bar .ab-ic svg{display:block;width:18px;height:18px;margin:0;transform:none}
+  .app[data-tab] .fm-content-scroll{padding:10px 20px 28px;-webkit-overflow-scrolling:touch}
+  .app[data-tab] .fm-files.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .app[data-tab] .fm-files.grid>.folder-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .app[data-tab] .fm-status{padding:8px 20px}
+  .app[data-tab] .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;align-items:stretch;height:calc(68px + var(--safe-b));padding:0 var(--safe-r) var(--safe-b) var(--safe-l);background:color-mix(in srgb,var(--s1) 95%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.35);backdrop-filter:blur(16px) saturate(1.35);border-top:1px solid var(--hair)}
+  .app[data-tab] .bnav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:transparent;color:var(--dim);font-size:.72rem;font-weight:550}
+  .app[data-tab] .bnav button svg{width:22px;height:22px}
+  .app[data-tab] .bnav button.on{color:var(--ac)}
+  .app[data-tab] .bnav .upbtn{flex:none;align-self:center;width:52px;height:52px;margin:0 12px;border-radius:17px;background:var(--ac);color:var(--on);box-shadow:0 6px 18px -4px color-mix(in srgb,var(--ac) 40%,transparent)}
+  .app[data-tab] .bnav .upbtn svg{width:24px;height:24px}
+  .app[data-tab] .fm-content-scroll .fm-files.grid>.folder-strip .folder-item{min-width:0}
+}
+
+/* Portrait tablet drawer: keep the account identity and Settings together as
+   one footer row; tablet rail rules otherwise hide the name and stack them. */
+@media(min-width:768px) and (max-width:1099px) and (orientation:portrait){
+  .app[data-tab] .sidebar{width:min(78vw,300px)}
+  .app[data-tab] .sidebar .userbar{flex-direction:row!important;align-items:center;gap:4px;padding:4px;background:var(--chip-bg);box-shadow:var(--chip-sh)}
+  .app[data-tab] .sidebar .userbar .un{display:flex!important;min-width:0;flex:1}
+  .app[data-tab] .sidebar .userbar .user{width:auto!important;min-width:0;height:44px!important;flex:1 1 auto!important;justify-content:flex-start!important;gap:10px;padding:0 8px!important}
+  .app[data-tab] .sidebar .userbar .ub-btn{display:grid!important;width:40px;height:40px}
+}
+
+/* In the compact desktop rail, attach Files disclosure to the folder icon's
+   upper corner instead of letting the badge hang below the navigation row. */
+@media(min-width:768px){
+  html[data-skin] .app[data-nav=rail] .sidebar nav button.nav-chev{right:1px!important;top:2px!important;bottom:auto!important;transform:none!important;width:14px!important;height:14px!important;min-width:14px!important;border-radius:50%!important}
+  html[data-skin] .app[data-nav=rail] .sidebar nav button.nav-chev svg{width:9px!important;height:9px!important}
+  /* Keep the collapsed rail consistent across Glass, Obsidian and Temporal. */
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-group{align-items:center;width:100%;gap:2px;padding:2px 0;margin:2px 0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-group-head{display:flex!important;position:relative;width:40px;height:40px;flex:none}
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-group-head .nav-group-btn{width:40px;height:40px;padding:0;justify-content:center;background:transparent!important;box-shadow:none!important}
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-sub{display:flex;flex-direction:column;align-items:center;width:100%;gap:2px}
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-sub>button:not(.type-chip){width:40px;height:40px;padding:0;justify-content:center}
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips{display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;padding:0}
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips .type-chip{display:grid;width:40px;height:40px;place-items:center;gap:0;padding:0;border:0!important;border-radius:var(--r-md)!important;background:transparent!important;box-shadow:none!important}
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips .type-chip.on{background:var(--sel)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 38%,transparent)!important}
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips .type-chip>svg{width:18px;height:18px}
+  html[data-skin] .app[data-nav=rail] .sidebar .side-collapse{display:none!important}
+  html[data-skin] .app[data-nav=rail] .sidebar .userbar{gap:4px}
+  html[data-skin] .app[data-nav=rail] .sidebar .userbar .user{width:40px;height:40px}
+  html[data-skin] .app[data-nav=rail] .sidebar .userbar .ub-btn{width:40px;height:40px}
+}
+
+/* A collapsed sidebar is a destination rail, not a miniature tree. Keep the
+   file destinations directly reachable without the redundant Files parent
+   button or its detached disclosure badge. */
+@media(min-width:768px){
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-group{
+    display:flex!important;align-items:center!important;width:100%!important;gap:0!important;
+    padding:0!important;margin:2px 0!important;border:0!important;border-radius:0!important;
+    background:transparent!important;box-shadow:none!important
+  }
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-group-head,
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-group .nav-chev{display:none!important}
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-sub,
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-sub.closed{
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    width:100%!important;gap:2px!important;margin:0!important;padding:0!important
+  }
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-sub>button:not(.type-chip),
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips .type-chip{
+    display:flex!important;position:relative!important;flex:none!important;align-items:center!important;
+    justify-content:center!important;width:40px!important;min-width:40px!important;height:40px!important;
+    min-height:40px!important;margin:0!important;padding:0!important;border:0!important;
+    border-radius:var(--r-md)!important;background:transparent!important;box-shadow:none!important
+  }
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-sub>button:not(.type-chip)>span,
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips .type-chip>span{display:none!important}
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips{
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    width:100%!important;gap:2px!important;margin:0!important;padding:0!important
+  }
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips .type-chip>svg,
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-sub>button:not(.type-chip)>svg{width:18px!important;height:18px!important}
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips .type-chip:hover,
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-sub>button:not(.type-chip):hover{background:var(--hover)!important}
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips .type-chip.on,
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-sub>button:not(.type-chip).on{
+    background:var(--sel)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 38%,transparent)!important
+  }
+  html[data-skin] .app[data-nav=rail] .sidebar nav .type-chips .type-chip:focus-visible,
+  html[data-skin] .app[data-nav=rail] .sidebar .nav-sub>button:not(.type-chip):focus-visible{
+    outline:2px solid var(--ac)!important;outline-offset:2px!important
+  }
+}

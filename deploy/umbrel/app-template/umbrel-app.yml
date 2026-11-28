@@ -1,0 +1,31 @@
+manifestVersion: 2
+id: dumpbox
+name: dumpbox
+tagline: A private file space with sharing, notes and WebDAV
+category: files
+version: "1.0.0"
+port: 3937
+description: >-
+  dumpbox is a self-hosted file space for your home server. Upload, browse,
+  organise, share and download files from a browser, with notes, Drop Rooms and
+  WebDAV support.
+
+
+  The desktop dumpbox client is a separate application and connects to this
+  server; installing this app does not install clients. On first launch, create
+  the owner account from the browser setup screen. Use a strong password.
+  WebDAV clients authenticate with a device token created in the web interface.
+developer: dumpbox
+website: https://example.invalid/dumpbox
+repo: https://example.invalid/dumpbox
+support: https://example.invalid/dumpbox/issues
+submitter: dumpbox-maintainer
+submission: https://example.invalid/umbrel-submission
+dependencies: []
+gallery: []
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+storage:
+  dataRoot: data
+releaseNotes: ""

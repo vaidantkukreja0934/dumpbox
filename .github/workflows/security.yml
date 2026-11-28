@@ -1,0 +1,51 @@
+name: Security and privacy checks
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audits:
+    name: Dependency and secret audits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.3'
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix frontend ci
+      - name: npm audit (production)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Gitleaks (no committed secrets)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  notices:
+    name: Licence inventory present
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.3'
+          cache: npm
+      - run: npm ci
+      - name: Required notices
+        run: |
+          test -s LICENSE
+          test -s docs/LICENSE-DECISION.md
+          test -s docs/THIRD-PARTY-NOTICES.md
+          test -s docs/THIRD-PARTY-LICENSE-TEXTS.md
+          test -s native/MPL-2.0.txt
+          node scripts/generate-third-party-notices.js
+          git diff --exit-code -- docs/THIRD-PARTY-NOTICES.md docs/THIRD-PARTY-LICENSE-TEXTS.md

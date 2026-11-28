@@ -1,0 +1,45 @@
+{
+  "name": "dumpbox",
+  "private": true,
+  "license": "MIT",
+  "version": "1.0.0",
+  "workspaces": [
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm --prefix frontend run dev\" \"PORT=3007 node backend/server.js\"",
+    "start": "node backend/server.js",
+    "start:receiver": "node backend/universal-drop-receiver.js",
+    "build": "npm --prefix frontend run build",
+    "openapi:generate": "node scripts/generate-openapi-v1.js",
+    "prebuild": "node scripts/generate-openapi-v1.js"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^12.4.1",
+    "cookie-parser": "^1.4.7",
+    "docx": "^9.16.2",
+    "express": "^5.1.0",
+    "express-session": "^1.18.2",
+    "htmlparser2": "^10.1.0",
+    "marked": "^18.1.0",
+    "multer": "^2.5.0",
+    "qrcode": "^1.5.4",
+    "sanitize-html": "^2.18.1",
+    "webdav-server": "^2.6.3",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5"
+  },
+  "overrides": {
+    "image-size": "2.0.4",
+    "shell-quote": "1.11.0",
+    "body-parser": "2.4.0",
+    "vite": "7.3.7",
+    "undici": "8.12.3",
+    "minimatch": "11.0.9",
+    "glob": "14.0.6"
+  }
+}

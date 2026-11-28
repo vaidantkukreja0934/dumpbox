@@ -1,0 +1,21 @@
+[package]
+name = "dumpbox-native"
+version = "1.0.0"
+description = "Shared React client shell for dumpbox native platforms"
+authors = ["dumpbox"]
+edition = "2021"
+rust-version = "1.90"
+
+[lib]
+name = "dumpbox_native_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+dumpbox-native-transport = { path = "../transport" }
+serde_json = "1"
+tokio = { version = "1", features = ["fs", "io-util"] }

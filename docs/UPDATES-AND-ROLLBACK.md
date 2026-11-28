@@ -1,0 +1,51 @@
+# Updates and rollback
+
+## Server (supported Docker/Compose bundle)
+
+Download the newer `dumpbox-server-<version>.zip` from the
+[downloads page](DOWNLOADS.md), verify its checksum, unzip it into a **new
+folder**, then copy your existing `.env` into that folder (it holds the data
+directories and session secret). From the new folder run:
+
+```sh
+./upgrade.sh
+```
+
+The upgrade script:
+
+1. makes a backup first;
+2. tags the previous container image so it can be restored;
+3. rebuilds and deploys the new version;
+4. waits for a health check;
+5. **automatically restores from the backup if health fails**.
+
+If an upgrade appears to break something, check `./doctor.sh`, then restore the
+last known-good backup as described in [Backup & restore](BACKUP-RESTORE.md).
+Your data directories are preserved by upgrades; the script never silently
+recreates a database.
+
+## Desktop client
+
+There is no automatic updater and no update channel. Download the newer `.deb`
+and install it over the existing package:
+
+```sh
+sudo apt install ./dumpbox-client_1.0.0_amd64.deb
+```
+
+Your server address and login are stored in your user settings, not in the
+package, so they survive a client update. See
+[Desktop client installation](CLIENT-INSTALL.md).
+
+## Version compatibility
+
+The server and client communicate over the same API. Update the **server
+first**, then update clients. If a client cannot connect after a server update,
+confirm the server is healthy with `./doctor.sh` and check the address entered
+in the client. See [Troubleshooting](TROUBLESHOOTING.md).
+
+## Before updating
+
+- Make a fresh backup and keep the previous one.
+- Read the [changelog](../CHANGELOG.md) for the version you are installing.
+- Do not start an update on a disk that is nearly full.

@@ -1,0 +1,46 @@
+/* Cargo — tactile colour-blocking: ink outlines, hard offset shadows, sticker icons. */
+html[data-skin="cargo"]{--glass-a:100%;--glass-blur:0px;--c1:#ff7a45;--c2:#a898ff;--c3:#3fd6ac;--c4:#ffd44d;--c5:#77c8f5;--ow:2px;--r-sm:9px;--r-md:12px;--r-lg:16px;--r-xl:20px}
+html[data-skin="cargo"][data-theme="light"]{--bg:#fff1d6;--s1:#fffbf2;--s2:#fffbf2;--s3:#ffe9b8;--sb-bg:#fffbf2;--tx:#1a1612;--mu:#5b5245;--dim:#8d8472;--line:#1a1612;--line2:#1a1612;--hair:#1a1612;--hair2:#1a1612;--ink:#1a1612;--shd:#1a1612;--paper:#fffbf2;--hover:rgba(26,22,18,.07);--press:rgba(26,22,18,.12);--sel:#fff;--chip-bg:#fff}
+html[data-skin="cargo"][data-theme="dark"],html[data-skin="cargo"][data-theme="midnight"],html[data-skin="cargo"][data-theme="graphite"]{--bg:#1c1814;--s1:#2a241d;--s2:#2a241d;--s3:#3a3228;--sb-bg:#2a241d;--tx:#f6ecd8;--mu:#cfc3ab;--dim:#988d79;--line:#f2e6cf;--line2:#f2e6cf;--hair:#f2e6cf;--hair2:#f2e6cf;--ink:#f2e6cf;--shd:#000;--paper:#2a241d;--hover:rgba(246,236,216,.08);--press:rgba(246,236,216,.14);--sel:#3a3228;--chip-bg:#3a3228}
+html[data-skin="cargo"]{--chip-sh:inset 0 0 0 var(--ow) var(--ink)}
+html[data-skin="cargo"] body{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--ink) 11%,transparent) 1.5px,transparent 1.7px);background-size:22px 22px}
+html[data-skin="cargo"] .app .sidebar{background:var(--sb-bg);border:var(--ow) solid var(--ink);border-radius:24px;box-shadow:4px 4px 0 var(--shd);margin:12px 0 12px 12px;height:calc(100dvh - 24px)}
+html[data-skin="cargo"] .app .sidebar nav button{border-radius:14px;font-weight:700;border:var(--ow) solid transparent}
+html[data-skin="cargo"] .app .sidebar nav button>svg{width:28px;height:28px;padding:5px;border:var(--ow) solid var(--ink);border-radius:9px;background:var(--cx,var(--c1));color:#1a1612;box-sizing:border-box}
+html[data-skin="cargo"] .app .sidebar nav>button:nth-of-type(2)>svg,html[data-skin="cargo"] .app .sidebar nav>button:nth-of-type(4)>svg{--cx:var(--c3)}
+html[data-skin="cargo"] .app .sidebar nav>button:nth-of-type(3)>svg{--cx:var(--c4)}html[data-skin="cargo"] .app .sidebar nav>button:nth-of-type(6)>svg{--cx:var(--c2)}html[data-skin="cargo"] .app .sidebar nav>button:nth-of-type(7)>svg{--cx:var(--c5)}
+html[data-skin="cargo"] .app .sidebar .nav-group-btn>svg{--cx:var(--c2)}html[data-skin="cargo"] .app .sidebar .nav-sub>button:not(.type-chip)>svg{--cx:var(--c2)}
+html[data-skin="cargo"] .app .sidebar nav button.on{background:var(--ink);color:var(--paper);box-shadow:3px 3px 0 var(--c1)}
+html[data-skin="cargo"] .app .sidebar nav button.on>span,html[data-skin="cargo"] .app .sidebar nav button.on b{color:var(--paper)}
+html[data-skin="cargo"] .app .sidebar nav button b{background:var(--c4);color:#1a1612;border:1.5px solid var(--ink);border-radius:99px;padding:0 8px}
+html[data-skin="cargo"] .app .sidebar .nav-group{background:#fff;border:var(--ow) solid var(--ink);box-shadow:3px 3px 0 var(--shd)}
+html[data-skin="cargo"][data-theme="dark"] .app .sidebar .nav-group{background:var(--s3)}
+html[data-skin="cargo"] .app .sidebar nav .type-chips .type-chip{border:var(--ow) solid var(--ink);box-shadow:2px 2px 0 var(--shd);color:#1a1612;font-weight:700}
+html[data-skin="cargo"] .type-chip:nth-child(1){background:var(--c5)!important}html[data-skin="cargo"] .type-chip:nth-child(2){background:var(--c2)!important}html[data-skin="cargo"] .type-chip:nth-child(3){background:var(--c4)!important}html[data-skin="cargo"] .type-chip:nth-child(4){background:var(--c3)!important}
+html[data-skin="cargo"] .app .sidebar .userbar{border:var(--ow) solid var(--ink);box-shadow:2px 2px 0 var(--shd);background:var(--paper)}
+html[data-skin="cargo"] .fm-toolbar{background:transparent}
+html[data-skin="cargo"] .btn,html[data-skin="cargo"] .fm-select-btn,html[data-skin="cargo"] .seg,html[data-skin="cargo"] .sort-btn,html[data-skin="cargo"] .fm-search,html[data-skin="cargo"] .fm-nav-btn,html[data-skin="cargo"] .fm-collapse{border:var(--ow) solid var(--ink);border-radius:13px;background:var(--paper);box-shadow:2px 2px 0 var(--shd);color:var(--tx)}
+html[data-skin="cargo"] .btn.primary{background:var(--c1);color:#1a1612;font-weight:800}
+html[data-skin="cargo"] .fm-select-btn{background:var(--c4);color:#1a1612;font-weight:800}
+html[data-skin="cargo"] .fm-select-btn.active{background:var(--ink);color:var(--paper);box-shadow:2px 2px 0 var(--c1)}
+html[data-skin="cargo"] .fm-select-btn .sel-bubble{background:var(--c1);color:#1a1612;border:2px solid var(--paper)}
+html[data-skin="cargo"] .fm-select-btn u{background:var(--c4);color:#1a1612;border:1.5px solid var(--ink)}
+html[data-skin="cargo"] .seg button.on{background:var(--c4);color:#1a1612;box-shadow:inset 0 0 0 var(--ow) var(--ink)}
+html[data-skin="cargo"] .fm-browser-head h1{font-weight:800;letter-spacing:-.04em;font-size:2.4rem;background:linear-gradient(transparent 68%,var(--c4) 68% 92%,transparent 92%);-webkit-text-fill-color:currentColor;color:var(--tx);display:inline-block}
+html[data-skin="cargo"] .files.grid .item{background:var(--paper);border:var(--ow) solid var(--ink);border-radius:20px;box-shadow:3px 3px 0 var(--shd)}
+html[data-skin="cargo"] .files.grid .item.sel{background:var(--paper);transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--c1)}
+html[data-skin="cargo"] .files.grid .thumb{border:var(--ow) solid var(--ink);border-radius:12px;background:var(--c5)}
+html[data-skin="cargo"] .fm-check{width:26px;height:26px;border-radius:8px;border:var(--ow) solid var(--ink);background:var(--paper);box-shadow:2px 2px 0 var(--shd);color:transparent}
+html[data-skin="cargo"] .item.sel .fm-check,html[data-skin="cargo"] .fm-check.checked{background:var(--c1);color:#1a1612}
+html[data-skin="cargo"] .dots{border:var(--ow) solid var(--ink);border-radius:10px;background:var(--paper);color:var(--tx);box-shadow:2px 2px 0 var(--shd)}
+html[data-skin="cargo"] .fold-sil path{fill:var(--fc,var(--c2));stroke:var(--ink);stroke-width:2.4;filter:drop-shadow(3px 3px 0 var(--shd))}
+html[data-skin="cargo"] .fs-front{top:auto;bottom:12px;left:12px;right:12px;padding:7px 11px;border-radius:10px;border:var(--ow) solid var(--ink);background:var(--paper);box-shadow:none}
+html[data-skin="cargo"] .fs-front b{color:var(--tx)}
+html[data-skin="cargo"] .folder-strip .item:nth-child(4n+1){--fc:var(--c2)}html[data-skin="cargo"] .folder-strip .item:nth-child(4n+2){--fc:var(--c3)}html[data-skin="cargo"] .folder-strip .item:nth-child(4n+3){--fc:var(--c1)}html[data-skin="cargo"] .folder-strip .item:nth-child(4n){--fc:var(--c5)}
+html[data-skin="cargo"] .folder-item.sel .fs-front{background:var(--c4);box-shadow:none}
+html[data-skin="cargo"] .fm-selection-bar{background:var(--ink);color:var(--paper);border:0;border-radius:20px;box-shadow:5px 5px 0 var(--c1)}
+html[data-skin="cargo"] .fm-selection-bar .btn{background:transparent;color:var(--paper);border-color:transparent;box-shadow:none}
+html[data-skin="cargo"] .ctx,html[data-skin="cargo"] .modal,html[data-skin="cargo"] .details{background:var(--paper);border:var(--ow) solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--shd)}
+html[data-skin="cargo"] .bnav{background:var(--paper);border:var(--ow) solid var(--ink);box-shadow:4px 4px 0 var(--shd);border-radius:26px}
+html[data-skin="cargo"] .bnav .upbtn{background:var(--c1);color:#1a1612;border:var(--ow) solid var(--ink);box-shadow:3px 3px 0 var(--shd)}
+html[data-skin="cargo"] .m-chips button{border:var(--ow) solid var(--ink);background:var(--paper);color:var(--tx);box-shadow:2px 2px 0 var(--shd)}html[data-skin="cargo"] .m-chips button.on{background:var(--c2);color:#1a1612}

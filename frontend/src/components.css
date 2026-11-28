@@ -1,0 +1,132 @@
+/* ==========================================================================
+   Shared component layer for the redesigned shell (skin-agnostic structure).
+   Neutral look comes from tokens; each skin (src/skins/*.css) refines it.
+   ========================================================================== */
+:root{--chip-bg:color-mix(in srgb,var(--tx) 5%,transparent);--chip-sh:inset 0 0 0 1px var(--hair)}
+
+/* ---- sidebar: Files card with nested type tiles ---- */
+.app .sidebar .nav-group{padding:6px;border-radius:calc(var(--r-lg,17px) + 3px);background:var(--chip-bg);box-shadow:var(--chip-sh);margin:2px 0}
+.app .sidebar .nav-sub{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;border:0}
+.app .sidebar .nav-sub.closed{display:none}
+.app .sidebar .nav-sub>button:not(.type-chip){padding-left:10px;height:36px}
+.app .sidebar .type-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding-top:2px}
+.app .sidebar nav .type-chips .type-chip{flex-direction:column;justify-content:center;gap:3px;height:50px;padding:0;border-radius:var(--r-md);background:var(--chip-bg);box-shadow:var(--chip-sh);color:var(--mu)}
+.app .sidebar nav .type-chips .type-chip>span{flex:none;font-size:.66rem;font-weight:600;text-align:center}
+.app .sidebar nav .type-chips .type-chip>svg{width:17px;height:17px}
+.app .sidebar nav .type-chips .type-chip:hover:not(.on){color:var(--tx);background:var(--hover)}
+.app .sidebar nav .type-chips .type-chip.on{background:var(--sel);color:var(--tx);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent)}
+.app .sidebar nav .type-chips .type-chip.on>svg{color:var(--ac)}
+
+/* ---- sidebar footer: profile + settings/admin as icon buttons ---- */
+.app .sidebar .userbar{display:flex;align-items:center;gap:2px;margin-top:4px;padding:4px;border-radius:calc(var(--r-lg,17px) + 3px);background:var(--chip-bg);box-shadow:var(--chip-sh)}
+.app .sidebar .userbar .user{flex:1;min-width:0;height:44px;margin:0;padding:0 6px;background:none;box-shadow:none;border-radius:var(--r-md);gap:10px}
+.app .sidebar .userbar .un{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0;overflow:hidden}
+.app .sidebar .userbar .un b{font-size:.86rem;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app .sidebar .userbar .un small{font-size:.72rem;color:var(--dim)}
+.app .sidebar .ub-btn{display:grid;place-items:center;flex:none;width:34px;height:34px;border:0;border-radius:var(--r-sm);background:none;color:var(--mu);transition:background .12s,color .12s}
+.app .sidebar .ub-btn:hover{background:var(--hover);color:var(--tx)}
+.app .sidebar .ub-btn svg{width:17px;height:17px}
+
+/* ---- rail (collapsed) ---- */
+@media (min-width:768px){
+ .app[data-nav=rail] .sidebar .nav-group{padding:6px 0;background:none;box-shadow:none;align-items:center;gap:3px}
+ .app[data-nav=rail] .sidebar .nav-sub{align-items:center;width:100%}
+ .app[data-nav=rail] .sidebar .type-chips{grid-template-columns:1fr;gap:3px}
+ .app[data-nav=rail] .sidebar nav .type-chips .type-chip{width:44px;height:44px}
+ .app[data-nav=rail] .sidebar nav .type-chips .type-chip>span{display:none}
+ .app[data-nav=rail] .sidebar .userbar{flex-direction:column;padding:0;background:none;box-shadow:none;margin-top:2px}
+ .app[data-nav=rail] .sidebar .userbar .un,.app[data-nav=rail] .sidebar .userbar .ub-btn+.ub-btn{display:none}
+ .app[data-nav=rail] .sidebar .userbar .user{width:40px;flex:none;padding:0;justify-content:center}
+}
+@media (min-width:768px) and (max-width:1099px){
+ .app .sidebar .nav-group{padding:6px 0;background:none;box-shadow:none;align-items:center;gap:3px}
+ .app .sidebar .nav-sub{align-items:center;width:100%}
+ .app .sidebar .type-chips{grid-template-columns:1fr;gap:3px}
+ .app .sidebar nav .type-chips .type-chip{width:44px;height:44px}.app .sidebar nav .type-chips .type-chip>span{display:none}
+ .app .sidebar .userbar{flex-direction:column;padding:0;background:none;box-shadow:none}
+ .app .sidebar .userbar .un,.app .sidebar .userbar .ub-btn+.ub-btn{display:none}.app .sidebar .userbar .user{width:40px;flex:none;padding:0;justify-content:center}
+}
+
+/* ---- Select button: idle "Select" / active "N selected · Done" ---- */
+.fm-select-btn .sel-bubble{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--grad,var(--ac));color:var(--on)}
+.fm-select-btn .sel-bubble svg{width:13px;height:13px}
+.fm-select-btn u{text-decoration:none;margin-left:2px;padding:2px 10px;border-radius:99px;background:var(--hover);font-size:.75rem;font-weight:600}
+.fm-select-btn.active{padding-left:8px}
+.fm-avatar{display:none;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none}
+
+/* ---- folder silhouette (grid view) ---- */
+.folder-item .fold-sil{display:none}
+.files.grid .folder-item .fold-sil{display:block;position:relative;aspect-ratio:220/134;width:100%}
+html .files.grid .folder-item .thumb.folder-thumb,html .files.grid .folder-item .iname,html .files.grid .folder-item .imeta{display:none!important}
+.files.grid>.folder-strip{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+.files.grid>.folder-strip .item.folder-item{display:block;min-height:0;padding:0;border:0;background:none;box-shadow:none;border-radius:0}
+.files.grid>.folder-strip .item.folder-item:hover{background:none}
+.fold-sil svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fold-sil path{fill:var(--fbk,color-mix(in srgb,var(--tx) 8%,transparent));stroke:var(--fst,var(--hair2));stroke-width:1;vector-effect:non-scaling-stroke}
+.fs-front{position:absolute;left:0;right:0;top:20%;bottom:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 14px 12px;border-radius:var(--r-lg,17px);background:var(--ffr,var(--s2));box-shadow:var(--fsh,inset 0 0 0 1px var(--hair))}
+.fs-front b{font-size:.92rem;font-weight:700;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-front span{font-size:.75rem;color:var(--mu)}
+.folder-item.sel .fold-sil path,.folder-item.drop-target .fold-sil path{stroke:var(--ac)}
+.folder-item.sel .fs-front,.folder-item.drop-target .fs-front{background:var(--sel);box-shadow:inset 0 0 0 1.5px var(--ac)}
+.files.grid>.folder-strip .folder-item .dots{position:absolute;top:calc(20% + 8px);right:8px;opacity:0;grid-area:auto}
+.files.grid>.folder-strip .folder-item:hover .dots,.files.grid>.folder-strip .folder-item.sel .dots{opacity:1}
+.files.grid>.folder-strip .folder-item .fm-check{position:absolute;top:calc(20% + 10px);left:10px;margin:0;width:22px;height:22px}
+
+/* ---- phone chips ---- */
+.m-chips{display:none}
+@media (max-width:767px){
+ .fm-browser-head{display:flex;flex-direction:column}
+ .fm-browser-head>div:first-child{order:1}
+ .m-chips{display:flex;order:2;gap:8px;overflow-x:auto;margin:0 -14px;padding:2px 14px 4px;scrollbar-width:none}
+ .m-chips::-webkit-scrollbar{display:none}
+ .fm-primary-actions{order:3}
+ .m-chips button{flex:none;height:34px;padding:0 14px;border:0;border-radius:99px;background:var(--chip-bg);box-shadow:var(--chip-sh);color:var(--mu);font-weight:600;font-size:.82rem}
+ .m-chips button.on{background:var(--grad,var(--ac));color:var(--on);box-shadow:none}
+ .fm-avatar{display:grid!important;grid-area:av}.fm-avatar .avatar{width:36px;height:36px}
+}
+
+/* ===== header actions: New folder · split Upload · phone action bar ===== */
+/* ==========================================================================
+   Header actions: New folder · split Upload · (phone) unified action bar
+   ========================================================================== */
+.fm-primary-actions{display:flex;align-items:center;gap:10px}
+.fm-primary-actions .mob-only,.action-bar{display:none}
+.fm-primary-actions .btn.ghost-action{height:40px;padding:0 16px;gap:8px}
+.app .btn.ghost-action svg{color:#34d399}
+.split-btn{position:relative;display:inline-flex}
+.app .split-btn .btn{height:40px;margin:0}
+.app .split-btn .split-main{border-radius:var(--pill,999px) 0 0 var(--pill,999px)!important;padding:0 16px 0 18px!important;gap:8px;border-right:1px solid rgb(255 255 255/.28)!important}
+.app .split-btn .split-chev{border-radius:0 var(--pill,999px) var(--pill,999px) 0!important;width:38px;min-width:38px;padding:0!important;justify-content:center}
+.app .split-btn .split-chev svg{width:16px;height:16px;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.app .split-btn .split-chev[aria-expanded="true"] svg{transform:rotate(180deg)}
+.split-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:260px;padding:6px;
+  border:1px solid var(--hair2);border-radius:calc(18px*var(--rs,1));
+  background:color-mix(in srgb,var(--s2) 88%,transparent);-webkit-backdrop-filter:blur(var(--blur,24px)) saturate(1.6);backdrop-filter:blur(var(--blur,24px)) saturate(1.6);
+  box-shadow:var(--sh-pop);animation:mac-pop .14s cubic-bezier(.2,.8,.2,1)}
+.split-menu button{color:var(--tx)!important;opacity:1!important;display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:calc(13px*var(--rs,1));background:transparent;color:var(--tx);text-align:left}
+.split-menu button:hover,.split-menu button:focus-visible{background:var(--hover)}
+.split-menu strong{display:block;font-size:.875rem;font-weight:600}
+.split-menu small{display:block;margin-top:1px;font-size:.75rem;color:var(--mu)}
+.sm-ic,.ab-ic{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:calc(11px*var(--rs,1))}
+.sm-ic svg,.ab-ic svg{width:17px;height:17px}
+.sm-ic.t-blue,.t-blue .ab-ic{background:var(--grad);color:var(--on,#fff)}
+.t-green .ab-ic{background:rgb(52 211 153/.16);color:#34d399}
+.sm-ic.t-amber,.t-amber .ab-ic{background:rgb(251 191 36/.16);color:#fbbf24}
+
+@media (max-width:767px){
+  .fm-primary-actions{display:block;width:100%}
+  .fm-primary-actions .desk-only{display:none!important}
+  .fm-primary-actions .action-bar{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;overflow:hidden;
+    border:1px solid var(--hair2);border-radius:calc(22px*var(--rs,1));background:var(--chip-bg)}
+  .action-bar button{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:11px 2px 10px;border:0;border-radius:0;background:transparent;color:var(--tx);font-size:.72rem;font-weight:600;line-height:1.1;text-align:center;transition:background .15s}
+  .action-bar button+button{border-left:1px solid var(--hair2)}
+  .action-bar button:active{background:var(--hover)}
+  .action-bar button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ab-ic{width:36px;height:36px;border-radius:50%}
+}
+
+.native-connect-page{overflow:auto;padding:24px}.native-connect-card{max-width:440px!important;gap:12px!important}.native-connect-card .auth-logo{margin-bottom:8px!important}.native-connect-card h1{margin:0!important}.native-connect-card>p{line-height:1.55}.native-connect-card form{display:grid;gap:12px}.native-connect-card form label{display:grid;gap:6px}.native-connect-card .auth-password{position:relative;display:flex}.native-connect-card .auth-password-input{padding-right:46px!important}.native-connect-card .native-connect-status{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--s2);color:var(--ac)}.native-connect-status span{display:grid;gap:3px;min-width:0}.native-connect-status small{color:var(--mu);overflow-wrap:anywhere}.native-address{position:relative}.native-address-row{display:flex;gap:8px;align-items:center}.native-address-row select{flex:1;min-width:0}.native-address-row .icon{flex:none}.native-address>svg{position:absolute;left:12px;top:50%;width:17px;height:17px;transform:translateY(-50%);color:var(--mu);pointer-events:none}.native-address input{padding-left:38px!important}.native-connect-actions{display:flex;align-items:center;gap:8px;margin-top:4px}.native-connect-foot{font-size:.78rem;color:var(--dim);line-height:1.5;margin:8px 0 0!important}.native-connect-card .spin{animation:native-spin 1.2s linear infinite}@keyframes native-spin{to{transform:rotate(360deg)}}
+.native-keyring-warning{position:fixed;z-index:1200;left:50%;top:12px;transform:translateX(-50%);width:min(720px,calc(100vw - 28px));padding:11px 16px;border:1px solid color-mix(in srgb,var(--ac) 42%,var(--line));border-radius:12px;background:var(--s2);color:var(--tx);box-shadow:0 8px 28px #0004;font-size:.84rem;line-height:1.45;text-align:center}
+
+/* share-source pickers (DumpBox Files / Server Folders tabs) */
+.sc-pick{display:grid;gap:10px}

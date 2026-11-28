@@ -1,0 +1,164 @@
+# Testing DumpBox
+
+This page explains how to run the automated tests, what they cover, and what
+still needs a human. It is written for contributors and for maintainers
+preparing a release.
+
+> The automated suite is not a substitute for the manual acceptance checklist.
+> See [Acceptance checklist](ACCEPTANCE-CHECKLIST.md) before calling a build
+> ready to publish.
+
+## What the suite covers
+
+DumpBox has three automated layers:
+
+| Layer | Command | What it checks |
+| --- | --- | --- |
+| Node integration suite | `scripts/test-isolated.sh` | Database migrations, authentication and sessions, quotas, storage layout, trash, sharing, Universal Drop, WebDAV, SMB helpers, backup/restore, upgrade safety, release archives, API v1 |
+| Frontend unit tests | `npm --prefix frontend run test:unit` | React components, helpers and appearance synchronisation |
+| Native client checks | `cargo test --locked --manifest-path native/transport/Cargo.toml` and `cargo check --locked --manifest-path native/src-tauri/Cargo.toml` | Transport streaming, authentication plumbing and compilation of the Tauri shell |
+
+The isolated suite starts a real backend on `127.0.0.1:3072` against a
+throw-away data directory, then runs every `scripts/test-*.js` integration
+test. It never touches an installed DumpBox, its database or its uploaded
+files.
+
+## Prerequisites
+
+- Linux (the suite is developed and run on Linux).
+- Node.js 22 and npm 10.
+- `bash`, `curl`, `ss` (iproute2), `tar`, `unzip`, `cpio`.
+- Optional for the SMB tests: `smbpasswd`, `pdbedit`, `testparm` and the SMB
+  helper installed by `scripts/install-smb-helper.sh`. Tests that need these
+  skip or use a sandbox when they are unavailable.
+- At least 1.5 GB free on the filesystem used for temporary data. The
+  backup/restore drill reserves about 512 MiB while it runs.
+
+## First-time setup
+
+```sh
+npm ci
+npm --prefix frontend ci
+npm --prefix native ci          # only needed for native checks
+```
+
+`npm ci` installs from the committed lockfiles. Do not use `npm install` when
+validating a release candidate, because it can rewrite the lockfile.
+
+## Run everything
+
+From the repository root:
+
+```sh
+bash scripts/test-isolated.sh
+```
+
+The script:
+
+1. Refuses to start if port 3072 is already in use.
+2. Creates `/tmp/dumpbox-test-*` for data and storage.
+3. Runs the migration, security and storage tests.
+4. Starts the isolated backend.
+5. Runs the HTTP-level integration tests.
+6. Runs the frontend unit tests.
+7. Checks that `frontend/dist` matches the current source.
+8. Removes the temporary directory on exit.
+
+A full run takes several minutes and needs roughly 1–2 GB of free space.
+
+If `/` has less than 1.5 GB free, point the suite at another filesystem:
+
+```sh
+DUMPBOX_TEST_TMP_BASE=/path/to/spacious/tmp bash scripts/test-isolated.sh
+```
+
+The path must exist and be writable. Do not point it at live DumpBox storage.
+
+## Run one test
+
+Most integration tests are standalone Node scripts. Start from a disposable
+directory and give them the same environment the suite uses:
+
+```sh
+export DUMPBOX_DATA_DIR="$(mktemp -d)/data"
+export DUMPBOX_STORAGE_DIR="$(mktemp -d)/storage"
+export DUMPBOX_SESSION_SECRET="local-test-secret"
+export DUMPBOX_TEST_FIXTURE=1
+
+node scripts/test-webdav.js
+node scripts/test-universal-drop.js
+node scripts/test-backup-restore-drill.js
+```
+
+Some tests start their own server and some expect one already running on
+`127.0.0.1:3072`; read the header of the script you are running. The
+authoritative sequence is always `scripts/test-isolated.sh`.
+
+Frontend tests can be filtered with the usual Vitest arguments:
+
+```sh
+npm --prefix frontend run test:unit -- src/components/FileList
+```
+
+## Release gates
+
+Before publishing, all of these must pass on the exact source tree that will be
+tagged:
+
+```sh
+bash scripts/test-isolated.sh
+node scripts/test-privacy-gates.sh
+bash scripts/test-source-manifest.sh
+node scripts/generate-source-manifest.sh
+```
+
+`test-privacy-gates.sh` checks for private paths, hostnames and obvious
+secrets. `test-source-manifest.sh` verifies `SOURCE-MANIFEST.sha256` against
+the working tree. Regenerate the manifest only after the source is final.
+
+The release archive checks are part of the isolated suite:
+
+- `scripts/test-release-archive.sh` verifies the built server ZIP contains the
+  expected files and no private or generated data.
+- `scripts/test-frontend-dist-drift.js` verifies the committed frontend build
+  matches the current frontend source.
+
+See [Build and release](BUILD-AND-RELEASE.md) for the full packaging sequence.
+
+## Security tooling
+
+These are optional locally but expected before a public release:
+
+```sh
+gitleaks detect --config .gitleaks.toml --no-git --source .
+semgrep --config=p/default --config=p/security-audit backend
+shellcheck -S warning scripts/*.sh deploy/**/*.sh
+```
+
+Record the tool versions and any findings you choose not to fix. A semgrep
+finding is a lead, not a verdict: check whether the value is validated before
+the sink. Do not weaken a control just to silence a scanner.
+
+## What the suite does not prove
+
+- It does not test a clean install on Fedora, Arch, Pop!_OS or UmbrelOS.
+- It does not test a real SMB client, a real WebDAV client or a phone.
+- It does not test the AppImage or `.deb` on a second machine.
+- It does not replace the owner's manual acceptance run.
+
+Record those as untested rather than inferring success. The current platform
+status is in [Platform support](PLATFORM-SUPPORT.md) and
+[Platform matrix](PLATFORM-MATRIX.md).
+
+## Reporting a failure
+
+Include:
+
+- the command you ran;
+- the Node, npm, Rust and operating-system versions;
+- the failing test name and the full error output;
+- whether the failure reproduces on a clean checkout.
+
+Do not attach a real database, uploaded files or a `.env` file. Reduce the case
+to a fixture first. Security issues go through [SECURITY.md](../SECURITY.md),
+not the public issue tracker.

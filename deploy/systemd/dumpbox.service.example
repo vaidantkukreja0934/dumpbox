@@ -1,0 +1,51 @@
+# dumpbox – systemd unit example (generic; do NOT commit real paths or secrets).
+#
+# Copy to a real unit location and edit before use:
+#   user scope:  ~/.config/systemd/user/dumpbox.service
+#   system scope: /etc/systemd/system/dumpbox.service
+# Then: systemctl --user daemon-reload && systemctl --user enable --now dumpbox.service
+#   (system scope: sudo systemctl daemon-reload && sudo systemctl enable --now dumpbox.service)
+#
+# WorkingDirectory must be the directory that contains backend/server.js.
+# Data/storage directories must exist and be writable by the service user.
+# Set a long random DUMPBOX_SESSION_SECRET (e.g. `openssl rand -base64 48`).
+# See docs/CONFIGURATION.md for the full environment reference.
+
+[Unit]
+Description=dumpbox Personal File Vault
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# --- Replace with real values ------------------------------------
+WorkingDirectory=/opt/dumpbox
+Environment=DUMPBOX_DATA_DIR=/var/lib/dumpbox/data
+Environment=DUMPBOX_STORAGE_DIR=/var/lib/dumpbox/storage
+Environment=DUMPBOX_SESSION_SECRET=REPLACE_WITH_OUTPUT_OF_OPENSSL_RAND_BASE64_48
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3070
+# Secure production example: browser access is assumed to be HTTPS through a
+# local TLS reverse proxy / Tailscale Serve. For direct plain HTTP on loopback
+# only, temporarily set this to 0; never do so on a remotely reachable URL.
+Environment=DUMPBOX_COOKIE_SECURE=1
+# Set to loopback when TLS terminates at a local reverse proxy (Tailscale Serve
+# / nginx) connecting from this host; unset otherwise.
+# Environment=DUMPBOX_TRUST_PROXY=loopback
+# ----------------------------------------------------------------
+ExecStart=/usr/bin/node /opt/dumpbox/backend/server.js
+Restart=on-failure
+RestartSec=3
+# User scope:
+#   * uncomment when running as a system service and unset the session dirs:
+# User=dumpbox
+# Group=dumpbox
+# ProtectSystem=strict
+# ProtectHome=true
+# PrivateTmp=true
+# NoNewPrivileges=true
+# ReadWritePaths=/var/lib/dumpbox/data /var/lib/dumpbox/storage
+
+[Install]
+# User scope uses default.target; system scope uses multi-user.target.
+WantedBy=default.target

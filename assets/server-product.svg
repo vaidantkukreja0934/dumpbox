@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="dumpbox server product artwork">
+  <title>dumpbox server product artwork (illustration, not a screenshot)</title>
+  <style>
+    text{font-family:Inter,'Segoe UI',system-ui,sans-serif;fill:#ffffff}
+    .lbl{font-size:26px;font-weight:600}.sub{font-size:16px;fill:#ffffff}
+  </style>
+  <rect width="800" height="450" fill="#000000"/>
+  <text x="48" y="66" class="lbl">dumpbox server</text>
+  <text x="48" y="96" class="sub">One always-on machine holds the files, database and services</text>
+  <rect x="48" y="130" width="704" height="270" rx="14" fill="#000000" stroke="#ffffff" stroke-width="2"/>
+  <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">
+    <path d="M92 186 152 156l60 30v60l-60 30-60-30z"/>
+    <path d="M92 186 152 216l60-30M152 216v60"/>
+  </g>
+  <text x="250" y="200" class="lbl" font-size="22">backend/server.js</text>
+  <text x="250" y="228" class="sub">API · sessions · WebDAV · shares · notes · jobs</text>
+  <rect x="250" y="254" width="180" height="46" rx="8" fill="#000000" stroke="#ffffff"/>
+  <text x="340" y="283" text-anchor="middle" class="sub">data directory</text>
+  <rect x="446" y="254" width="180" height="46" rx="8" fill="#000000" stroke="#ffffff"/>
+  <text x="536" y="283" text-anchor="middle" class="sub">storage directory</text>
+  <text x="48" y="418" class="sub" font-size="13">Concept illustration only.</text>
+</svg>

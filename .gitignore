@@ -1,0 +1,67 @@
+# Dependencies
+node_modules/
+native/node_modules/
+frontend/node_modules/
+
+# Generated frontend / webview assets (rebuilt from source by npm run build)
+frontend/dist/
+native/app-dist/
+
+# Native Rust/Cargo build output (regenerable via cargo/tauri build)
+native/src-tauri/target/
+native/transport/target/
+native/target/
+native/*.log
+
+# Runtime databases, credentials and user-managed content
+data/
+storage/
+local-files/
+
+# Umbrel app template: placeholder data directories are part of the template
+!deploy/umbrel/app-template/data/
+!deploy/umbrel/app-template/data/storage/
+.session-secret
+*.db
+*.db-wal
+*.db-shm
+
+# Private configuration and logs
+.env
+.env.*
+!.env.example
+*.log
+backend.log*
+
+# Local recovery copies, historical/private evidence and generated release bundles
+backups/
+maintenance-archive/
+maintenance-backup-*/
+*.tar
+*.tar.gz
+*.zip
+*.deb
+*.rpm
+*.AppImage
+*.flatpak
+*.dmg
+*.msi
+*.exe
+# Local generated packages and checksum staging (never committed)
+release/*
+release/SHA256SUMS
+/releases/
+*.before-*
+*.backup-*
+*.bak
+*.tmp
+dbg-*.tmp.js
+frontend/src/.pre-*
+frontend/src/.share-*-backup-*/
+ADMIN-UPDATE-NOTES.txt
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

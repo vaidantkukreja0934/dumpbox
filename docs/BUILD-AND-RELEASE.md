@@ -1,0 +1,241 @@
+# Build and release
+
+This page describes how the DumpBox 1.0.0 artefacts are produced. It is a
+maintainer guide, not a user installation guide.
+
+> Nothing in this document publishes anything. Building creates local files
+> under `release/`. Uploading, tagging and creating a GitHub release are manual
+> actions that require the owner's explicit approval; see
+> [Publication checklist](PUBLICATION-CHECKLIST.md).
+
+## Release identity
+
+| Item | Value |
+| --- | --- |
+| Repository | `dumpbox` |
+| Product | DumpBox |
+| Version | `1.0.0` |
+| Git tag | `v1.0.0` |
+| Server archive | `dumpbox-server-1.0.0.zip` |
+| Debian package | `dumpbox-client_1.0.0_amd64.deb` |
+| AppImage | `DumpBox-1.0.0-x86_64.AppImage` |
+| Checksums | `release/SHA256SUMS` |
+| Release notes | `RELEASE-NOTES.md` |
+
+The version is declared in `package.json`, `frontend/package.json`,
+`native/package.json`, `native/src-tauri/tauri.conf.json` and
+`native/src-tauri/Cargo.toml`. Change all of them together, plus
+`CHANGELOG.md` and `RELEASE-NOTES.md`. `native/transport/Cargo.toml` is an
+internal crate and keeps its own version.
+
+## Prerequisites
+
+Server bundle and frontend:
+
+- Linux, Node.js 22.23.3, npm 10.9.9
+- `zip`/`unzip`, `cpio`, `tar`, `sha256sum`
+
+Desktop client:
+
+- Rust 1.99 or newer and Cargo
+- Tauri 2 Linux prerequisites: GTK 3, WebKitGTK 4.1, `librsvg`, `patchelf`,
+  `libfuse2` for running the AppImage
+- The Tauri CLI pinned in `native/package-lock.json` (`tauri-cli 2.12.4`)
+
+Install JavaScript dependencies from the lockfiles:
+
+```sh
+npm ci
+npm --prefix frontend ci
+npm --prefix native ci
+```
+
+Do not run `npm install` while preparing a release: it can rewrite the
+lockfiles and break the link between source and binaries.
+
+## 1. Build the web frontend
+
+```sh
+npm run build
+node scripts/test-frontend-dist-drift.js
+```
+
+`npm run build` regenerates the OpenAPI document and builds `frontend/dist`.
+The drift check fails if the committed build output does not match the current
+frontend source.
+
+## 2. Build the server ZIP
+
+```sh
+bash deploy/server/build-server-zip.sh
+```
+
+The script copies only explicit source paths into a staging directory and
+writes `release/dumpbox-server-1.0.0.zip`. It refuses to overwrite an existing
+ZIP or `release/SHA256SUMS`, so remove the old files deliberately if you are
+rebuilding. The combined `SHA256SUMS` is generated later at release freeze time
+(Section 4).
+
+If dependencies or licence metadata changed, regenerate the third-party
+register before building the ZIP, DEB and AppImage:
+
+```sh
+node scripts/generate-third-party-notices.js
+```
+
+That script reads the npm lockfiles and `cargo metadata --locked --offline`, so
+the Cargo registry cache must already be populated. It refreshes
+`docs/THIRD-PARTY-NOTICES.md` and `docs/THIRD-PARTY-LICENSE-TEXTS.md`, which are
+bundled into the ZIP and the DEB.
+
+The archive excludes `node_modules`, build output, databases, `.env` files,
+editor backups and test fixtures that are not part of the server runtime. The
+release test `scripts/test-release-archive.sh` verifies the result.
+
+## 3. Build the desktop client
+
+From `native/src-tauri`:
+
+```sh
+cd native/src-tauri
+npx --no-install tauri build --bundles appimage
+npx --no-install tauri build --bundles deb
+```
+
+Outputs land under `native/src-tauri/target/release/bundle/appimage/` and
+`.../bundle/deb/`. The bundle filenames come from the Tauri configuration;
+copy the two files to `release/` using the exact public names above:
+
+```sh
+cp native/src-tauri/target/release/bundle/appimage/*.AppImage \
+   release/DumpBox-1.0.0-x86_64.AppImage
+cp native/src-tauri/target/release/bundle/deb/*.deb \
+   release/dumpbox-client_1.0.0_amd64.deb
+```
+
+The AppImage is the primary client download. The `.deb` is an additional
+package for Debian-family systems. No RPM, Flatpak, Arch, macOS, Windows,
+Android or iOS package is produced.
+
+Before building, run the native checks:
+
+```sh
+cargo fmt --manifest-path native/src-tauri/Cargo.toml -- --check
+cargo test --locked --manifest-path native/transport/Cargo.toml
+cargo check --locked --manifest-path native/src-tauri/Cargo.toml
+```
+
+## 4. Regenerate checksums
+
+`SHA256SUMS` covers exactly the three public binary packages. The
+desktop-integration helpers are source files in `deploy/desktop/` and are
+checksummed in `SOURCE-MANIFEST.sha256`. From `release/`:
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+To regenerate after replacing an artefact:
+
+```sh
+cd release
+sha256sum DumpBox-1.0.0-x86_64.AppImage \
+          dumpbox-client_1.0.0_amd64.deb \
+          dumpbox-server-1.0.0.zip > SHA256SUMS
+sha256sum -c SHA256SUMS
+```
+
+## 5. Regenerate the source manifest
+
+Run this only after the source tree is final:
+
+```sh
+bash scripts/generate-source-manifest.sh
+bash scripts/test-source-manifest.sh
+```
+
+The manifest records the SHA-256 of every tracked source file. It exists so a
+downloaded archive can be checked against the published source. Regenerating it
+after editing a file is expected; regenerating it to hide an unexplained change
+is not.
+
+## 6. Build the public source archive (optional)
+
+```sh
+bash scripts/build-public-source.sh /path/to/empty-staging-dir
+```
+
+This produces a source-only archive for publication. It removes internal
+reports, screenshots and host-specific diagnostic scripts. Review the file list
+before uploading; the script refuses to overwrite an existing archive.
+
+## 7. Verify the result
+
+```sh
+bash scripts/test-isolated.sh
+node scripts/test-privacy-gates.sh
+bash scripts/test-source-manifest.sh
+(cd release && sha256sum -c SHA256SUMS)
+unzip -t release/dumpbox-server-1.0.0.zip
+```
+
+Also inspect, do not just trust the tests:
+
+- `unzip -l release/dumpbox-server-1.0.0.zip` — no `.env`, database, private
+  report, `node_modules` or home-directory paths.
+- `dpkg-deb -I release/dumpbox-client_1.0.0_amd64.deb` and
+  `dpkg-deb -c ...` — correct package name, version, architecture, icon,
+  desktop entry and licence files.
+- `./release/DumpBox-1.0.0-x86_64.AppImage --appimage-extract` — the payload
+  contains the client and the webview asset, and no server files.
+
+## Reproducibility
+
+The build is lockfile-pinned but **not byte-for-byte reproducible**. Tauri and
+AppImage tooling embed timestamps and build paths. A second build on another
+machine can produce different bytes with the same behaviour.
+
+What is verified for 1.0.0:
+
+- `package-lock.json`, `frontend/package-lock.json`,
+  `native/package-lock.json` and `native/src-tauri/Cargo.lock` are committed.
+- The shipped client was rebuilt from this tree after installing both dependency
+  trees from the lockfiles (`npm ci`, `npm --prefix frontend ci`, `npm --prefix
+  native ci`). Vite is pinned to 7.3.7 in both locks and all `@tiptap` packages
+  resolve to 3.31.4, so a root-only and a frontend-local build produce identical
+  webview assets; `node scripts/test-frontend-dist-drift.js` verifies this.
+  See [`docs/reference/CLIENT-PROVENANCE.md`](reference/CLIENT-PROVENANCE.md)
+  for the exact commands, toolchain and asset hashes.
+- Both client packages carry the official black-and-white icon.
+- Checksums are recorded in `release/SHA256SUMS` and in
+  [`docs/reference/CLIENT-PROVENANCE.md`](reference/CLIENT-PROVENANCE.md).
+
+A clean second-machine build has not been performed. Do not claim it has.
+
+## CI workflows
+
+- `.github/workflows/ci.yml` runs the isolated suite, frontend build and native
+  checks on pull requests.
+- `.github/workflows/security.yml` runs the repository security checks.
+- `.github/workflows/release.yml` is manual (`workflow_dispatch`) and has
+  `contents: read`. It builds the server ZIP in one job and the desktop packages
+  in another. The desktop job downloads the server artifact, verifies its ZIP,
+  and assembles a three-file `SHA256SUMS`. All outputs are uploaded as workflow
+  artefacts for review. It does not create a release, tag or upload to GitHub
+  Releases.
+
+A green local run does not prove the CI run is green. Confirm the workflow
+result for the exact commit before publication.
+
+## Disk and time
+
+A full desktop build needs several gigabytes for Cargo `target/` and the
+AppImage bundle. Check free space first:
+
+```sh
+df -h .
+```
+
+Do not start a desktop rebuild on a nearly full disk. Remove only build output
+you can regenerate (`native/src-tauri/target`, `frontend/dist`), never source,
+databases, backups or release candidates.

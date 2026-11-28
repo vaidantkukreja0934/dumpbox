@@ -1,0 +1,58 @@
+name: Bug report
+description: Report something that is not working as expected
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Never paste real passwords, cookies, tokens,
+        `.env` files, private hostnames, IP addresses or personal data.** Use
+        synthetic examples. For security defects, use private vulnerability
+        reporting instead of a public issue.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what actually happened?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps using synthetic accounts and files.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: dumpbox version
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Which component?
+      options:
+        - Server
+        - Client
+        - Browser / web
+        - WebDAV
+        - Packaging / installer
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, browser and where the server runs (no private hostnames).
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Doctor output
+      description: Output of `./doctor.sh` on the server (contains no secrets).
+      render: shell

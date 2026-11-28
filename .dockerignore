@@ -1,0 +1,15 @@
+node_modules
+frontend/node_modules
+frontend/dist
+native
+data
+storage
+backups
+outputs
+docs
+*.log
+.git
+.gitignore
+Dockerfile
+docker-compose.example.yml
+.tmp

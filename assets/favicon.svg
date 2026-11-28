@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="dumpbox favicon">
+  <title>dumpbox favicon</title>
+  <rect width="64" height="64" rx="14" fill="#000000"/>
+  <g fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 24 32 15l18 9v16l-18 9-18-9z"/>
+    <path d="M14 24 32 33l18-9M32 33v16"/>
+  </g>
+</svg>

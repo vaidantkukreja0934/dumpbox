@@ -1,0 +1,37 @@
+# UmbrelOS app package template - PREPARED, NOT SUBMITTED OR VERIFIED ON DEVICE.
+# Replace registry.example.invalid and the digest before any packaging attempt.
+name: dumpbox
+
+services:
+  app_proxy:
+    environment:
+      APP_HOST: dumpbox_server_1
+      APP_PORT: 3070
+      # WebDAV clients cannot present an Umbrel browser cookie. This narrow
+      # proxy whitelist stays public; dumpbox still enforces its own Basic
+      # device-token authentication on every WebDAV request.
+      PROXY_AUTH_WHITELIST: /dumpbox/webdav/*
+
+  server:
+    image: registry.example.invalid/dumpbox/server:1.0.0@sha256:REPLACE_WITH_MULTIARCH_DIGEST
+    restart: on-failure
+    init: true
+    user: "1000:1000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3070
+      DUMPBOX_ALLOW_WILDCARD_BIND: "1"
+      DUMPBOX_DATA_DIR: /data
+      DUMPBOX_STORAGE_DIR: /storage
+      DUMPBOX_SESSION_SECRET: ${DUMPBOX_SESSION_SECRET}
+      # Umbrel's gateway supplies forwarded headers for HTTPS detection.
+      DUMPBOX_TRUST_PROXY: ${NETWORK_IP}/16
+    volumes:
+      - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}/data/storage:/storage
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3070/api/v1/session').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

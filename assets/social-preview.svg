@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="dumpbox social preview">
+  <title>dumpbox social preview (concept artwork, not a product screenshot)</title>
+  <rect width="1280" height="640" fill="#000000"/>
+  <style>
+    text{font-family:Inter,'Segoe UI',system-ui,sans-serif;fill:#ffffff}
+    .sub{font-size:26px;fill:#ffffff}
+  </style>
+  <g fill="none" stroke="#ffffff" stroke-width="10" stroke-linejoin="round">
+    <path d="M96 210 200 158l104 52v104l-104 52-104-52z"/>
+    <path d="M96 210 200 262l104-52M200 262v104"/>
+  </g>
+  <text x="350" y="300" font-size="118" font-weight="600" letter-spacing="-4">dumpbox</text>
+  <text x="356" y="360" class="sub">A private file workspace you host yourself.</text>
+  <text x="356" y="404" class="sub" font-size="22">One server. Many clients. Your files stay on your storage.</text>
+  <text x="96" y="600" class="sub" font-size="18">Concept artwork · not a product screenshot</text>
+</svg>

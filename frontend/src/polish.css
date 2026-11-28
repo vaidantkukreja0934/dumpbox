@@ -1,0 +1,176 @@
+/* ==========================================================================
+   DumpBox polish layer. Loaded after every skin; uses theme tokens only, so
+   Liquid Glass, Obsidian and Temporal (dark and light) all inherit it.
+   Sections: 1 global accessibility and windows · 2 My fonts · 3 Server Admin
+   ========================================================================== */
+
+/* ---------- 1. Global: keyboard focus, windows, touch ---------- */
+:where(a,button,[role=button],[role=tab],[role=radio],input,select,textarea,summary,.item):focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+:where(input,textarea,select):focus-visible{outline-offset:0}
+.item:focus-visible{outline-offset:-2px}
+.modal{max-height:min(92dvh,100%);overscroll-behavior:contain}
+.scrim{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);overscroll-behavior:contain}
+@media (max-width:767px){
+ .scrim{padding:0;place-items:end center}
+ .modal.sm,.modal.md{max-width:100%;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+.empty h2{letter-spacing:-.01em}
+.empty p{max-width:36ch;line-height:1.5}
+@media (prefers-reduced-motion:reduce){.scrim,.modal{animation:none!important}}
+
+/* ---------- 2. My fonts (Appearance > Text) ---------- */
+.fl{display:grid;gap:12px}
+.fl-empty,.fl-hint{margin:0;font-size:.8rem;color:var(--mu);line-height:1.5}
+.fl-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.fl-item{display:flex;align-items:stretch;gap:6px;border:1px solid var(--line2);border-radius:var(--r-md,12px);background:var(--s2);min-width:0}
+.fl-item.on{border-color:var(--ac);background:var(--sel,var(--acs))}
+.fl-pick{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;text-align:left;padding:10px 12px;border:0;background:none;color:var(--tx);border-radius:inherit;position:relative}
+.fl-name{font-size:1.05rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-meta{font-size:.72rem;color:var(--mu);white-space:nowrap}
+.fl-sample{grid-column:1/-1;font-size:.88rem;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-tick{position:absolute;right:12px;top:10px;width:16px;height:16px;color:var(--ac)}
+.fl-pick:has(.fl-tick) .fl-meta{margin-right:22px}
+.fl-del{align-self:center;margin-right:6px;flex:none}
+.fl-add{display:grid;gap:10px;padding:12px;border:1px dashed var(--line2);border-radius:var(--r-md,12px)}
+.fl-row{display:flex;gap:8px;align-items:center}
+.fl-row input[type=text]{flex:1;min-width:0;height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:var(--r-sm,10px);background:var(--bg);color:var(--tx);font:inherit;font-size:.9rem}
+.fl-row input[type=text]:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs);outline:0}
+.fl-row input[aria-invalid=true]{border-color:var(--red)}
+.fl-file{display:grid;gap:6px}
+.fl-file input[type=file]{font-size:.82rem;color:var(--mu);max-width:100%}
+.fl-msg{margin:0;font-size:.8rem;line-height:1.45;color:var(--mu)}
+.fl-msg.bad{color:var(--red)}
+.fl-add .ap2-seg{justify-self:start;max-width:100%;overflow-x:auto}
+@media (max-width:520px){.fl-row{flex-direction:column;align-items:stretch}.fl-row .btn{justify-content:center;height:40px}}
+
+/* ---------- 3. Server Admin ---------- */
+html .sa{--sa-dim:color-mix(in srgb,var(--sa-tx) 58%,var(--sa-bg));--sa-pad:22px;--sa-gap:16px}
+@media (min-width:768px){html .sa{grid-template-columns:208px minmax(0,1fr)}}
+/* grouped navigation */
+.sa .sa-nav{padding:14px 12px;gap:2px}
+.sa .sa-nav-caption{padding:16px 10px 6px;font-size:.68rem;letter-spacing:.09em;text-transform:uppercase}
+.sa .sa-nav-caption:first-child{padding-top:4px}
+.sa .sa-nav-item{height:38px;font-size:.92rem}
+.sa .sa-nav-item:focus-visible{outline:2px solid var(--sa-ac);outline-offset:-2px}
+.sa .sa-navdot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--sa-tx) 28%,transparent);flex:none}
+.sa .sa-navdot.is-on{background:var(--sa-ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--sa-ok) 24%,transparent)}
+/* page frame */
+.sa .sa-main{padding:26px 30px 40px}
+.sa .sa-page{gap:var(--sa-gap);max-width:1000px}
+.sa .sa-pagehead{padding-bottom:4px}
+.sa .sa-pagehead h2{font-size:1.6rem;letter-spacing:-.025em}
+.sa .sa-pagehead .sa-muted{margin-top:4px;font-size:.9rem}
+.sa .sa-page>.sa-tabs{align-self:flex-start;max-width:100%;overflow-x:auto}
+.sa .sa-tabs button{height:32px;padding:0 14px}
+/* cards and tiles */
+.sa .sa-card{padding:var(--sa-pad)}
+.sa .sa-card-head{margin-bottom:18px}
+.sa .sa-card-title h3{font-size:1.05rem}
+.sa .sa-stat{min-height:108px}
+.sa .sa-stat-value{font-size:1.5rem;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.sa .sa-stat-note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* rows */
+.sa .sa-row{padding:13px 0}
+.sa .sa-row.is-plain{border-top:0;padding:0}
+.sa .sa-row-main .sa-muted{line-height:1.5}
+/* the SMB manager: clear sections instead of one long column */
+.sa .sa-feature.is-smb-toggle{padding:14px 16px;margin:0 0 6px;border-radius:var(--sa-r-md);background:color-mix(in srgb,var(--sa-ac) 8%,transparent);border:1px solid color-mix(in srgb,var(--sa-ac) 22%,var(--sa-line))}
+.sa .sa-feature.is-smb-toggle .sa-switch{margin-top:2px;align-self:center}
+.sa .sa-card .sa-subhead{margin:28px 0 8px;padding-top:20px;border-top:1px solid var(--sa-line);font-size:.74rem;color:var(--sa-mu)}
+.sa .sa-card .sa-subhead:first-child{margin-top:0;padding-top:0;border-top:0}
+.sa .sa-details{border-top:1px solid var(--sa-line);margin-top:24px;padding-top:6px}
+.sa .sa-details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;font-size:.9rem;color:var(--sa-tx);cursor:pointer}
+.sa .sa-details>summary::-webkit-details-marker{display:none}
+.sa .sa-details>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--sa-mu);border-bottom:2px solid var(--sa-mu);transform:rotate(45deg);transition:transform .15s;margin-right:4px}
+.sa .sa-details[open]>summary::after{transform:rotate(-135deg)}
+.sa .sa-details.is-advanced{border:1px solid var(--sa-line);border-radius:var(--sa-r-md);padding:2px 16px;margin-top:4px}
+.sa .sa-details.is-advanced[open]{padding-bottom:12px}
+.sa .sa-connect-row{border-radius:var(--sa-r-md)}
+.sa .sa-onboard{grid-template-columns:auto minmax(0,1fr) auto auto;border-radius:var(--sa-r-lg);padding:16px 18px;background:color-mix(in srgb,var(--sa-ac) 8%,var(--sa-card-bg));border-color:color-mix(in srgb,var(--sa-ac) 26%,var(--sa-line))}
+.sa .sa-onboard>svg{color:var(--sa-ac)}
+.sa .sa-notice{border-radius:var(--sa-r-md)}
+.sa .sa-empty{padding:40px 20px}
+.sa .sa-iconbtn:focus-visible{outline:2px solid var(--sa-ac);outline-offset:1px}
+/* narrower Settings window */
+@container sa (max-width:860px){.sa-main{padding:20px 20px 32px}.sa .sa-pagehead h2{font-size:1.4rem}}
+/* phones: sections become a scrolling tab strip, roomy touch targets */
+@media (max-width:767px){
+ html .sa{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ .sa .sa-nav{position:sticky;top:0;z-index:3;background:var(--sa-bg);scroll-snap-type:x proximity;padding:8px 10px;-webkit-overflow-scrolling:touch}
+ .sa .sa-nav-item{height:40px;padding:0 13px;scroll-snap-align:start}
+ .sa .sa-nav-item .sa-navdot{margin-left:4px}
+ .sa .sa-main{padding:16px 14px 32px}
+ .sa .sa-pagehead h2{font-size:1.3rem}
+ .sa .sa-stat-note{white-space:normal}
+ .sa .sa-card{--sa-pad:16px}
+ .sa .sa-feature.is-smb-toggle{padding:12px}
+ .sa .sa-onboard{grid-template-columns:auto minmax(0,1fr)}
+ .sa .sa-onboard>.btn,.sa-onboard>.sa-linkbtn{grid-column:1/-1;justify-self:stretch;justify-content:center}
+}
+@media (pointer:coarse){
+ .sa .btn,.sa-layer .btn{height:42px}
+ .sa .sa-iconbtn{width:42px;height:42px}
+ .sa .sa-tabs button,.sa-seg button{height:38px}
+ .sa .sa-switch{width:46px;height:28px}.sa .sa-switch i{width:22px;height:22px}.sa .sa-switch.is-on i{transform:translateX(18px)}
+}
+
+/* ---------- 4. One window system ----------
+   Every dialog, sheet and the Settings window share the same shape, shadow, backdrop and motion.
+   Skins only change the tokens below, so Liquid Glass, Obsidian and Temporal each keep their character.
+   Settings is a single steady window: switching sections never moves or resizes it. */
+html{--win-r:18px;--win-bd:var(--line2);--win-bg:var(--s1);--win-blur:6px;
+ --win-sh:0 24px 70px color-mix(in srgb,#000 45%,transparent);--win-scrim:color-mix(in srgb,#000 55%,transparent);
+ --win-ease:cubic-bezier(.2,.8,.2,1)}
+html[data-theme="light"]{--win-sh:0 20px 56px color-mix(in srgb,#1a1c24 22%,transparent);--win-scrim:color-mix(in srgb,#10131c 36%,transparent)}
+html[data-skin="glass"]{--win-r:calc(26px*var(--rs,1));--win-bd:var(--glass-bd,var(--line2));--win-bg:color-mix(in srgb,var(--s1) 90%,transparent);--win-blur:10px}
+html[data-skin="obsidian"]{--win-r:14px;--win-bg:var(--s2);--win-bd:var(--hair2,var(--line2));--win-blur:3px}
+html[data-skin="tonal"]{--win-r:28px}
+
+@keyframes win-in{from{opacity:0;transform:translateY(8px) scale(.985)}}
+@keyframes win-up{from{opacity:.6;transform:translateY(28px)}}
+@keyframes win-side{from{opacity:0;transform:translateX(26px)}}
+
+html[data-skin] body .scrim,html[data-skin] body .sa-layer.sa-backdrop{background:var(--win-scrim)!important;-webkit-backdrop-filter:blur(var(--win-blur))!important;backdrop-filter:blur(var(--win-blur))!important}
+html[data-skin] body .modal,html[data-skin] body .sa-dialog{border:1px solid var(--win-bd)!important;border-radius:var(--win-r)!important;box-shadow:var(--win-sh)!important;animation:win-in .2s var(--win-ease)}
+html[data-skin] body .modal{background:var(--win-bg)!important}
+/* one header pattern */
+html[data-skin] body .modal .mhead{padding:16px 14px 14px 22px!important;border-bottom:1px solid var(--hair,var(--line))}
+html[data-skin] body .modal .mhead h2{margin:0;font-size:1.05rem!important;font-weight:650!important;letter-spacing:-.015em}
+.mhead-actions{display:flex;align-items:center;gap:2px}
+/* sizes: sm 400, md 520, lg = Settings */
+html[data-skin] body .modal.sm{max-width:400px}
+html[data-skin] body .modal.md{max-width:520px}
+html[data-skin] body .modal.settings{width:min(1120px,100%)!important;max-width:min(1120px,100%)!important;height:min(760px,92dvh)!important;max-height:min(760px,92dvh)!important;overflow:hidden}
+.modal.settings .sbody{min-height:0}
+.modal.settings .snav{width:176px;padding:14px 10px}
+.modal.settings .snav button{height:34px}
+.modal.settings .spane{padding:6px 28px 26px}
+.modal.settings .spane:not(.spane-admin)>*{max-width:760px}
+.modal.settings .spane-admin{padding:0}
+
+/* docked: a panel on the right that leaves the app usable and visible behind it */
+body[data-window="side"] .scrim{place-items:stretch end!important;padding:14px!important;pointer-events:none}
+html[data-skin] body[data-window="side"] .scrim{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-skin] body[data-window="side"] .modal.settings{pointer-events:auto;width:min(560px,100%)!important;max-width:min(560px,100%)!important;height:calc(100dvh - 28px)!important;max-height:calc(100dvh - 28px)!important;animation:win-side .24s var(--win-ease)}
+html[data-skin] body[data-window="side"] .modal.settings.sa-wide{width:min(860px,100%)!important;max-width:min(860px,100%)!important}
+body[data-window="side"] .modal.settings .snav{width:132px}
+body[data-window="side"] .modal.settings .spane{padding:6px 18px 22px}
+
+/* phones: every window is a bottom sheet with a grab handle */
+@media (max-width:767px){
+ html[data-skin] body .scrim,html[data-skin] body .sa-layer.sa-backdrop,html[data-skin] body[data-window="side"] .scrim{place-items:end center!important;padding:0!important;pointer-events:auto}
+ html[data-skin] body .modal,html[data-skin] body .sa-dialog,html[data-skin] body[data-window="side"] .modal.settings{width:100%!important;max-width:100%!important;border-radius:var(--win-r) var(--win-r) 0 0!important;border-bottom:0!important;max-height:92dvh!important;animation:win-up .26s var(--win-ease)}
+ html[data-skin] body .modal.settings,html[data-skin] body[data-window="side"] .modal.settings{height:92dvh!important}
+ html[data-skin] body .modal.settings .spane{padding:4px 16px 24px}
+ html[data-skin] body .modal:not(.share-modal):not(.sc-modal)::before{content:"";flex:none;width:38px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--tx) 22%,transparent);margin:8px auto 8px}
+ .modal.settings .snav{width:auto}
+ .mhead-actions button[aria-pressed]{display:none}
+ .modal{padding-bottom:env(safe-area-inset-bottom,0px)}
+}
+/* Small phones: a two-row section grid keeps every Settings tab readable
+   instead of clipping the last tab in a hidden horizontal scroller. */
+@media (max-width:480px){
+ .modal.settings .snav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px 10px;overflow:visible}
+ .modal.settings .snav button{width:100%;height:34px;padding:0 4px;text-align:center;font-size:.8rem}
+}
+@media (prefers-reduced-motion:reduce){html[data-skin] body .modal,html[data-skin] body .sa-dialog,html[data-skin] body[data-window="side"] .modal.settings{animation:none!important}}

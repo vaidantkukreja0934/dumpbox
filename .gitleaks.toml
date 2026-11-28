@@ -1,0 +1,16 @@
+title = "dumpbox gitleaks configuration"
+
+[extend]
+useDefault = true
+
+# Isolated test suites use deliberately fake passwords against a disposable
+# local database. Suppress those exact fixture values on test files only.
+[allowlist]
+description = "Fake credentials confined to isolated test fixtures"
+regexes = [
+  '''(pw-(other|expiry)-1234|dumpbox-gitleaks-synthetic-marker-6a2e)''',
+]
+paths = [
+  '''scripts/test-.*\.js''',
+  '''scripts/test-.*\.sh''',
+]

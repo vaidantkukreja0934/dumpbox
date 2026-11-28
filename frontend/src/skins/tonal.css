@@ -1,0 +1,39 @@
+/* Temporal — every surface is generated from the accent. Flat, pill navigation, soft large shapes. */
+html[data-skin="tonal"]{--glass-a:100%;--glass-blur:0px;--r-sm:12px;--r-md:16px;--r-lg:22px;--r-xl:28px}
+html[data-skin="tonal"][data-theme="dark"],html[data-skin="tonal"][data-theme="midnight"],html[data-skin="tonal"][data-theme="graphite"]{--bg:#121316;--s1:color-mix(in oklab,var(--ac) 7%,#121316);--s2:color-mix(in oklab,var(--ac) 10%,#121316);--s3:color-mix(in oklab,var(--ac) 14%,#121316);--pc:color-mix(in oklab,var(--ac) 28%,#121316);--onpc:color-mix(in oklab,var(--ac) 22%,#fff);--sb-bg:var(--s1);--tx:#e5e5ea;--mu:#c4c4cc;--dim:#8e8e98;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.18);--hair:rgba(255,255,255,.1);--hair2:rgba(255,255,255,.16);--hover:rgba(255,255,255,.06);--press:rgba(255,255,255,.1);--sel:var(--pc)}
+html[data-skin="tonal"][data-theme="light"]{--bg:#fdfcff;--s1:color-mix(in oklab,var(--ac) 5%,#fff);--s2:color-mix(in oklab,var(--ac) 8%,#fff);--s3:color-mix(in oklab,var(--ac) 12%,#fff);--pc:color-mix(in oklab,var(--ac) 22%,#fff);--onpc:color-mix(in oklab,var(--ac) 45%,#000);--sb-bg:var(--s1);--tx:#1b1b1f;--mu:#46464f;--dim:#76767f;--line:rgba(0,0,0,.12);--line2:rgba(0,0,0,.18);--hair:rgba(0,0,0,.1);--hair2:rgba(0,0,0,.16);--hover:rgba(0,0,0,.05);--press:rgba(0,0,0,.09);--sel:var(--pc)}
+html[data-skin="tonal"]{--chip-bg:var(--s3);--chip-sh:none;--fbk:var(--s3);--fst:transparent;--ffr:transparent;--fsh:none}
+html[data-skin="tonal"] body{background:var(--bg)}
+html[data-skin="tonal"] .app .sidebar{background:var(--sb-bg);border-radius:0 28px 28px 0;box-shadow:none;border:0}
+html[data-skin="tonal"] .app .sidebar nav button{border-radius:var(--r-xl);height:48px;font-weight:500}
+html[data-skin="tonal"] .app .sidebar nav button.on{background:var(--pc);color:var(--onpc);box-shadow:none;font-weight:650}
+html[data-skin="tonal"] .app .sidebar nav button.on>svg{color:var(--onpc)}
+html[data-skin="tonal"] .app .sidebar nav .nav-sub>button:not(.type-chip){height:44px}
+html[data-skin="tonal"] .app .sidebar .nav-group{background:var(--s2);border-radius:var(--r-xl)}
+html[data-skin="tonal"] .app .sidebar nav .type-chips .type-chip{background:var(--s3);box-shadow:none;border-radius:var(--r-lg)}
+html[data-skin="tonal"] .app .sidebar nav .type-chips .type-chip.on{background:var(--pc);box-shadow:none}
+html[data-skin="tonal"] .app .sidebar .userbar{background:var(--s2);box-shadow:none;border-radius:var(--r-xl)}
+html[data-skin="tonal"] .fm-toolbar{background:var(--bg);border:0}
+html[data-skin="tonal"] .fm-search{height:50px;border-radius:var(--r-xl);background:var(--s3);box-shadow:none;border:0;width:clamp(220px,34vw,460px)}
+html[data-skin="tonal"] .fm-select-btn,html[data-skin="tonal"] .sort-btn{border-radius:var(--r-md);background:transparent;box-shadow:inset 0 0 0 1px var(--hair2)}
+html[data-skin="tonal"] .fm-select-btn.active{background:var(--pc);color:var(--onpc);box-shadow:none}
+html[data-skin="tonal"] .fm-select-btn.active .sel-bubble{background:transparent;color:var(--onpc)}
+html[data-skin="tonal"] .seg{border-radius:var(--r-xl);background:transparent;box-shadow:inset 0 0 0 1px var(--hair2)}html[data-skin="tonal"] .seg button{border-radius:0}html[data-skin="tonal"] .seg button.on{background:var(--pc);color:var(--onpc);box-shadow:none}
+html[data-skin="tonal"] .btn{border-radius:var(--r-lg);background:var(--s3);box-shadow:none;font-weight:600}
+html[data-skin="tonal"] .btn.primary{background:var(--ac);color:var(--on);height:44px;padding:0 22px}
+html[data-skin="tonal"] .fm-browser-head h1{font-size:2.1rem;font-weight:400;letter-spacing:-.01em;background:none;-webkit-text-fill-color:currentColor;color:var(--tx)}
+html[data-skin="tonal"] .files.grid .item{background:var(--s2);box-shadow:none;border-radius:var(--r-xl)}
+html[data-skin="tonal"] .files.grid .item.sel{background:var(--pc);border-radius:var(--r-md);color:var(--onpc);box-shadow:none}
+html[data-skin="tonal"] .files.grid .thumb{border-radius:var(--r-lg)}
+html[data-skin="tonal"] .fm-check{border-radius:50%;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.92)}
+html[data-skin="tonal"] .item.sel .fm-check,html[data-skin="tonal"] .fm-check.checked{background:var(--ac);color:var(--on);box-shadow:none}
+html[data-skin="tonal"] .fold-sil path{fill:var(--s3)}
+html[data-skin="tonal"] .folder-item.sel .fold-sil path{fill:var(--pc)}
+html[data-skin="tonal"] .fs-front{background:none;box-shadow:none!important}
+html[data-skin="tonal"] .folder-item.sel .fs-front{background:none}
+html[data-skin="tonal"] .fm-selection-bar{background:var(--s3);box-shadow:0 8px 24px rgba(0,0,0,.28);border-radius:var(--r-lg)}
+html[data-skin="tonal"] .ctx,html[data-skin="tonal"] .modal{background:var(--s3);border-radius:var(--r-lg);box-shadow:0 10px 28px rgba(0,0,0,.32)}
+html[data-skin="tonal"] .bnav{left:0;right:0;bottom:0;border-radius:0;background:var(--s2);box-shadow:none;height:calc(80px + var(--safe-b))}
+html[data-skin="tonal"] .bnav button.on{color:var(--tx)}html[data-skin="tonal"] .bnav button.on svg{background:var(--pc);color:var(--onpc);width:56px;padding:5px 16px;height:32px;border-radius:var(--r-lg);box-sizing:border-box}
+html[data-skin="tonal"] .bnav .upbtn{background:var(--ac);color:var(--on);border-radius:var(--r-lg);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+html[data-skin="tonal"] .m-chips button{border-radius:var(--r-sm);background:transparent;box-shadow:inset 0 0 0 1px var(--hair2)}html[data-skin="tonal"] .m-chips button.on{background:var(--pc);color:var(--onpc);box-shadow:none}

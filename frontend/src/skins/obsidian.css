@@ -1,0 +1,29 @@
+/* Obsidian — classic, flat, precise. Solid surfaces, hairlines, no blur. */
+html[data-skin="obsidian"]{--glass-a:100%;--glass-blur:0px;--fbk:var(--s3);--fst:var(--hair2);--ffr:var(--s2);--fsh:inset 0 0 0 1px var(--hair2);--chip-bg:color-mix(in srgb,var(--tx) 4%,transparent);--chip-sh:inset 0 0 0 1px var(--hair)}
+html[data-skin="obsidian"][data-theme="dark"],html[data-skin="obsidian"][data-theme="midnight"],html[data-skin="obsidian"][data-theme="graphite"]{--bg:#0a0c0f;--s1:#0e1115;--s2:#11151a;--s3:#171c22;--sb-bg:#0e1115;--tx:#e8ecf2;--mu:#98a2b3;--dim:#667085;--line:#1e242c;--line2:#262c35;--hair:#1e242c;--hair2:#2a323c;--hover:rgba(255,255,255,.05);--press:rgba(255,255,255,.08);--sel:color-mix(in srgb,var(--ac) 14%,transparent)}
+html[data-skin="obsidian"][data-theme="light"]{--bg:#f3f4f6;--s1:#ffffff;--s2:#ffffff;--s3:#eef0f3;--sb-bg:#fafbfc;--tx:#14171c;--mu:#566071;--dim:#8a93a3;--line:#e2e5ea;--line2:#d4d8df;--hair:#e2e5ea;--hair2:#d4d8df;--hover:rgba(0,0,0,.05);--press:rgba(0,0,0,.08);--sel:color-mix(in srgb,var(--ac) 11%,transparent)}
+html[data-skin="obsidian"] body{background:var(--bg)}
+html[data-skin="obsidian"] .app .sidebar{background:var(--sb-bg);border-right:1px solid var(--hair);box-shadow:none}
+html[data-skin="obsidian"] .app .sidebar nav button.on{background:var(--s3);box-shadow:inset 2px 0 0 var(--ac);border-radius:var(--r-sm)}
+html[data-skin="obsidian"] .app .sidebar nav button,html[data-skin="obsidian"] .app .sidebar .userbar .user{border-radius:var(--r-sm)}
+html[data-skin="obsidian"] .fm-toolbar{background:var(--bg);border-bottom:1px solid var(--hair)}
+html[data-skin="obsidian"] .btn{border-radius:var(--pill,8px);box-shadow:inset 0 0 0 var(--bw-fx,1px) var(--hair2);background:var(--s2)}
+html[data-skin="obsidian"] .btn.primary{background:var(--ac);color:var(--on);box-shadow:none}
+html[data-skin="obsidian"] .fm-select-btn,html[data-skin="obsidian"] .seg,html[data-skin="obsidian"] .sort-btn,html[data-skin="obsidian"] .fm-search{border-radius:var(--r-sm);background:var(--s2);box-shadow:inset 0 0 0 var(--bw-fx,1px) var(--hair2)}
+html[data-skin="obsidian"] .fm-select-btn.active{background:var(--sel);box-shadow:inset 0 0 0 1px var(--ac)}
+html[data-skin="obsidian"] .fm-browser-head h1{font-size:1.7rem;font-weight:650;letter-spacing:-.02em;background:none;color:var(--tx);-webkit-text-fill-color:currentColor}
+html[data-skin="obsidian"] .files.grid .item{background:var(--s2);box-shadow:inset 0 0 0 var(--bw-fx,1px) var(--hair);border-radius:var(--r-md);transition:box-shadow .12s}
+html[data-skin="obsidian"] .files.grid .item:hover{box-shadow:inset 0 0 0 var(--bw-fx,1px) var(--hair2)}
+html[data-skin="obsidian"] .files.grid .item.sel{background:var(--sel);box-shadow:inset 0 0 0 calc(var(--bw-fx,1px) + .5px) var(--ac)}
+html[data-skin="obsidian"] .files.grid .thumb{border-radius:var(--r-sm)}
+html[data-skin="obsidian"] .fm-check{border-radius:50%;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.85)}
+html[data-skin="obsidian"] .item.sel .fm-check,html[data-skin="obsidian"] .fm-check.checked{background:var(--ac);color:var(--on);box-shadow:none}
+html[data-skin="obsidian"] .fs-front{border-radius:var(--r-md)}
+html[data-skin="obsidian"] .fm-selection-bar{background:var(--s3);box-shadow:inset 0 0 0 var(--bw-fx,1px) var(--hair2)}
+html[data-skin="obsidian"] .ctx,html[data-skin="obsidian"] .modal{background:var(--s2);box-shadow:inset 0 0 0 var(--bw-fx,1px) var(--hair2),0 20px 40px -12px rgba(0,0,0,.5)}
+html[data-skin="obsidian"] .bnav{background:var(--s1);border-radius:0;box-shadow:inset 0 1px 0 var(--hair)}
+
+/* Obsidian border strength follows the Appearance Studio slider. */
+html[data-skin="obsidian"]{--hair-w:var(--bw-fx,1px)}
+html[data-skin="obsidian"] .app .sidebar{border-right-width:var(--hair-w)}
+html[data-skin="obsidian"] .fm-toolbar{border-bottom-width:var(--hair-w)}
