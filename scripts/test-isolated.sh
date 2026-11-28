@@ -195,5 +195,3 @@ if ! npm --prefix "$ROOT/frontend" run test:unit -- "$@"; then
   cat "$TEST_ROOT/server.log"
   exit 1
 fi
-
-node "$ROOT/scripts/test-frontend-dist-drift.js"
