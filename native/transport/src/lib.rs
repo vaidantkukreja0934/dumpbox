@@ -1506,6 +1506,10 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[tokio::test]
     async fn secret_service_round_trips_and_deletes_a_disposable_native_credential() {
+        if std::env::var_os("DUMPBOX_TEST_DISABLE_SECRET_SERVICE").is_some() {
+            eprintln!("Skipping Secret Service integration: disabled for headless CI.");
+            return;
+        }
         let server = format!("https://phase3-test-{}.invalid/", rand::random::<u64>());
         let credential = StoredCredential {
             refresh_token: "disposable-phase3-refresh-token".to_owned(),
@@ -1912,9 +1916,11 @@ mod tests {
         let nested = static_root.join("nested");
         fs::create_dir_all(&nested).unwrap();
         let noncanonical_static_root = nested.join("..");
-        let gateway = Gateway::bind_with_credential_storage(&noncanonical_static_root, true)
-            .await
-            .unwrap();
+        let credential_storage = std::env::var_os("DUMPBOX_TEST_DISABLE_SECRET_SERVICE").is_none();
+        let gateway =
+            Gateway::bind_with_credential_storage(&noncanonical_static_root, credential_storage)
+                .await
+                .unwrap();
         let origin = gateway.origin.clone();
         let app = gateway.router();
 
@@ -2146,7 +2152,7 @@ mod tests {
         );
 
         // A second gateway instance represents a fresh native process after restart.
-        let restarted = Gateway::bind_with_credential_storage(&static_root, true)
+        let restarted = Gateway::bind_with_credential_storage(&static_root, credential_storage)
             .await
             .unwrap();
         let restarted_origin = restarted.origin.clone();
@@ -2210,18 +2216,29 @@ mod tests {
         let restored_state: serde_json::Value =
             serde_json::from_slice(&to_bytes(restored_state.into_body(), 1024).await.unwrap())
                 .unwrap();
-        assert_eq!(
-            restored_state.pointer("/data/authenticated"),
-            Some(&serde_json::Value::Bool(true))
-        );
-        assert_eq!(
-            restored_state.pointer("/data/sessionPersisted"),
-            Some(&serde_json::Value::Bool(true))
-        );
-        assert_eq!(
-            restored_state.pointer("/data/user/username"),
-            Some(&serde_json::Value::String("tester".to_owned()))
-        );
+        if credential_storage {
+            assert_eq!(
+                restored_state.pointer("/data/authenticated"),
+                Some(&serde_json::Value::Bool(true))
+            );
+            assert_eq!(
+                restored_state.pointer("/data/sessionPersisted"),
+                Some(&serde_json::Value::Bool(true))
+            );
+            assert_eq!(
+                restored_state.pointer("/data/user/username"),
+                Some(&serde_json::Value::String("tester".to_owned()))
+            );
+        } else {
+            assert_eq!(
+                restored_state.pointer("/data/authenticated"),
+                Some(&serde_json::Value::Bool(false))
+            );
+            assert_eq!(
+                restored_state.pointer("/data/sessionPersisted"),
+                Some(&serde_json::Value::Bool(false))
+            );
+        }
         let _ = restarted_app
             .oneshot(
                 local_request(

@@ -6,7 +6,7 @@ e71bea835ed1158881306294d96968f125b0b0c5eff66cd94df559336bd0b210  ./.github/ISSU
 7d829001ea49f8f669934d2b6e54a6cc1c59f1f93922495c53f30528e4d39311  ./.github/PULL_REQUEST_TEMPLATE.md
 2c9f27872c2c8c0fd5382e20ec31c3b147cf08236116087847cfa0549956d596  ./.github/dependabot.yml
 14b5f11846e507eae684d91fbf5f4edc86ab9c5941b9b3f28ba565f51e2ddb96  ./.github/releases/release-notes-template.md
-067e886facb75b4f8991765110eda997d14ecdb52e25755dd8a13759d5235d91  ./.github/workflows/ci.yml
+9e56e1734a9bc144be0d8f243d0b253595b5c1dd36573b30d6ff6e42cae2be9a  ./.github/workflows/ci.yml
 bba7a5affaee13fbb1f374ce2ab8007479010f70aac3c3d5b6198e413d97ca38  ./.github/workflows/release.yml
 ba4d16019227b5264f04b386fa7b5e69076c2149797fb7114976ec899f95c388  ./.github/workflows/security.yml
 a26a60793f1d10ef1844075b3bb72f7ddfb0482de4bc049fd8933100ef4e7b6c  ./.gitignore
@@ -342,7 +342,7 @@ a2458654c4e274c2bb8c9ed58a09e435fd76bd6702055ca3c1dd565ea8ada586  ./native/src-t
 88e6ce6a39954554e75c52fff08d77e2935791da103107bbba800ae8db4e04d6  ./native/src-tauri/tauri.conf.json
 00bb40c24edab8e9624e33315640db9c48b13e0942eeca61a051908740f2ea96  ./native/transport/Cargo.lock
 15a92860d1828c45c7cb09a89aae075795c43ea1c91c6b5e269d7cc8bf1acf74  ./native/transport/Cargo.toml
-dbb2e62947221395a0151303f3b091cec1bf8d2e2fce881385a735642299e6bf  ./native/transport/src/lib.rs
+24c6a5f292df7af51194515b1eaf672d434ed013a8d541634cef1fdc9f8a2f90  ./native/transport/src/lib.rs
 36466b67372e521eae27c06ff29d13feb6ff086943a6322541ef49bcb579db1f  ./package-lock.json
 49696adaa78c7e5d2e12f168e61d5a06bb3209d87f377bc480c29c8836617e2a  ./package.json
 def94b0d5346e678b64f5729200d5a106fde917fd5f296621f3f413c648d8955  ./scripts/apply-tailscale-smb-redirect.sh
@@ -428,7 +428,7 @@ d577ae577eef97b55b1d4e6a8de25c793bad313b017acf6fe5255c507086193a  ./scripts/test
 c3cbc87c136878c8f7174d3debc075f00e4ff9d5c33e627c7b3225417fea741f  ./scripts/test-shell-backup-restore.sh
 70b7be38f1b1b776d42861030e7d00634b23c4dc31044a74029a91d526eb8469  ./scripts/test-smb-account.js
 dafb469ea6dcb7ae286cef8c46bdc5fb2682dc07e8775b53f5c422d998af6793  ./scripts/test-smb-admin.js
-bb7e9e917b8b94be03c142028eec1a4174290fb7e1e0adebda067ec09a106905  ./scripts/test-smb-config.js
+b0131e94521a05b6184331945a71bfc080bf99a449cdfc0061479eeb4856c854  ./scripts/test-smb-config.js
 46870f1e689568dc0be9781c1a953019162a1135155f31da736980a23b0fa33f  ./scripts/test-smb-enable.js
 9a6ea5e88175dcda8ec1e817c521a2296a095ebcd0e8e1ba23eb16c629eec670  ./scripts/test-smb-helper.sh
 6525b078b9bc78751732ec92590cba7255078da1c88eb5958931f11183e7f5f0  ./scripts/test-smb-include-helper.sh

@@ -2,6 +2,9 @@
 process.env.DUMPBOX_TEST_FIXTURE = '1';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const {
   md4,
   ntHash,
@@ -13,6 +16,19 @@ const {
   shareNameForFolder,
   SMB_PROTOCOL_MIN
 } = require('../backend/core/smb-config');
+
+// Use deterministic probe files so optional Samba modules on the host do not
+// change the generated configuration this test expects.
+const vfsFixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dumpbox-smb-config-vfs-'));
+const streamsProbe = path.join(vfsFixtureDir, 'streams_xattr.so');
+const recycleProbe = path.join(vfsFixtureDir, 'recycle.so');
+fs.writeFileSync(recycleProbe, '');
+process.env.DUMPBOX_TEST_VFS_RECYCLE_PATH = recycleProbe;
+process.on('exit', () => {
+  delete process.env.DUMPBOX_TEST_VFS_STREAMS_PATH;
+  delete process.env.DUMPBOX_TEST_VFS_RECYCLE_PATH;
+  fs.rmSync(vfsFixtureDir, { recursive: true, force: true });
+});
 
 // Known vectors (RFC 1320-adjacent / Samba-documented).
 assert.equal(md4(Buffer.alloc(0)).toString('hex'), '31d6cfe0d16ae931b73c59d7e0c089c0', 'MD4 empty vector');
@@ -95,8 +111,6 @@ assert.ok(shared.text.includes('recycle:repository = /tmp/dumpbox-storage/.recyc
 // Apple client compatibility: ADS/xattrs must stay on the same physical
 // tree, and a fresh share name lets clients drop a stale cached definition.
 {
-  const fs = require('node:fs');
-  const streamsProbe = '/tmp/dumpbox-test-streams_xattr.so';
   fs.writeFileSync(streamsProbe, '');
   process.env.DUMPBOX_TEST_VFS_STREAMS_PATH = streamsProbe;
   const text = shared.text;
