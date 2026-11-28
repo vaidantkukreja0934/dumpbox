@@ -70,7 +70,6 @@ The container's writable layer holds no important data. See
 ## Deployment units
 
 - `deploy/server/` — generic Linux Compose bundle and operations scripts.
-- `deploy/umbrel/app-template/` — prepared UmbrelOS package (not verified).
 - `native/src-tauri/` — Linux desktop source and packaging configuration. The
   AppImage (primary) and Debian package are built from this source with recorded
   provenance; other formats are not provided.

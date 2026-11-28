@@ -14,7 +14,6 @@ exercised in CI or documented acceptance; everything else is honest
 | Arch | 🟡 Detect | same, pacman | systemd user | same | same as Fedora | same |
 | openSUSE | 🟡 Detect | same, zypper | systemd user | same | same as Fedora | same |
 | Alpine | 🟡 Detect | same, apk (binaries need musl-compatible better-sqlite3) | service mgmt not integrated (no systemd in container) | same | not integrated | not integrated |
-| UmbrelOS | ⛔ Unvalidated placeholder | no store app; `deploy/umbrel/*` is a template only | n/a | n/a | n/a | manifest not validated upstream |
 | ZimaOS | ⛔ Unsupported | no artifacts | n/a | n/a | n/a | n/a |
 | TrueNAS | ⛔ Unsupported | no artifacts (TrueNAS owns its SMB service; dumpbox config must stay external) | n/a | n/a | not integrated | n/a |
 | Docker (any host) | ✅ Container | `docker compose up -d --build` (docs/DOCKER.md) | container (dumpbox user; graceful SIGTERM) | volumes `dumpbox-data` + `dumpbox-storage` | **host-side companion** (container has no Samba; run SMB on the host against the same storage) | helper runs on host, not in container |

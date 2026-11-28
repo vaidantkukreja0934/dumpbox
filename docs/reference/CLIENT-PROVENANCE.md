@@ -133,8 +133,6 @@ payload contains no server-side JavaScript, database or deployment files.
 
 - Clean installation/launch on a freshly installed Debian, Fedora, Arch or
   Pop!_OS machine was **not** performed. Verification was on this host only.
-- A real UmbrelOS device was not available, so UmbrelOS support is documented
-  as not validated.
 - No clean-room build on a second machine was performed, so byte-for-byte
   reproducibility is **not** claimed.
 - No signing or attestation was applied.

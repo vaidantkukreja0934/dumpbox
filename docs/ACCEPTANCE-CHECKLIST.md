@@ -27,7 +27,7 @@ Date:
 DumpBox version: 1.0.0
 Server OS:
 Client OS / browser:
-Install method (server): server ZIP / source / Docker / UmbrelOS
+Install method (server): server ZIP / source / Docker
 Install method (client): AppImage / .deb / browser
 ```
 

@@ -1,7 +1,10 @@
 # DumpBox downloads
 
-DumpBox 1.0.0 is prepared for publication but is not yet available from a
-public release page. No repository owner or release URL has been assigned.
+DumpBox 1.0.0 is prepared but the official release is **not yet published**.
+The public source repository is
+[github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox).
+Release assets are prepared locally; no public release URL or downloadable
+binary should be assumed until the 1.0.0 release is published.
 
 ## Files for a release
 
@@ -18,9 +21,6 @@ Each release is expected to include:
 Additional client formats (RPM, Flatpak, Arch) are **planned, not released**.
 Do not expect to find them yet.
 
-The UmbrelOS app is distributed through the Umbrel App Store once submitted and
-accepted; until then only a prepared template exists in the source tree.
-
 ## Verify a download
 
 After downloading, check the checksum on the same computer you will install on:
@@ -34,9 +34,10 @@ and try again. Never install a package whose checksum does not match.
 
 ## Source code
 
-The source code is licensed under MIT. The public repository has not yet
-been created. Do not infer a repository URL or treat this prepared candidate as
-a published release.
+The source code is licensed under MIT and the public repository is
+[github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox).
+The official 1.0.0 release has not been published, so treat the prepared assets
+as a release candidate rather than a public download.
 
 ## Release notes
 

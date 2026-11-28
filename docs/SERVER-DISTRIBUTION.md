@@ -7,7 +7,7 @@ This document describes the supported deployment architecture for dumpbox 1.0.0.
 - **dumpbox server** runs on one central Linux machine. It owns the backend,
   SQLite database, managed files, upload staging, WebDAV, notes, shares, Drop
   Rooms and Local Drop signalling. It is installed by `deploy/server/install.sh`
-  or by the UmbrelOS package template.
+  from the server ZIP or from source.
 - **dumpbox client** is a desktop application installed independently on users'
   computers. It only connects to an existing server. The client package does
   not contain or invoke a server installer, Docker Compose file or database.
@@ -64,8 +64,8 @@ authorises initialisation; an existing database is never silently recreated.
   client. Host networking keeps the browser a genuine loopback client without
   weakening that check. No port is published on a LAN interface, and the
   container is not privileged. This requires Linux (Docker Desktop host
-  networking is not equivalent; use the Portainer/Umbrel bridge template and a
-  TLS proxy there).
+  networking is not equivalent; use the portable Compose example with a
+  loopback-published bridge port and a TLS proxy there).
 - Initial account creation (`POST /api/setup`) is restricted to loopback unless
   `DUMPBOX_ALLOW_REMOTE_SETUP=1`, which the installer never sets.
 - Registration is disabled by default (`DUMPBOX_REGISTRATION_ENABLED=false`).
@@ -113,41 +113,27 @@ never silently reuses or overwrites an existing configuration.
 - `uninstall.sh` removes containers, and optionally config/image, but always
   leaves user data directories intact unless the user deletes them explicitly.
 
-## 7. UmbrelOS
+## 7. Desktop client distribution
 
-`deploy/umbrel/app-template/` contains a candidate package following current
-upstream repository conventions: `umbrel-app.yml` with `manifestVersion: 2`,
-`storage.dataRoot: data`, bind mounts under `${APP_DATA_DIR}/data/...`, an
-`app_proxy` service, a narrow WebDAV auth whitelist and a purpose-specific
-derived session secret in `exports.sh`. It is **not submitted and not verified
-on UmbrelOS hardware**. Blockers are listed in that template's README; the most
-important are a publicly pullable multi-arch pinned/digested image and an actual
-device test on umbrelOS 2.0.x for amd64 and arm64.
-
-An interim/manual alternative is the generic server bundle deployed with
-Portainer behind a TLS reverse proxy. It is not an App Store submission.
-
-## 8. Desktop client distribution
-
-The existing Debian package is the verified baseline. Other formats are
-strategies, not claimed builds:
+The Linux AppImage is the primary desktop download and the Debian `.deb` is an
+additional package. Both are built from the included source with recorded
+commands and checksums; clean-host installation and launch are not verified.
+Other formats are not built:
 
 | Format | Status |
 | --- | --- |
+| Linux x86_64 AppImage | built from included source; primary download |
 | Debian `.deb` | built from included source with recorded commands and checksums; clean-host installation/launch not verified |
-| AppImage | candidate; requires a portable runtime build and GTK/webkit bundling |
-| RPM | candidate; requires Fedora/RHEL dependency verification |
-| Flatpak | candidate; needs a manifest and sandbox permissions review |
-| Arch PKGBUILD | candidate; requires an Arch build environment |
+| RPM / Flatpak / Arch PKGBUILD | not built; each needs its own build environment and verification |
 
 The 1.0.0 Debian metadata declares `libgtk-3-0`, while newer Debian/Ubuntu
 releases ship `libgtk-3-0t64`. This must be verified by dependency resolution in
 an isolated environment; compatibility-sensitive package identity is not
 changed without evidence.
 
-## 9. Remaining limitations
+## 8. Remaining limitations
 
 - No encryption at rest is provided by dumpbox itself; SQLite, files, staged
   uploads and backups are plaintext. TLS protects transport only.
 - Host SMB and kernel quotas are not provided inside the container.
-- Physical device, UmbrelOS and multi-architecture validation remain outstanding.
+- Physical-device and multi-architecture validation remain outstanding.

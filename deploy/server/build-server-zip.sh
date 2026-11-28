@@ -48,8 +48,6 @@ for f in THIRD-PARTY-NOTICES.md THIRD-PARTY-LICENSE-TEXTS.md; do
   [ ! -f "$ROOT/docs/$f" ] || cp -p -- "$ROOT/docs/$f" "$STAGE/docs/"
 done
 copy_tree "$ROOT/deploy/server/" "$STAGE/deploy-server/"
-mkdir -p "$STAGE/umbrel"
-copy_tree "$ROOT/deploy/umbrel/app-template/" "$STAGE/umbrel/"
 
 # Move installer scripts to the ZIP root so users run `./install.sh` immediately.
 for f in install.sh status.sh doctor.sh backup.sh restore.sh upgrade.sh uninstall.sh docker-compose.yml README.md; do

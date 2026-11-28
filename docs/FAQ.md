@@ -48,11 +48,6 @@ Yes, via WebDAV, using a device token and HTTPS. SMB support exists in source
 but host Samba setup is your responsibility. See [WebDAV](WEBDAV.md) and
 [SMB installation](SMB-INSTALLATION.md).
 
-### Is there an UmbrelOS app?
-
-A template is prepared but not submitted or device-tested. See
-[UmbrelOS installation](UMBREL-INSTALL.md).
-
 ### How do I update?
 
 See [Updates & rollback](UPDATES-AND-ROLLBACK.md). There is no automatic updater.

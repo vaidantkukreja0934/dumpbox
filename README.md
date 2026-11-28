@@ -82,7 +82,6 @@ sessions use HttpOnly cookies, and setup is restricted to a local browser. See
 | Run the server on generic Linux with Docker | [Server installation](docs/SERVER-INSTALL.md) |
 | Install the desktop client (AppImage on most Linux desktops) | [Client installation](docs/CLIENT-INSTALL.md) |
 | Reach it from another device | [Remote access](docs/REMOTE-ACCESS.md) |
-| Run it on UmbrelOS (prepared, **not device-tested**) | [UmbrelOS installation](docs/UMBREL-INSTALL.md) |
 
 Quick start (generic Linux server — download the server ZIP first):
 
@@ -97,22 +96,22 @@ the owner account. See [First run](docs/FIRST-RUN.md).
 
 ## Downloads
 
-Release assets are prepared but not published. No public repository has been
-assigned, so no release URL is provided:
+The public source repository is
+[github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox).
+The official 1.0.0 release is **not yet published**; the assets below are
+prepared locally and are not available as public downloads yet:
 
 - `dumpbox-server-1.0.0.zip` — generic Linux server bundle
 - `DumpBox-1.0.0-x86_64.AppImage` — primary Linux desktop client (single file)
 - `dumpbox-client_1.0.0_amd64.deb` — additional Debian-family desktop package
 - `SHA256SUMS` — verify before installing (`sha256sum -c SHA256SUMS`)
 
-RPM, Flatpak and Arch packages are **planned, not released**. The UmbrelOS app
-is prepared but not submitted or device-tested. See
+RPM, Flatpak and Arch packages are **planned, not released**. See
 [Downloads](docs/DOWNLOADS.md).
 
 ## Supported platforms and limitations
 
 - **Server:** generic Linux x86_64 with Docker Engine 24+ / Compose v2.
-  UmbrelOS package template prepared but not device-verified.
 - **Client:** the primary download is a Linux x86_64 AppImage built from the
   included source, with an additional `.deb` package. Launch was checked only
   in the available Linux environment, not on clean Fedora/Arch/Pop!_OS

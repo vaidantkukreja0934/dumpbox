@@ -64,10 +64,6 @@ rm -f -- "$STAGE/dumpbox-release/docs/DUMPBOX-BACKUP-RECOVERY-GUIDE.md" \
         "$STAGE/dumpbox-release/docs/ANDROID-HANDOFF.md" \
         "$STAGE/dumpbox-release/docs/PLATFORM-COMPATIBILITY-MATRIX.md" \
         "$STAGE/dumpbox-release/docs/MODULES.md"
-# Umbrel template data/storage dirs hold only .gitkeep placeholders; Docker
-# Compose creates bind-mount dirs itself, so drop them from the archive gate.
-rm -rf -- "$STAGE/dumpbox-release/deploy/umbrel/app-template/data"
-
 # Exclude historical backup artifacts from the staged copy only.
 find "$STAGE/dumpbox-release" -type f \
   \( -name '*.before-*' -o -name '*.backup-*' -o -name '*.bak-*' -o -name '*.bak' -o -name '*.backup' -o -name '*.before' -o -name '*.old' \) -delete

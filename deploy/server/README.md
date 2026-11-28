@@ -42,8 +42,8 @@ published on a LAN interface. This keeps setup and login genuine loopback
 requests, which dumpbox requires. For remote browsers, put a TLS reverse proxy
 on the host in front of that loopback port and set `DUMPBOX_COOKIE_SECURE=1` in
 `.env` before restarting. WebDAV credentials travel in HTTP Basic headers and
-must only be used over HTTPS. Host networking is Linux-only; use the Umbrel /
-Portainer bridge template and a TLS proxy on non-Linux Docker hosts.
+must only be used over HTTPS. Host networking is Linux-only; use a bridge-mode
+Compose deployment and a TLS proxy on non-Linux Docker hosts.
 
 ## Everyday commands
 

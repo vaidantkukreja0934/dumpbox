@@ -20,9 +20,9 @@ checked only in the available Linux environment; clean-host installation on
 Fedora, Arch and Pop!_OS remains untested. See
 `docs/reference/CLIENT-PROVENANCE.md` and `docs/PLATFORM-SUPPORT.md`.
 
-Other desktop formats (RPM, Flatpak, Arch) and device-specific UmbrelOS support
-are not included as verified packages. See `docs/PLATFORM-SUPPORT.md` for
-support boundaries and `docs/DOWNLOADS.md` for publication status.
+Other desktop formats (RPM, Flatpak and Arch) are not built. See
+`docs/PLATFORM-SUPPORT.md` for support boundaries and `docs/DOWNLOADS.md` for
+publication status.
 
 ## Fixed in this release
 
@@ -42,9 +42,10 @@ The release includes privacy, source-manifest, full isolated test
 suite (318 tests across 43 test files, plus the frontend dist drift check),
 focused regressions, a real AppImage launch against a remembered server, and
 isolated shell backup/restore checks. These local checks do not constitute a
-clean-host installation or a CI run; CI results are reported on the tagged
-commit. See `RELEASE-MANIFEST.md` and
-`docs/reference/CLIENT-PROVENANCE.md` for evidence and limitations.
+clean-host installation; CI results are reported on the public `main` branch
+and will be re-run on the release tag when it is created. See
+`RELEASE-MANIFEST.md` and `docs/reference/CLIENT-PROVENANCE.md` for evidence
+and limitations.
 
 ## Licensing notes
 

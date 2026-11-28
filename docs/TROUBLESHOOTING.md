@@ -78,8 +78,9 @@ that is nearly full; move old archives elsewhere.
 - Create a **device token** in the web interface and use it, not your login
   password, for WebDAV.
 - Use HTTPS. WebDAV Basic credentials over plain HTTP are rejected and unsafe.
-- Behind the Umbrel/proxy template, only the narrow `/dumpbox/webdav/*` path is
-  whitelisted; other paths still require normal authentication.
+- When a TLS reverse proxy is used, expose only the paths you need (for example
+  `/dumpbox/webdav/*` for WebDAV); other paths still require normal
+  authentication.
 
 ## A backup or restore failed
 

@@ -80,8 +80,6 @@ account. No `NOPASSWD: ALL` rule is ever created.
 
 - Supported for automatic setup: Debian/Ubuntu/Mint (apt), Fedora/RHEL
   derivatives (dnf), openSUSE (zypper), Arch (pacman), Alpine (apk).
-- UmbrelOS: `deploy/umbrel/*` is a template only and has not been validated
-  upstream; install dumpbox on a supported Linux host instead.
 - Docker: the container does not run `smbd`; run this host-side setup against
   the same mounted storage (see `docs/DOCKER.md`).
 - Containers without iptables/NET_ADMIN, hosts with nftables-only NAT or a
