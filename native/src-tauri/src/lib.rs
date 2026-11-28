@@ -440,7 +440,10 @@ mod tests {
         cleanup_stale_partials(&directory, &active, 0).await;
 
         assert!(!stale.exists(), "old inactive partial should be removed");
-        assert!(fresh_active.exists(), "active transfer partial must be kept");
+        assert!(
+            fresh_active.exists(),
+            "active transfer partial must be kept"
+        );
 
         tokio::fs::remove_file(fresh_active).await.unwrap();
         tokio::fs::remove_dir(directory).await.unwrap();

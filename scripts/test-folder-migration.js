@@ -8,7 +8,12 @@ const assert = require('node:assert/strict');
 const Database = require('better-sqlite3');
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'dumpbox-folder-migration-'));
 const data = path.join(temp, 'data');
+const storage = path.join(temp, 'storage');
 fs.mkdirSync(data, { recursive: true });
+fs.mkdirSync(storage, { recursive: true });
+for (const name of ['active', 'trash', 'rooms']) {
+  fs.mkdirSync(path.join(storage, name), { recursive: true });
+}
 const dbPath = path.join(data, 'dumpbox.db');
 try {
   const old = new Database(dbPath);
@@ -24,6 +29,7 @@ try {
   old.close();
 
   process.env.DUMPBOX_DATA_DIR = data;
+  process.env.DUMPBOX_STORAGE_DIR = storage;
   const { db } = require('../backend/core/db');
   const schema = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='folders'").get().sql;
   assert.doesNotMatch(schema, /path\s+TEXT\s+UNIQUE/i, 'global path uniqueness must be removed');

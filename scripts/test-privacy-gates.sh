@@ -2,6 +2,10 @@
 # Confirm hidden/ignored files and scanner scripts are included in privacy scans.
 set -Eeuo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+command -v rg >/dev/null 2>&1 || {
+  echo 'ERROR: ripgrep (rg) is required for privacy-gate checks.' >&2
+  exit 2
+}
 TEST_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/dumpbox-privacy-test.XXXXXX")
 trap 'rm -rf -- "$TEST_ROOT"' EXIT
 

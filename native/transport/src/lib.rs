@@ -869,10 +869,7 @@ async fn logout(State(state): State<GatewayState>, headers: HeaderMap) -> Respon
     let mut credential_removed = true;
     if let Some(value) = connection.as_mut() {
         let server = value.remote.base_url.to_string();
-        let had_persisted_credential = value
-            .tokens
-            .as_ref()
-            .is_some_and(|tokens| tokens.persisted);
+        let had_persisted_credential = value.tokens.as_ref().is_some_and(|tokens| tokens.persisted);
         revoke(value).await;
         value.tokens = None;
         // Match disconnect(): always attempt cleanup of stale keyring items,
@@ -1787,7 +1784,9 @@ mod tests {
                     true,
                 )
                 .header(header::CONTENT_TYPE, "application/json")
-                .body(Body::from(serde_json::json!({"serverUrl":server_url}).to_string()))
+                .body(Body::from(
+                    serde_json::json!({"serverUrl":server_url}).to_string(),
+                ))
                 .unwrap(),
             )
             .await
@@ -1851,15 +1850,9 @@ mod tests {
         let signed_out = app
             .clone()
             .oneshot(
-                local_request(
-                    Method::POST,
-                    "/dumpbox/api/logout",
-                    &origin,
-                    &cookie,
-                    true,
-                )
-                .body(Body::empty())
-                .unwrap(),
+                local_request(Method::POST, "/dumpbox/api/logout", &origin, &cookie, true)
+                    .body(Body::empty())
+                    .unwrap(),
             )
             .await
             .unwrap();

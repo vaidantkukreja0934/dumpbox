@@ -33,7 +33,7 @@ internal crate and keeps its own version.
 Server bundle and frontend:
 
 - Linux, Node.js 22.23.3, npm 10.9.9
-- `zip`/`unzip`, `cpio`, `tar`, `sha256sum`
+- `zip`/`unzip`, `cpio`, `tar`, `sha256sum`, and `ripgrep` (`rg`) for privacy checks
 
 Desktop client:
 

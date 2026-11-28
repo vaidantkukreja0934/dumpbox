@@ -40,6 +40,13 @@ jobs:
           node-version: '22.23.3'
           cache: npm
       - run: npm ci
+      - run: npm --prefix frontend ci
+      - run: npm --prefix native ci
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.99.1'
+      - name: Populate Cargo cache for offline licence inventory
+        run: cargo fetch --locked --manifest-path native/src-tauri/Cargo.toml
       - name: Required notices
         run: |
           test -s LICENSE

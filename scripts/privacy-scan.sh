@@ -6,6 +6,10 @@
 set -Eeuo pipefail
 ROOT=${1:?usage: privacy-scan.sh TREE}
 [[ -d "$ROOT" ]] || { echo "ERROR: scan tree does not exist: $ROOT" >&2; exit 2; }
+command -v rg >/dev/null 2>&1 || {
+  echo 'ERROR: ripgrep (rg) is required for privacy scanning.' >&2
+  exit 2
+}
 
 found=0
 home_path_re='/hom''e/[A-Za-z0-9_.-]+'

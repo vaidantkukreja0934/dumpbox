@@ -71,8 +71,7 @@ function collectRust() {
       };
     }).sort((a, b) => a.name.localeCompare(b.name));
   } catch (err) {
-    console.error('Rust metadata unavailable:', err.message);
-    return [];
+    throw new Error(`Rust dependency metadata unavailable; refusing to generate an incomplete licence inventory: ${err.message}`);
   }
 }
 function slug(s) { return s.replace(/[^a-z0-9]+/gi, '-').toLowerCase(); }
