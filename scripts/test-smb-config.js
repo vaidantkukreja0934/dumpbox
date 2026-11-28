@@ -115,8 +115,12 @@ assert.ok(shared.text.includes('recycle:repository = /tmp/dumpbox-storage/.recyc
 {
   fs.writeFileSync(streamsProbe, '');
   process.env.DUMPBOX_TEST_VFS_STREAMS_XATTR_PATH = streamsProbe;
-  const text = shared.text;
-  assert.ok(text.includes('vfs objects = streams_xattr recycle'), 'Apple streams_xattr + recycle chain emitted');
+  const appleShared = buildPerUserSmbConf({ ...sharedBase, sharedFolders: [
+    { name: 'dumpbox-Photos', path: '/tmp/dumpbox-storage/u1/FILES/Photos', readOnly: true, validUsers: ['alice', 'bob'], comment: 'Holiday photos' }
+  ] });
+  assert.equal(appleShared.error, undefined);
+  const text = appleShared.text;
+  assert.ok(text.includes('vfs objects = streams_xattr recycle'), `Apple streams_xattr + recycle chain emitted; got: ${text.split('\n').filter(line => line.includes('vfs objects')).join(' | ')}`);
   assert.ok(text.includes('[dumpbox-files-alice]'), 'fresh client share name for alice');
   assert.ok(text.includes('[dumpbox-files-bob]'), 'fresh client share name for bob');
   const lines = text.split('\n');
