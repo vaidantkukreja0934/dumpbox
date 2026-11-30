@@ -19,6 +19,9 @@ desktop window — see [Desktop client installation](CLIENT-INSTALL.md).
   refuses to overwrite an existing configuration.
 - Permission to run Docker (your user in the `docker` group). The installer does
   **not** ask for root or change your firewall.
+- For **restore/recovery**, the host must also have the `sqlite3` command
+  (for example `sudo apt install sqlite3`). The installer never installs host
+  packages; restore checks for `sqlite3` and explains what to do if missing.
 
 ## Install
 
@@ -32,9 +35,12 @@ desktop window — see [Desktop client installation](CLIENT-INSTALL.md).
 2. Unzip and change into the folder:
 
    ```sh
-   unzip dumpbox-server-1.0.0.zip
+   mkdir dumpbox-server-1.0.0
+   unzip dumpbox-server-1.0.0.zip -d dumpbox-server-1.0.0
    cd dumpbox-server-1.0.0
    ```
+
+   The archive contains files at its root; it does not create its own folder.
 
 3. Run the guided installer from inside that folder:
 

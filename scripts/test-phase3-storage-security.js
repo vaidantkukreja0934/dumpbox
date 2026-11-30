@@ -15,6 +15,8 @@ const ROOT = path.resolve(__dirname, '..');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'dumpbox-phase3-'));
 const DATA = path.join(TMP, 'data');
 const STORAGE = path.join(TMP, 'storage');
+process.env.DUMPBOX_DATA_DIR = DATA;
+process.env.DUMPBOX_STORAGE_DIR = STORAGE;
 fs.mkdirSync(DATA, { recursive: true });
 fs.mkdirSync(STORAGE, { recursive: true });
 const children = [];
@@ -131,6 +133,34 @@ async function call(base, route, { method = 'GET', json, cookie } = {}) {
     assert.equal(result.webdavRevoked, 1);
     assert.equal(db.prepare('SELECT revoked_at FROM webdav_credentials WHERE id=1').get().revoked_at !== null, true);
     assert.equal(db.prepare('SELECT password FROM users WHERE id=1').get().password, 'new-hash');
+    db.close();
+  });
+
+  await check('W-01/C-03 native password change revokes every browser and native session', async () => {
+    const db = new Database(':memory:');
+    db.exec(`CREATE TABLE users(id INTEGER PRIMARY KEY, username TEXT, password TEXT);
+      CREATE TABLE sessions(sid TEXT, sess TEXT);
+      CREATE TABLE native_sessions(id INTEGER, user_id INTEGER, revoked_at INTEGER, access_token_hash TEXT UNIQUE);
+      CREATE TABLE device_credentials(id INTEGER, user_id INTEGER, revoked_at TEXT);
+      CREATE TABLE webdav_credentials(id INTEGER, user_id INTEGER, revoked_at TEXT);`);
+    db.prepare('INSERT INTO users(id,username,password) VALUES(1,?,?)').run('p3', 'old-hash');
+    const sess = id => JSON.stringify({ user: { id }, cookie: { expires: new Date(Date.now() + 3600000).toISOString() } });
+    for (const sid of ['browser-a', 'browser-b']) db.prepare('INSERT INTO sessions(sid,sess) VALUES(?,?)').run(sid, sess(1));
+    db.prepare('INSERT INTO sessions(sid,sess) VALUES(?,?)').run('other-user', sess(2));
+    db.prepare('INSERT INTO native_sessions(id,user_id,revoked_at,access_token_hash) VALUES(1,1,NULL,?)').run('hash-native-a');
+    db.prepare('INSERT INTO native_sessions(id,user_id,revoked_at,access_token_hash) VALUES(2,1,NULL,?)').run('hash-native-b');
+    const sessions = require(path.join(ROOT, 'backend/core/sessions.js'));
+    const result = sessions.setPasswordAndRevokeOtherSessions(db, {
+      userId: 1, expectedHash: 'old-hash', nextHash: 'new-hash', currentSid: null, onChanged() {}
+    });
+    assert.equal(result.changed, true);
+    assert.equal(result.revoked, 2, 'null currentSid must revoke all browser sessions of that user');
+    assert.equal(result.nativeRevoked, 2);
+    assert.equal(db.prepare('SELECT COUNT(*) c FROM sessions WHERE sid IN (?,?)').get('browser-a', 'browser-b').c, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) c FROM sessions WHERE sid=?').get('other-user').c, 1);
+    const hashes = db.prepare('SELECT access_token_hash FROM native_sessions ORDER BY id').all().map(r => r.access_token_hash);
+    assert.deepEqual(hashes, ['revoked:1', 'revoked:2'], 'every revoked native row needs a unique hash');
+    assert.equal(new Set(hashes).size, 2);
     db.close();
   });
 

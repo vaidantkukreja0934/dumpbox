@@ -104,6 +104,14 @@ function lanAddress() {
 
 (async () => {
   const instance = await freshInstance('owner', '127.0.0.1');
+  const tooShort = await call(instance.base, '/api/setup', { method: 'POST', body: { username: 'setup_owner', password: 'shorty' } });
+  assert.equal(tooShort.status, 400, JSON.stringify(tooShort.body));
+  assert.match(tooShort.body.error, /8–1024 characters/i);
+  const stillOpen = await call(instance.base, '/api/session');
+  assert.equal(stillOpen.status, 200, JSON.stringify(stillOpen.body));
+  assert.equal(stillOpen.body.setup, true, 'setup must remain incomplete after a rejected password');
+  console.log('PASS first-run setup rejects passwords under 8 characters without creating an administrator');
+
   const created = await call(instance.base, '/api/setup', { method: 'POST', body: { username: 'setup_owner', password: 'pw-setup-1234' } });
   assert.equal(created.status, 200, JSON.stringify(created.body));
   assert.ok(created.cookie);

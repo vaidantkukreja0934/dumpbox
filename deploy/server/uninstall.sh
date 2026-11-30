@@ -22,8 +22,11 @@ STORAGE_DIR=$(sed -n 's/^DUMPBOX_STORAGE_DIR=//p' "$ENV_FILE" | head -1)
 IMAGE=$(sed -n 's/^DUMPBOX_SERVER_IMAGE=//p' "$ENV_FILE" | head -1)
 IMAGE=${IMAGE:-dumpbox/server:1.0.0}
 
-echo "Stopping and removing dumpbox server containers..."
-docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" down --remove-orphans
+echo "Stopping and removing dumpbox server containers (including public-drop and receiver)..."
+# Explicitly enable every optional profile so `down` cannot leave a profile-only
+# container behind when the Compose version treats `down` as default-profile only.
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" \
+  --profile public --profile receiver down --remove-orphans
 
 if [ "$REMOVE_IMAGE" = 1 ]; then
   echo "Removing image $IMAGE (explicitly requested)..."
@@ -31,9 +34,10 @@ if [ "$REMOVE_IMAGE" = 1 ]; then
 fi
 
 if [ "$DELETE_CONFIG" = 1 ]; then
-  cp -p -- "$ENV_FILE" "$ENV_FILE.uninstalled"
+  # Do not leave a secret-bearing copy behind: --delete-config is a real delete.
+  # Take an explicit backup first if the generated session secret must be kept.
   rm -f -- "$ENV_FILE"
-  echo "Configuration removed (a copy remains at $ENV_FILE.uninstalled for recovery)."
+  echo "Configuration deleted, including the generated session secret. It cannot be recovered."
 else
   echo "Configuration kept at $ENV_FILE so a future install can reuse the generated secret."
 fi

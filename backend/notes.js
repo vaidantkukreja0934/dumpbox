@@ -10,6 +10,7 @@ const {Marked}=require('marked');
 const sanitizeHtml=require('sanitize-html');
 const {verifyStoredPassword}=require('./core/password-verification');
 const {sendManagedFile}=require('./core/managed-file-http');
+const {parseExpirySeconds}=require('./core/share-expiry');
 
 const TITLE_MAX=200,BODY_MAX=300000,VERSION_KEEP=100,VERSION_GAP_MS=10*60*1000,ACTIVITY_GAP_MS=5*60*1000;
 const ATTACH_FOLDER='Note attachments';
@@ -625,8 +626,7 @@ module.exports=function mountNotes({app,db,auth,bcrypt,parseShareOptions,upload,
   const b=req.body||{};
   let exp;
   if(b.expiresIn!==undefined){
-   exp=null;
-   if(b.expiresIn!==null){const s=Number(b.expiresIn);if(!Number.isFinite(s)||s<=0)throw bad('Invalid expiry');exp=new Date(Date.now()+s*1000).toISOString()}
+   try{exp=parseExpirySeconds(b.expiresIn)}catch(e){throw bad(e.message)}
   }
   const updated=db.transaction(()=>{
    const r=ownShare(req);
@@ -718,19 +718,25 @@ module.exports=function mountNotes({app,db,auth,bcrypt,parseShareOptions,upload,
  /* ----- export ----- */
  const EXPORT_CSS='body{font:16px/1.7 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#1b1c20}h1,h2,h3,h4{line-height:1.25;margin:1.6em 0 .5em}h1{font-size:2em}pre{background:#f3f4f6;padding:12px 14px;border-radius:6px;overflow:auto}code{background:#f3f4f6;padding:.1em .35em;border-radius:4px;font-size:.92em}pre code{background:none;padding:0}blockquote{margin:1em 0;padding:.1em 1em;border-left:3px solid #c9ccd4;color:#555}table{border-collapse:collapse}td,th{border:1px solid #d6d8de;padding:6px 10px}img{max-width:100%}mark{background:#fff3a3}.wikilink{color:#2563eb}hr{border:0;border-top:1px solid #d6d8de}@media print{body{margin:0;max-width:none}}';
  const safeFile=s=>(String(s||'Untitled').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'Untitled');
- function inlineImages(html,noteId){
+ const MAX_INLINE_IMAGE_BYTES=4*1024*1024;
+  function inlineImages(html,noteId,{attachedOnly=false}={}){
   const attached=new Set(db.prepare('SELECT file_id FROM note_attachments WHERE note_id=?').all(noteId).map(x=>x.file_id));
+   const owner=db.prepare('SELECT user_id FROM notes WHERE id=?').get(noteId)?.user_id;
+   if(!owner)return html;
   return html.replace(/<img([^>]*?)src="(?:\/dumpbox)?\/api\/files\/(\d+)\/(?:preview|download)"([^>]*)>/g,(m,a,id,b)=>{
-   const f=attached.has(Number(id))?db.prepare('SELECT * FROM files WHERE id=? AND trashed_at IS NULL AND user_id=(SELECT user_id FROM notes WHERE id=?)').get(Number(id),noteId):null;
-   if(!f||!/^image\/(png|jpeg|gif|webp)$/.test(f.mime||'')||f.size>4*1024*1024)return '';
-   try{return `<img${a}src="data:${f.mime};base64,${managedFiles.readBufferOwned(f,{area:'active',maxBytes:4*1024*1024}).toString('base64')}"${b}>`}catch(e){return ''}
+   const fileId=Number(id);
+    if(attachedOnly&&!attached.has(fileId))return '';
+    const f=db.prepare('SELECT * FROM files WHERE id=? AND trashed_at IS NULL AND user_id=?').get(fileId,owner);
+   if(!f||!/^image\/(png|jpeg|gif|webp)$/.test(f.mime||''))return '';
+    if(Number(f.size)>MAX_INLINE_IMAGE_BYTES)return '<p>[Image omitted: larger than 4 MB]</p>';
+   try{return `<img${a}src="data:${f.mime};base64,${managedFiles.readBufferOwned(f,{area:'active',maxBytes:MAX_INLINE_IMAGE_BYTES}).toString('base64')}"${b}>`}catch(e){return ''}
   });
  }
- async function buildExport(n,format,{html:preRendered}={}){
+ async function buildExport(n,format,{html:preRendered,publicExport=false}={}){
   const title=n.title||'Untitled';
   if(format==='md')return {type:'text/markdown; charset=utf-8',ext:'md',data:Buffer.from((n.title?'# '+n.title+'\n\n':'')+unescapeWiki(n.body)+'\n')};
   if(format==='txt')return {type:'text/plain; charset=utf-8',ext:'txt',data:Buffer.from((n.title?n.title+'\n'+'='.repeat(Math.min(n.title.length,60))+'\n\n':'')+plainText(n.body,true)+'\n')};
-  const body=inlineImages(preRendered!==undefined?preRendered:renderMarkdown(n.body),n.id);
+  const body=inlineImages(preRendered!==undefined?preRendered:renderMarkdown(n.body),n.id,{attachedOnly:publicExport});
   const esc=title.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   if(format==='html'||format==='pdf'){
    const nonce=crypto.randomBytes(12).toString('base64');
@@ -758,7 +764,7 @@ module.exports=function mountNotes({app,db,auth,bcrypt,parseShareOptions,upload,
  app.get('/api/public/note/:token/export/:format',route(async(req,res)=>{
   const r=publicRow(req.params.token),bd=publicCheck(r),fmt=String(req.params.format||'');
   if(bd||!r.allow_download||!['md','txt','html','docx'].includes(fmt)||!signOk(r.token,'export:'+fmt,req.query.e,req.query.k))return res.status(404).json({error:'Not found'});
-  sendExport(res,await buildExport({id:r.nid,title:r.title,body:r.body},fmt),r.title);
+  sendExport(res,await buildExport({id:r.nid,title:r.title,body:r.body},fmt,{publicExport:true}),r.title);
  }));
  app.use('/api',(err,req,res,next)=>{ // malformed JSON etc.
   if(res.headersSent)return next(err);

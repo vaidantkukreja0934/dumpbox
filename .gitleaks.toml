@@ -3,14 +3,23 @@ title = "dumpbox gitleaks configuration"
 [extend]
 useDefault = true
 
-# Isolated test suites use deliberately fake passwords against a disposable
-# local database. Suppress those exact fixture values on test files only.
+# Only the exact synthetic fixture values below are allowed. There is no broad
+# path allowlist: every test script is scanned with the same rules as the rest
+# of the repository. Replace these values if the fixtures change.
 [allowlist]
-description = "Fake credentials confined to isolated test fixtures"
-regexes = [
-  '''(pw-(other|expiry)-1234|dumpbox-gitleaks-synthetic-marker-6a2e)''',
-]
+description = "Exact known-fake fixture values and generated build artifacts (value-scoped for fixtures)"
+# Generated dependencies and compiler output are not source and can contain
+# high-entropy binary data. This is not an exemption for any test script.
 paths = [
-  '''scripts/test-.*\.js''',
-  '''scripts/test-.*\.sh''',
+  '''(^|/)node_modules/''',
+  '''(^|/)target/''',
+  '''(^|/)dist/''',
+  '''(^|/)app-dist/''',
+]
+regexes = [
+  '''pw-other-1234''',
+  '''pw-expiry-1234''',
+  '''dumpbox-gitleaks-synthetic-marker-6a2e''',
+  '''never-accepted-123''',
+  '''closed-expiry-test-secret-32bytes''',
 ]

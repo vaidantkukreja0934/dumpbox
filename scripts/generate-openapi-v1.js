@@ -408,7 +408,7 @@ const document = {
   info: {
     title: 'dumpbox Client API',
     version: '1.0.0',
-    description: 'Generated from the documented native v1 route inventory. dumpbox Core is still under implementation; operation descriptions identify routes that adapt existing compatibility handlers.'
+    description: 'Generated from the documented native v1 route inventory. Operation descriptions identify routes that adapt existing compatibility handlers.'
   },
   servers: [{ url: '/api/v1' }],
   paths: Object.fromEntries([...operations.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([route, item]) => [route.replace(/^\/api\/v1/, ''), item])),

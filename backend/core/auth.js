@@ -85,19 +85,47 @@ function authError(res, req, status, message, code) {
 
 const PLACEHOLDER_SECRET_PATTERN = /^(?:change(?:this|me)|changeme|replace(?:with|me)|yoursecret|examplesecret|placeholder|secrethere|putasecret)/i;
 
-function isValidConfiguredSessionSecret(value) {
+function secretHasShortPeriod(value) {
+  // Reject strings made of a short repeated block ("AAAA...", "abcabc...").
+  for (let period = 1; period <= Math.floor(value.length / 3); period++) {
+    if (value.length % period !== 0) continue;
+    const block = value.slice(0, period);
+    let repeats = true;
+    for (let at = period; at < value.length; at += period) {
+      if (value.slice(at, at + period) !== block) { repeats = false; break; }
+    }
+    if (repeats) return true;
+  }
+  return false;
+}
+
+function isValidConfiguredSessionSecret(value, { allowLowDiversity = false } = {}) {
   const configured = String(value || '').trim();
   if (configured.length < 32) return false;
   if (PLACEHOLDER_SECRET_PATTERN.test(configured.replace(/[-_ ]/g, ''))) return false;
   if (/^(?:secret|password|changeme|placeholder)$/i.test(configured)) return false;
+  const counts = new Map();
+  for (const character of configured) counts.set(character, (counts.get(character) || 0) + 1);
+  let entropy = 0;
+  for (const count of counts.values()) {
+    const probability = count / configured.length;
+    entropy -= probability * Math.log2(probability);
+  }
+  // Random 48-byte secrets (the documented workflow) score far above these
+  // bounds; trivial repeated/predictable strings do not.
+  if (!allowLowDiversity && (counts.size < 6 || entropy < 2.5 || secretHasShortPeriod(configured))) return false;
   return true;
 }
 
 function getSessionSecret(){
   const configured = String(process.env.DUMPBOX_SESSION_SECRET || '').trim();
   if (configured) {
-    if (!isValidConfiguredSessionSecret(configured)) {
-      const error = new Error('DUMPBOX_SESSION_SECRET is a placeholder or shorter than 32 characters. Generate one with: openssl rand -base64 48');
+    // Disposable fixtures may use deliberately low-diversity secrets; real
+    // deployments must use a high-entropy value from the documented workflow.
+    if (!isValidConfiguredSessionSecret(configured, {
+      allowLowDiversity: process.env.DUMPBOX_TEST_FIXTURE === '1'
+    })) {
+      const error = new Error('DUMPBOX_SESSION_SECRET is a placeholder, low-diversity, or shorter than 32 characters. Generate one with: openssl rand -base64 48');
       error.code = 'INVALID_SESSION_SECRET';
       throw error;
     }

@@ -71,17 +71,24 @@ find "$STAGE/dumpbox-release/frontend/src" -depth \
   \( -name '.pre-*' -o -name '.share-*-backup-*' \) -exec rm -rf -- {} + 2>/dev/null || true
 
 find "$STAGE/dumpbox-release" -type d \
-  \( -name node_modules -o -name .git -o -name dist -o -name app-dist -o -name coverage \) -prune -exec rm -rf -- {} +
+  \( -name node_modules -o -name .git -o -name dist -o -name app-dist -o -name coverage -o -name target \) -prune -exec rm -rf -- {} +
 # Symlinks are copied by cp -a and are not matched by -type d above.
 find "$STAGE/dumpbox-release" -type l \
   \( -name node_modules -o -name .git -o -name dist -o -name app-dist -o -name coverage -o -name target \) -delete
 find "$STAGE/dumpbox-release" -type f \
-  \( -name '*.log' -o -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' -o -name '.session-secret' -o -name '.totp-secret' -o -name '.env' -o -name '.env.*' \) \
+  \( -name '*.log' -o -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' -o -name '.session-secret' -o -name '.totp-secret' -o -name '.env' -o -name '.env.*' \
+     -o -name '.git-credentials' -o -name '.netrc' -o -name '.npmrc' -o -name '*.pem' -o -name '*.key' \
+     -o -name 'id_rsa*' -o -name 'id_dsa*' -o -name 'id_ecdsa*' -o -name 'id_ed25519*' -o -name 'credentials.json' \) \
   ! -name '.env.example' -delete
 
 # Scan every staged file, including scanner and release scripts.
 STAGED_ROOT="$STAGE/dumpbox-release"
 bash "$STAGED_ROOT/scripts/privacy-scan.sh" "$STAGED_ROOT"
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "ERROR: gitleaks is required for the release secret scan" >&2
+  exit 1
+fi
+gitleaks detect --no-git --source "$STAGED_ROOT" --config "$STAGED_ROOT/.gitleaks.toml" --redact
 bash "$STAGED_ROOT/scripts/generate-source-manifest.sh" "$STAGED_ROOT"
 
 mkdir -p "$(dirname -- "$OUT")"

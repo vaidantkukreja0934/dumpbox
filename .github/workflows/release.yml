@@ -1,6 +1,8 @@
 name: Release (manual, no publish)
 
 on:
+  push:
+    branches: [release/1.0.0-publication-ready]
   workflow_dispatch:
     inputs:
       version:
@@ -16,85 +18,119 @@ jobs:
     name: Server ZIP and checksums
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install pinned Gitleaks
+        uses: ./.github/actions/install-gitleaks
+      - name: Install ripgrep for privacy checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ripgrep
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22.23.3'
           cache: npm
       - run: npm ci
+      - name: Verify source manifest and pre-release checks
+        run: |
+          sha256sum -c SOURCE-MANIFEST.sha256
+          test "$(cat SOURCE-MANIFEST.digest)" = "$(sha256sum SOURCE-MANIFEST.sha256 | cut -d' ' -f1)"
+          bash scripts/test-source-manifest.sh
+          bash scripts/test-privacy-gates.sh
+          bash scripts/test-docker-install.sh
       - name: Verify requested release version
         env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          node - <<'NODE'
-          const expected = process.env.VERSION;
-          if (require('./package.json').version !== expected) {
-            console.error('Requested version does not match source version.');
-            process.exit(1);
-          }
-          NODE
-      - name: Build server ZIP
-        env:
-          DUMPBOX_VERSION: ${{ inputs.version }}
-        run: bash deploy/server/build-server-zip.sh
-      - name: Verify ZIP and checksums
-        env:
-          DUMPBOX_VERSION: ${{ inputs.version }}
-        run: |
-          unzip -t "release/dumpbox-server-${{ inputs.version }}.zip"
-          # The server job owns only its own ZIP; generate a server-only
-          # manifest here. The final three-file manifest is assembled in the
-          # desktop job after downloading this artifact.
-          (cd release && sha256sum "dumpbox-server-${{ inputs.version }}.zip" > SHA256SUMS)
-          (cd release && sha256sum -c SHA256SUMS)
-      - name: Upload artifact for manual review
-        uses: actions/upload-artifact@v4
-        with:
-          name: dumpbox-server-${{ inputs.version }}
-          path: |
-            release/dumpbox-server-${{ inputs.version }}.zip
-            release/SHA256SUMS
-
-  desktop-client:
-    name: Linux client (AppImage primary + .deb) and checksums
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22.23.3'
-          cache: npm
-      - name: Verify requested release version
-        env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ inputs.version || '1.0.0' }}
         run: |
           node - <<'NODE'
           const fs = require('node:fs');
           const expected = process.env.VERSION;
           const cargo = fs.readFileSync('native/src-tauri/Cargo.toml', 'utf8').match(/^version\s*=\s*"([^"]+)"/m)?.[1];
-          const versions = [require('./package.json').version, require('./native/package.json').version, cargo];
-          if (versions.some(version => version !== expected)) {
-            console.error('Requested version does not match all source package versions.');
-            process.exit(1);
+          const versions = {
+            root: require('./package.json').version,
+            frontend: require('./frontend/package.json').version,
+            native: require('./native/package.json').version,
+            tauri: require('./native/src-tauri/tauri.conf.json').version,
+            cargo,
+          };
+          for (const [file, version] of Object.entries(versions)) {
+            if (version !== expected) {
+              console.error(`Version mismatch in ${file}: ${version} != ${expected}`);
+              process.exit(1);
+            }
+          }
+          NODE
+      - name: Build server ZIP
+        env:
+          DUMPBOX_VERSION: ${{ inputs.version || '1.0.0' }}
+        run: bash deploy/server/build-server-zip.sh
+      - name: Verify ZIP and checksums
+        env:
+          DUMPBOX_VERSION: ${{ inputs.version || '1.0.0' }}
+        run: |
+          unzip -t "release/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip"
+          # Cross-job integrity manifest for this ZIP only. The published
+          # three-file manifest is assembled by the desktop job at
+          # release/SHA256SUMS, matching the documentation.
+          (cd release && sha256sum "dumpbox-server-${{ inputs.version || '1.0.0' }}.zip" > SERVER-SHA256SUMS)
+          (cd release && sha256sum -c SERVER-SHA256SUMS)
+      - name: Upload artifact for manual review
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dumpbox-server-${{ inputs.version || '1.0.0' }}
+          path: |
+            release/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip
+            release/SERVER-SHA256SUMS
+
+  desktop-client:
+    needs: server-bundle
+    name: Linux client (AppImage primary + .deb) and checksums
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22.23.3'
+          cache: npm
+      - name: Verify requested release version
+        env:
+          VERSION: ${{ inputs.version || '1.0.0' }}
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const expected = process.env.VERSION;
+          const cargo = fs.readFileSync('native/src-tauri/Cargo.toml', 'utf8').match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+          const versions = {
+            root: require('./package.json').version,
+            frontend: require('./frontend/package.json').version,
+            native: require('./native/package.json').version,
+            tauri: require('./native/src-tauri/tauri.conf.json').version,
+            cargo,
+          };
+          for (const [file, version] of Object.entries(versions)) {
+            if (version !== expected) {
+              console.error(`Version mismatch in ${file}: ${version} != ${expected}`);
+              process.exit(1);
+            }
           }
           NODE
       - name: Download server artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: dumpbox-server-${{ inputs.version }}
+          name: dumpbox-server-${{ inputs.version || '1.0.0' }}
           path: server-artifact
       - name: Verify downloaded server ZIP
         run: |
-          test -f "server-artifact/dumpbox-server-${{ inputs.version }}.zip"
-          (cd server-artifact && sha256sum -c SHA256SUMS)
+          test -f "server-artifact/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip"
+          (cd server-artifact && sha256sum -c SERVER-SHA256SUMS)
       - name: Install Tauri Linux dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y build-essential curl wget file libssl-dev \
             libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
-            librsvg2-dev libxdo-dev patchelf libfuse2
+            librsvg2-dev libxdo-dev patchelf libfuse2 \
+            desktop-file-utils lintian
       - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch, 2026-11-15
         with:
           toolchain: '1.99.1'
       - run: npm ci
@@ -110,40 +146,62 @@ jobs:
       - name: Build Debian package (additional)
         working-directory: native
         run: npx --no-install tauri build --bundles deb
-      - name: Verify bundles and checksums of the client files
+      - name: Verify bundles, licences and desktop metadata
         run: |
           APPIMAGE=$(find native/src-tauri/target/release/bundle/appimage -maxdepth 1 -name '*.AppImage' | head -1)
           DEB=$(find native/src-tauri/target/release/bundle/deb -name '*.deb' | head -1)
           test -n "$APPIMAGE" && test -n "$DEB"
           chmod +x "$APPIMAGE"
           "$APPIMAGE" --appimage-extract >/dev/null  # verify the bundle is readable
+          for notice in LICENSE MPL-2.0.txt THIRD-PARTY-NOTICES.md THIRD-PARTY-LICENSE-TEXTS.md; do
+            test -n "$(find squashfs-root -type f -name "$notice" -print -quit)" || {
+              echo "ERROR: $notice missing from AppImage payload" >&2
+              exit 1
+            }
+          done
+          DESKTOP_FILE=$(find squashfs-root -type f -name '*.desktop' -print -quit)
+          test -n "$DESKTOP_FILE"
+          desktop-file-validate "$DESKTOP_FILE"
           dpkg-deb -I "$DEB"
-          dpkg-deb -c "$DEB" | grep -q '/usr/bin/dumpbox'
-          cp "$APPIMAGE" "DumpBox-${{ inputs.version }}-x86_64.AppImage"
-          cp "$DEB" "dumpbox-client_${{ inputs.version }}_amd64.deb"
-          sha256sum "DumpBox-${{ inputs.version }}-x86_64.AppImage" \
-            "dumpbox-client_${{ inputs.version }}_amd64.deb" > client-SHA256SUMS
-          cat client-SHA256SUMS
+          dpkg-deb -c "$DEB" | grep -qE '[[:space:]]usr/bin/dumpbox$' || {
+            echo "ERROR: /usr/bin/dumpbox executable missing from Debian payload" >&2
+            exit 1
+          }
+          for notice in copyright MPL-2.0.txt THIRD-PARTY-NOTICES.md THIRD-PARTY-LICENSE-TEXTS.md; do
+            dpkg-deb -c "$DEB" | grep -q "/$notice$" || {
+              echo "ERROR: $notice missing from Debian payload" >&2
+              exit 1
+            }
+          done
+          lintian --fail-on error "$DEB"
+          cp "$APPIMAGE" "DumpBox-${{ inputs.version || '1.0.0' }}-x86_64.AppImage"
+          cp "$DEB" "dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb"
       - name: Combine all release checksums
         run: |
-          # The server ZIP came from the server job's artifact, not this runner.
-          # Build one SHA256SUMS covering exactly the three published binaries.
-          cat client-SHA256SUMS > SHA256SUMS
-          (cd server-artifact && sha256sum "dumpbox-server-${{ inputs.version }}.zip") >> SHA256SUMS
-          cat SHA256SUMS
-          test "$(wc -l < SHA256SUMS)" -eq 3
+          # The published manifest lives at release/SHA256SUMS, matching the
+          # docs. It covers exactly the three files uploaded to the release.
+          mkdir -p release
+          cp "DumpBox-${{ inputs.version || '1.0.0' }}-x86_64.AppImage" \
+             "dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb" \
+             "server-artifact/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip" release/
+          (cd release && sha256sum "DumpBox-${{ inputs.version || '1.0.0' }}-x86_64.AppImage" \
+             "dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb" \
+             "dumpbox-server-${{ inputs.version || '1.0.0' }}.zip" > SHA256SUMS)
+          (cd release && sha256sum -c SHA256SUMS)
+          test "$(wc -l < release/SHA256SUMS)" -eq 3
       - name: Verify combined checksums
         run: |
           mkdir -p verify
-          cp "DumpBox-${{ inputs.version }}-x86_64.AppImage" \
-             "dumpbox-client_${{ inputs.version }}_amd64.deb" \
-             "server-artifact/dumpbox-server-${{ inputs.version }}.zip" verify/
-          (cd verify && sha256sum -c ../SHA256SUMS)
+          cp release/DumpBox-${{ inputs.version || '1.0.0' }}-x86_64.AppImage \
+             release/dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb \
+             release/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip verify/
+          (cd verify && sha256sum -c ../release/SHA256SUMS)
       - name: Upload artifacts for manual review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: dumpbox-client-${{ inputs.version }}
+          name: dumpbox-client-${{ inputs.version || '1.0.0' }}
           path: |
-            DumpBox-${{ inputs.version }}-x86_64.AppImage
-            dumpbox-client_${{ inputs.version }}_amd64.deb
-            SHA256SUMS
+            release/DumpBox-${{ inputs.version || '1.0.0' }}-x86_64.AppImage
+            release/dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb
+            release/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip
+            release/SHA256SUMS

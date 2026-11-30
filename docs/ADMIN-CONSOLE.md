@@ -68,7 +68,7 @@ The Storage section exposes the data-migration workflow (inventory
 “Legacy storage migration (advanced)” disclosure. Cutover and rollback
 require an explicit typed confirmation; they are never automatic. The
 workflow uses the same engine covered by
-`docs/reference/DEVELOPMENT.md`, refuses
+`docs/DEVELOPMENT.md`, refuses
 rollback when the destination no longer matches the verified content, and
 audits every action.
 

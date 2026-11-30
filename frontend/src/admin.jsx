@@ -1817,9 +1817,9 @@ function MaintenancePage({ runtime, s, system, working, guard, setDialog, push, 
         <Button icon={RefreshCw} busy={logBusy} onClick={() => loadLogs()}>Refresh</Button>
       </div>
       {logs?.reason && <Notice tone="info">{logs.reason}</Notice>}
-      {sv.mode === 'managed-stopped' && logs?.supported && shown.length > 0 && <Notice tone="warn">Journal entries below are historical — the service is not currently active.</Notice>}
+      {rt?.mode === 'managed-stopped' && logs?.supported && shown.length > 0 && <Notice tone="warn">Journal entries below are historical — the service is not currently active.</Notice>}
       {logBusy && !logs ? <Skeleton lines={5}/> : logs?.supported && shown.length ? <pre ref={logRef} className={cx('sa-log', !wrap && 'is-nowrap')} tabIndex={0} aria-label="Service log output">{shown.join('\n')}</pre>
-        : <Empty icon={FileText} title={logs?.supported ? (filter ? 'No lines match that filter' : 'No journal entries returned') : 'Logs unavailable'}>{logs?.supported ? 'Try clearing the filter or refreshing.' : sv.mode === 'uninstalled' ? 'No journal exists because the service is not installed.' : 'Service logs are not available for this installation.'}</Empty>}
+        : <Empty icon={FileText} title={logs?.supported ? (filter ? 'No lines match that filter' : 'No journal entries returned') : 'Logs unavailable'}>{logs?.supported ? 'Try clearing the filter or refreshing.' : rt?.mode === 'uninstalled' ? 'No journal exists because the service is not installed.' : 'Service logs are not available for this installation.'}</Empty>}
     </Card>
 
     <Card title="Updates and recovery" eyebrow="SAFETY" icon={ShieldCheck}>

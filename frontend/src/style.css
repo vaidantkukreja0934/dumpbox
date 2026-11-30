@@ -366,6 +366,7 @@ main{background:var(--s1);border:1px solid var(--line);border-radius:22px;box-sh
 }
 @media(hover:none){
 .dots{opacity:1}
+.sw button{width:40px;height:40px}
 }
 @media(prefers-reduced-motion:reduce){
 *{animation:none!important;transition:none!important}
@@ -1745,8 +1746,8 @@ main{border-radius:0;border:0;box-shadow:none}
 .fm-files .item.folder-item .dots{
     top:11px !important;
     right:11px !important;
-    width:30px !important;
-    height:30px !important;
+    width:40px !important;
+    height:40px !important;
   }
 }
 .fm-files .item .dots{
@@ -1769,8 +1770,8 @@ main{border-radius:0;border:0;box-shadow:none}
     right:11px !important;
     bottom:auto !important;
     left:auto !important;
-    width:30px !important;
-    height:30px !important;
+    width:40px !important;
+    height:40px !important;
   }
 }
 .fm-files.list .item .dots{
@@ -1797,8 +1798,8 @@ main{border-radius:0;border:0;box-shadow:none}
     right:11px !important;
     bottom:auto !important;
     left:auto !important;
-    width:30px !important;
-    height:30px !important;
+    width:40px !important;
+    height:40px !important;
     grid-column:auto !important;
     grid-row:auto !important;
   }

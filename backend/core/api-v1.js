@@ -7,6 +7,7 @@ const path = require('node:path');
 const { PassThrough } = require('node:stream');
 const archiver = require('archiver');
 const { deleteUser: deleteAdminUser } = require('./user-admin-service');
+const { accountPasswordError } = require('./password-policy');
 
 function safeJsonArray(value) {
   try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed : []; }
@@ -195,7 +196,8 @@ module.exports = function apiV1({ app, db, auth, admin, audit, queue, bcrypt, pa
     const username = String(req.body?.username || '').trim();
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     if (!/^[A-Za-z0-9_.-]{3,32}$/.test(username)) return fail(400, 'INVALID_USERNAME', 'Username must be 3–32 characters and use letters, numbers, dot, dash or underscore');
-    if (password.length < 8 || password.length > 1024) return fail(400, 'INVALID_PASSWORD', 'Password must be 8–1024 characters long');
+    const passwordError = accountPasswordError(password);
+    if (passwordError) return fail(400, 'INVALID_PASSWORD', `${passwordError}.`);
     let passwordHash;
     try { passwordHash = await bcrypt.hash(password, 12); }
     catch (error) {
@@ -362,7 +364,8 @@ module.exports = function apiV1({ app, db, auth, admin, audit, queue, bcrypt, pa
     const userId = Number(req.authPrincipal.user.id);
     const currentPassword = typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
     const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
-    if (newPassword.length < 8 || newPassword.length > 1024) return res.status(400).json({ error: { code: 'INVALID_PASSWORD', message: 'New password must be 8–1024 characters long' } });
+    const newPasswordError = accountPasswordError(newPassword);
+    if (newPasswordError) return res.status(400).json({ error: { code: 'INVALID_PASSWORD', message: `New ${newPasswordError[0].toLowerCase()}${newPasswordError.slice(1)}.` } });
     if (newPassword === currentPassword) return res.status(400).json({ error: { code: 'PASSWORD_UNCHANGED', message: 'Choose a new password different from the current password' } });
     const user = db.prepare('SELECT id,password FROM users WHERE id=? AND enabled=1').get(userId);
     if (!user) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Account not found' } });
@@ -716,7 +719,8 @@ module.exports = function apiV1({ app, db, auth, admin, audit, queue, bcrypt, pa
     const role = req.body?.role === undefined ? 'USER' : req.body.role;
     const quotaGb = Number(req.body?.quotaGb ?? 50);
     if (!/^[A-Za-z0-9_.-]{3,32}$/.test(username)) return res.status(400).json({ error: { code: 'INVALID_USERNAME', message: 'Username must be 3–32 characters and use letters, numbers, dot, dash or underscore' } });
-    if (password.length < 8 || password.length > 1024) return res.status(400).json({ error: { code: 'INVALID_PASSWORD', message: 'Password must be 8–1024 characters long' } });
+    const passwordError = accountPasswordError(password);
+    if (passwordError) return res.status(400).json({ error: { code: 'INVALID_PASSWORD', message: `${passwordError}.` } });
     if (!['USER', 'ADMIN'].includes(role)) return res.status(400).json({ error: { code: 'INVALID_ROLE', message: 'Role must be USER or ADMIN' } });
     if (!Number.isFinite(quotaGb) || quotaGb < 1 || quotaGb > 10000) return res.status(400).json({ error: { code: 'INVALID_QUOTA', message: 'Quota must be between 1 GB and 10000 GB' } });
     if (db.prepare('SELECT 1 FROM users WHERE username=?').get(username)) return res.status(409).json({ error: { code: 'USERNAME_EXISTS', message: 'Username already exists' } });
@@ -926,7 +930,7 @@ module.exports = function apiV1({ app, db, auth, admin, audit, queue, bcrypt, pa
     const id = parsePositiveId(req.params.id);
     if (id === null) return res.status(400).json({ error: { code: 'INVALID_FILE_ID', message: 'File ID is invalid' } });
     const userId = Number(req.authPrincipal?.user?.id ?? req.session?.user?.id);
-    const row = db.prepare(`SELECT id,original_name,stored_name,mime,size,user_id,storage_root FROM files
+    const row = db.prepare(`SELECT id,original_name,stored_name,mime,size,user_id,storage_root,folder FROM files
       WHERE id=? AND user_id=? AND trashed_at IS NULL`).get(id, userId);
     if (!row) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'File not found' } });
     try {
@@ -945,7 +949,7 @@ module.exports = function apiV1({ app, db, auth, admin, audit, queue, bcrypt, pa
     const id = parsePositiveId(req.params.id);
     if (id === null) return res.status(400).json({ error: { code: 'INVALID_FILE_ID', message: 'File ID is invalid' } });
     const userId = Number(req.authPrincipal?.user?.id ?? req.session?.user?.id);
-    const row = db.prepare(`SELECT id,original_name,stored_name,mime,trashed_at,user_id,storage_root FROM files
+    const row = db.prepare(`SELECT id,original_name,stored_name,mime,trashed_at,user_id,storage_root,folder FROM files
       WHERE id=? AND user_id=?`).get(id, userId);
     if (!row) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'File not found' } });
     const headers = { 'X-Frame-Options': 'SAMEORIGIN' };

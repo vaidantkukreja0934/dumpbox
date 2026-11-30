@@ -10,7 +10,6 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const Database = require('better-sqlite3');
-const { createUniversalDropService } = require('../backend/core/universal-drop-service');
 
 const ROOT = path.resolve(__dirname, '..');
 const TMP = fs.mkdtempSync(path.join('/tmp/opencode', 'udrop-expiry-'));
@@ -20,6 +19,11 @@ const ACTIVE = path.join(STORAGE, 'active');
 fs.mkdirSync(DATA, { recursive: true });
 fs.mkdirSync(STORAGE, { recursive: true });
 const SECRET = 'universal-drop-expiry-test-secret-32b';
+process.env.DUMPBOX_DATA_DIR = DATA;
+process.env.DUMPBOX_STORAGE_DIR = STORAGE;
+process.env.DUMPBOX_SESSION_SECRET = SECRET;
+const createUniversalDropService = (...args) =>
+  require('../backend/core/universal-drop-service').createUniversalDropService(...args);
 const logs = { app: path.join(TMP, 'app.log'), receiver: path.join(TMP, 'receiver.log') };
 const children = [];
 let passed = 0;

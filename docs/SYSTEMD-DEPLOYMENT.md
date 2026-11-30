@@ -12,8 +12,12 @@ Choose the scope that matches your deployment:
 * **User service** (single-user machine): `~/.config/systemd/user/`
 * **System service** (multi-user or container host): `/etc/systemd/system/`
 
-Copy the example to the right location, edit `WorkingDirectory` and the
-`Environment=` lines (data dir, storage dir, secret, host/port), then:
+Copy the example to the right location. Put the session secret in a separate
+mode-0600 environment file (the example uses `/etc/dumpbox.env`) and edit
+`EnvironmentFile=` to point at it. Never put `DUMPBOX_SESSION_SECRET=` directly
+in the unit: unit contents are often included in diagnostics and bug reports.
+Keep the other `Environment=` lines for data dir, storage dir, host and port;
+then:
 
 ```sh
 # user scope
@@ -27,7 +31,9 @@ systemctl enable --now dumpbox.service
 
 `install.sh` generates the same minimal user unit automatically during a
 standard source install (unless `DUMPBOX_SKIP_SERVICE=1` is set, which is used
-by isolated installations and tests).
+by isolated installations and tests). It writes the generated secret to
+`<install-dir>/.env` with mode 0600 and the unit uses `EnvironmentFile=` to read
+it, so the secret never appears in the unit contents.
 
 ## Lifecycle
 
@@ -46,11 +52,14 @@ For a system service, drop `--user` and run as root/`sudo`.
 
 The server writes to two persistent locations (defaults, overridable):
 
-* Data (SQLite, settings, session store): `DUMPBOX_DATA_DIR`, default `/var/lib/dumpbox/data`
-* Stored files: `DUMPBOX_STORAGE_DIR`, default `/var/lib/dumpbox/storage`
+* Data (SQLite, settings, session store): `DUMPBOX_DATA_DIR`, default `<project>/data`
+* Stored files: `DUMPBOX_STORAGE_DIR`, default `<project>/storage`
 
-Both must be owned by the user/group the unit runs as. Storage is created
-lazily, but the top-level directory must exist and be writable before start.
+`<project>` is the directory you run DumpBox from; the package bundle and
+`.env.example` show `/var/lib/dumpbox/data` and `/var/lib/dumpbox/storage` as
+optional example overrides. Both directories must be owned by the user/group
+the unit runs as. Storage is created lazily, but the top-level directory must
+exist and be writable before start.
 
 ## Secrets
 

@@ -10,7 +10,7 @@ server, not a separate product with fewer features.
 - Browse, search, sort and select items.
 - Create folders, rename, move and copy items.
 - Download single files or a selection as a ZIP archive.
-- A Trash area: deleted items can be restored.
+- A Trash area: files and folders can be moved to Trash and restored; permanent deletion is a separate action.
 - Independent per-user storage spaces, with quotas you can set in the admin console.
 
 ## Sharing
@@ -51,7 +51,7 @@ guests using a password-protected link.
 - Several built-in appearance themes (including Liquid Glass, Obsidian and
   Temporal) in light and dark variants.
 - The browser interface works on desktop, tablet and phone widths.
-- Android and tablet browser access has been checked by the maintainer on a real device.
+- Android and tablet browser access has been reported by the maintainer, but it is not independently verified by CI and remains a manual acceptance item.
 
 ## Not included yet
 

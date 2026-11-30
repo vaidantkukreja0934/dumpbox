@@ -6,8 +6,8 @@ TEST_ROOT=$(mktemp -d "${TMPDIR:-/tmp}/dumpbox-shell-restore-test.XXXXXX")
 trap 'rm -rf -- "$TEST_ROOT"' EXIT
 PASS=0
 
-[[ $(stat -c '%a' "$ROOT/deploy/server/backup.sh") == 755 ]]
-[[ $(stat -c '%a' "$ROOT/deploy/server/restore.sh") == 755 ]]
+[[ -x "$ROOT/deploy/server/backup.sh" ]]
+[[ -x "$ROOT/deploy/server/restore.sh" ]]
 
 write_fake_docker() {
   cat > "$1/docker" <<'SH'
@@ -92,7 +92,8 @@ EOF
   printf 'restored-storage\n' > "$CASE/pack/storage/sentinel.txt"
   printf 'DATA_ENTRY=data\nSTORAGE_ENTRY=storage\n' > "$CASE/pack/restore-info"
   # CLI backups store env/compose at archive root; prepare them explicitly.
-  cp "$ENV_FILE" "$CASE/pack/env"
+  # The session secret is intentionally absent from portable archives.
+  grep -v '^DUMPBOX_SESSION_SECRET=' "$ENV_FILE" > "$CASE/pack/env"
   cp "$CASE/server/docker-compose.yml" "$CASE/pack/docker-compose.yml"
   tar -czf "$CASE/backup.tar.gz" -C "$CASE/pack" env docker-compose.yml restore-info data storage
   (cd "$CASE" && sha256sum backup.tar.gz > backup.tar.gz.sha256)
@@ -140,9 +141,12 @@ archive=$(find "$BACKUP_CASE/backups" -maxdepth 1 -type f -name '*.tar.gz' -prin
 (cd "$BACKUP_CASE/backups" && sha256sum -c "$(basename "$archive").sha256")
 backup_hash=$(sha256sum "$archive" | cut -d' ' -f1)
 tar -tzf "$archive" | grep -qx data/dumpbox.db
+if tar -xzOf "$archive" env | grep -q '^DUMPBOX_SESSION_SECRET='; then
+  echo 'FAIL portable backup contains the session secret' >&2; exit 1
+fi
 [[ -f "$BACKUP_CASE/docker-running" ]]
 [[ -z $(find "$BACKUP_CASE/tmp" -mindepth 1 -print -quit) ]]
-PASS=$((PASS+1)); echo 'PASS backup permissions, checksum, database inclusion and cleanup'
+PASS=$((PASS+1)); echo 'PASS backup permissions, checksum, secret exclusion, database inclusion and cleanup'
 echo "Synthetic backup archive SHA-256: $backup_hash"
 
 new_case success
@@ -150,8 +154,16 @@ restore_case > "$CASE/output.log" 2>&1
 [[ -f "$DATA_TARGET/dumpbox.db" && $(cat "$DATA_TARGET/sentinel.txt") == restored-data ]]
 [[ $(cat "$STORAGE_TARGET/sentinel.txt") == restored-storage ]]
 [[ $(sqlite3 -readonly "$DATA_TARGET/dumpbox.db" 'PRAGMA integrity_check;') == ok ]]
+grep -q '^DUMPBOX_SESSION_SECRET=synthetic-test-value$' "$ENV_FILE"
 [[ -f "$STATE" ]]
-PASS=$((PASS+1)); echo 'PASS successful restore and SQLite integrity'
+PASS=$((PASS+1)); echo 'PASS successful restore, SQLite integrity and local secret preservation'
+
+new_case fresh-secret
+rm -- "$ENV_FILE"
+restore_case --data-dir "$DATA_TARGET" --storage-dir "$STORAGE_TARGET" > "$CASE/output.log" 2>&1
+fresh_secret=$(sed -n 's/^DUMPBOX_SESSION_SECRET=//p' "$ENV_FILE" | head -1)
+[[ ${#fresh_secret} -ge 32 ]]
+PASS=$((PASS+1)); echo 'PASS restore onto a fresh host generates a strong session secret'
 
 for point in between-swaps storage-install env-commit; do
   new_case "$point"

@@ -498,3 +498,7 @@ html[data-skin="tonal"] .sa-switch.is-on{background:var(--ac)}
   .sa-inline-form .sa-actions,.sa-inline-form .btn{width:100%}
   .sa-dav-facts{grid-template-columns:1fr}
 }
+@media (pointer:coarse){
+  .sa-tabs button,.sa-seg button{height:40px}
+  .sa-iconbtn,.sa .btn,.sa-layer .btn,.sa-menu-list button{min-height:40px}
+}

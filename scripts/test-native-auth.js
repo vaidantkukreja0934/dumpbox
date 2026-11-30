@@ -54,7 +54,7 @@ async function request(base, route, { method = 'GET', token, body } = {}) {
     const passwordHash = await bcrypt.hash('native-user-pass-123', 4);
     db.prepare(`INSERT INTO users(username,password,role,enabled,quota_bytes,created_at) VALUES(?,?,'USER',1,?,?)`)
       .run('nativeuser', passwordHash, 1024 ** 3, new Date().toISOString());
-    assert.equal(db.pragma('user_version', { simple: true }), 35, 'native session schema migration applies');
+    assert.equal(db.pragma('user_version', { simple: true }), 36, 'native session schema migration applies');
     db.close();
 
     const meta = await request(base, '/api/v1/native/meta');
@@ -132,7 +132,57 @@ async function request(base, route, { method = 'GET', token, body } = {}) {
     assert.equal(unauthenticatedAdmin.status, 401, 'admin API requires authentication');
     assert.equal(logs.includes(adminLogin.json.data.accessToken), false, 'access tokens are absent from server logs');
     assert.equal(logs.includes(adminLogin.json.data.refreshToken), false, 'refresh tokens are absent from server logs');
-    console.log('Native auth integration tests passed: schema, bad credentials, cookie isolation, access/refresh rotation, replay revocation, logout, admin role checks.');
+
+    // AUD-DFG-01: native bearer principals may manage their own account through
+    // the same gateway routes the web UI uses, but never admin routes or
+    // another principal's data.
+    const ownerLogin = await request(base, '/api/v1/native/login', { method: 'POST', body: { username: 'nativeuser', password: 'native-user-pass-123', deviceName: 'Account owner' } });
+    assert.equal(ownerLogin.status, 200, `owner login: ${JSON.stringify(ownerLogin.json)}`);
+    const ownerToken = ownerLogin.json.data.accessToken;
+    assert.equal((await request(base, '/api/profile', { token: ownerToken })).status, 200, 'native can read own profile');
+    const webdavCredentials = await request(base, '/api/webdav/credentials', { token: ownerToken });
+    assert.equal(webdavCredentials.status, 200, 'native can list own WebDAV credentials');
+    assert.ok(Array.isArray(webdavCredentials.json.credentials));
+    const devices = await request(base, '/api/devices', { token: ownerToken });
+    assert.equal(devices.status, 200, 'native can list own device credentials');
+    assert.ok(Array.isArray(devices.json.devices));
+    const browserSessions = await request(base, '/api/sessions', { token: ownerToken });
+    assert.equal(browserSessions.status, 200, 'native can list own browser sessions');
+    assert.ok(Array.isArray(browserSessions.json.sessions));
+
+    // A device credential is deliberately not an account owner even when it
+    // holds profile:write; session-only invariants remain enforced for it.
+    const browserLogin = await fetch(base + '/api/login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'nativeuser', password: 'native-user-pass-123' })
+    });
+    assert.equal(browserLogin.status, 200, 'browser login for device provisioning');
+    const cookie = (browserLogin.headers.getSetCookie() || []).map(value => value.split(';')[0]).join('; ');
+    const deviceCreate = await fetch(base + '/api/devices', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Origin: base, cookie },
+      body: JSON.stringify({ name: 'Scoped device', scopes: ['profile:write', 'files:read'] })
+    });
+    const deviceCreateBody = await deviceCreate.text();
+    assert.equal(deviceCreate.status, 201, `device provisioning: ${deviceCreateBody}`);
+    const deviceToken = JSON.parse(deviceCreateBody).token;
+    assert.match(String(deviceToken), /^dbx_dev_/, 'provisioned device token is returned once at creation');
+    const scopedDenied = await request(base, '/api/profile/password', {
+      method: 'POST', token: deviceToken,
+      body: { currentPassword: 'native-user-pass-123', newPassword: 'never-accepted-123' }
+    });
+    assert.equal(scopedDenied.status, 403, 'device credential is denied account password change');
+
+    const changed = await request(base, '/api/profile/password', {
+      method: 'POST', token: ownerToken,
+      body: { currentPassword: 'native-user-pass-123', newPassword: 'native-user-pass-456' }
+    });
+    assert.equal(changed.status, 200, `native password change: ${JSON.stringify(changed.json)}`);
+    assert.equal((await request(base, '/api/profile', { token: ownerToken })).status, 401, 'password change revokes the acting native session');
+    const relogin = await request(base, '/api/v1/native/login', { method: 'POST', body: { username: 'nativeuser', password: 'native-user-pass-456' } });
+    assert.equal(relogin.status, 200, 'new password works after native change');
+
+    console.log('Native auth integration tests passed: schema, bad credentials, cookie isolation, access/refresh rotation, replay revocation, logout, admin role checks, scoped native account management.');
   } catch (error) {
     console.error(error.stack || error); console.error(logs); process.exitCode = 1;
   } finally {

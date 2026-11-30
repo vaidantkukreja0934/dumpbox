@@ -7,6 +7,15 @@ storage
 backups
 outputs
 docs
+# Re-include the two notice files copied into the runtime image.
+!docs/
+docs/*
+!docs/THIRD-PARTY-NOTICES.md
+!docs/THIRD-PARTY-LICENSE-TEXTS.md
+# Re-include the MPL text copied into the runtime image.
+!native/
+native/*
+!native/MPL-2.0.txt
 *.log
 .git
 .gitignore

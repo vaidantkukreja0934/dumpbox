@@ -20,8 +20,13 @@ function assertUserQuota(db, userId, additionalBytes) {
   `).get(Date.now(), userId);
   if (!row) throw Object.assign(new Error('User not found'), { status: 404 });
   const usedBytes = Number(row.managed_used_bytes) + Number(row.provider_used_bytes);
-  if (extra > Number(row.quota_bytes) - usedBytes - Number(row.reserved_bytes)) {
-    throw Object.assign(new Error('Storage quota exceeded'), { status: 413 });
+  const quotaBytes = Number(row.quota_bytes);
+  const reservedBytes = Number(row.reserved_bytes);
+  if (extra > quotaBytes - usedBytes - reservedBytes) {
+    throw Object.assign(new Error('Storage quota exceeded'), {
+      status: 413, usedBytes, quotaBytes, reservedBytes,
+      remainingBytes: Math.max(0, quotaBytes - usedBytes - reservedBytes)
+    });
   }
   return {
     usedBytes,
@@ -89,7 +94,16 @@ function createUploadQuotaMiddleware(db, { userId, operation = 'upload', maxBody
       res.once('finish', release);
       next();
     } catch (error) {
-      replyError(res, error.status || 500, error.status ? error.message : 'Could not reserve upload quota');
+      const status = error.status || 500;
+      const body = errorBody(status, error.status ? error.message : 'Could not reserve upload quota');
+      if (status === 413 && error.quotaBytes !== undefined) {
+        const details = body && typeof body.error === 'object' ? body.error : body;
+        details.usedBytes = error.usedBytes;
+        details.quotaBytes = error.quotaBytes;
+        details.reservedBytes = error.reservedBytes;
+        details.remainingBytes = error.remainingBytes;
+      }
+      res.status(status).json(body);
     }
   };
 }

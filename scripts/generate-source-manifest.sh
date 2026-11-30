@@ -21,6 +21,7 @@ trap 'rm -f -- "$tmp"' EXIT
 mv -- "$tmp" "$MANIFEST"
 trap - EXIT
 sha256sum "$MANIFEST" | awk '{print $1}' > "$DIGEST"
+chmod 0644 -- "$MANIFEST" "$DIGEST"
 (
   cd -- "$ROOT"
   sha256sum -c SOURCE-MANIFEST.sha256

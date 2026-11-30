@@ -62,7 +62,7 @@ module.exports = function filesDomain({
     // Pick up SMB/external writes before answering. Throttled and gated by a
     // cheap directory fingerprint in the reconciler, so this is not a scan
     // on every request.
-    await require('./storage-reconciler').refreshForUser(requestUserId(req));
+    require('./storage-reconciler').refreshForUser(requestUserId(req));
     const trashed=req.query.trash==='1';
     const rows=db.prepare('SELECT id,original_name,size,mime,created_at,trashed_at,folder FROM files WHERE user_id=? AND trashed_at IS '+(trashed?'NOT NULL':'NULL')+' ORDER BY created_at DESC').all(requestUserId(req));
     res.json(rows);

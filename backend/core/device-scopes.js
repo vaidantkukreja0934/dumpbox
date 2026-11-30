@@ -44,7 +44,7 @@ function requiredDeviceScope(req) {
     return 'profile:read';
   }
   if (/^\/api\/(?:v1\/)?devices(?:\/|$)/.test(pathname)) return null;
-  if (/^\/api\/(?:v1\/)?sessions(?:\/|$)/.test(pathname)) return null; // Browser sessions require a browser session.
+  if (/^\/api\/(?:v1\/)?sessions(?:\/|$)/.test(pathname)) return null; // Account-owner sessions only; device credentials excluded.
   if (pathname === '/api/account/password') return null;
   if (/^\/api\/v1\/uploads(?:\/|$)/.test(pathname)) return read ? 'files:read' : 'files:write';
   if (/^\/api\/(?:v1\/)?(?:files|folders|trash|search)(?:\/|$)/.test(pathname) || pathname === '/api/upload') {

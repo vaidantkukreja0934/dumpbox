@@ -36,6 +36,52 @@ function isReservedTopLabel(value) {
 }
 
 /**
+ * Canonicalize and validate a logical folder path before it reaches the
+ * filesystem resolver. Missing folders mean the storage root (empty string),
+ * which is how root-level files are represented.
+ */
+function validateLogicalFolder(folder) {
+  if (folder === undefined || folder === null) return '';
+  if (typeof folder !== 'string' || folder.length > 1024) {
+    throw Object.assign(new Error('Invalid folder path'), { status: 400, code: 'INVALID_PATH' });
+  }
+  const normalized = folder.replace(/\\/g, '/');
+  if (normalized.startsWith('/') || normalized.endsWith('/') || /[\x00-\x1f\x7f]/.test(normalized)) {
+    throw Object.assign(new Error('Invalid folder path'), { status: 400, code: 'INVALID_PATH' });
+  }
+  const clean = normalized.replace(/^\/+|\/+$/g, '');
+  if (clean) {
+    for (const part of clean.split('/')) {
+      if (!part || part === '.' || part === '..' || part.length > 255) {
+        throw Object.assign(new Error('Invalid folder path'), { status: 400, code: 'INVALID_PATH' });
+      }
+    }
+  }
+  return clean;
+}
+
+/**
+ * Owned file operations must receive a complete row. A subtree row without a
+ * folder previously fell back to the storage root, which hid files after move
+ * or copy. Fail closed instead so incomplete metadata cannot misresolve.
+ */
+function assertOwnedRowComplete(row, area = 'active') {
+  if (!row || typeof row !== 'object') {
+    throw Object.assign(new Error('File storage row is missing'), { status: 500, code: 'STORAGE_METADATA_INCOMPLETE' });
+  }
+  ownerSegment(row.user_id);
+  const name = row.stored_name;
+  if (typeof name !== 'string' || !name || name.includes('/') || name.includes('\\') ||
+      name === '.' || name === '..' || /[\x00-\x1f\x7f]/.test(name)) {
+    throw Object.assign(new Error('Invalid stored filename for ownership resolution'), { status: 400 });
+  }
+  if (row.storage_root === STORAGE_ROOT_SUBTREE && area === 'active' && typeof row.folder !== 'string') {
+    throw Object.assign(new Error('File storage row is missing its folder'), { status: 500, code: 'STORAGE_METADATA_INCOMPLETE' });
+  }
+  return row;
+}
+
+/**
  * Logical folder -> physical relative path inside a user subtree.
  *
  * - '@dump' is the DUMP area. It is a real directory tree, not a flat dropbox:
@@ -53,7 +99,7 @@ function logicalToSubtreeRel(folder, storedName) {
       /[\x00-\x1f\x7f]/.test(storedName)) {
     throw Object.assign(new Error('Invalid stored filename for ownership resolution'), { status: 400 });
   }
-  const clean = String(folder || '').trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  const clean = validateLogicalFolder(folder);
   if (clean.startsWith('@dump/')) {
     return `${SMB_TOP_DUMP}/${clean.slice(6)}/${storedName}`;
   }
@@ -71,7 +117,7 @@ function logicalToSubtreeRel(folder, storedName) {
 
 /** Parent directory (relative to the user segment) for a logical folder. */
 function logicalToSubtreeDir(folder) {
-  const clean = String(folder || '').trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  const clean = validateLogicalFolder(folder);
   if (clean.startsWith('@dump/')) return `${SMB_TOP_DUMP}/${clean.slice(6)}`;
   if (clean === '@dump') return SMB_TOP_DUMP;
   let rest = clean;
@@ -202,6 +248,8 @@ module.exports = {
   SMB_TOP_FILES,
   RESERVED_TOP_LABELS,
   isReservedTopLabel,
+  validateLogicalFolder,
+  assertOwnedRowComplete,
   logicalToSubtreeRel,
   logicalToSubtreeDir,
   ownerSegment,

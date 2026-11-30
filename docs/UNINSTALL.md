@@ -20,9 +20,12 @@ From the server bundle folder:
 ```
 
 This removes the containers and, if you choose, the local configuration and
-image. **Your data and storage directories are deliberately kept.** The script
-never deletes your files. If you want to delete them, do so yourself,
-explicitly, after making any backup you still need.
+image. `./uninstall.sh --delete-config` deletes `.env` permanently, including
+the generated session secret; no `.env.uninstalled` copy is left behind. Make a
+private backup first if you need that secret. **Your data and storage
+directories are deliberately kept.** The script never deletes your files. If
+you want to delete them, do so yourself, explicitly, after making any backup
+you still need.
 
 ## Removing your data permanently
 

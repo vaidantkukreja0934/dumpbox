@@ -20,7 +20,11 @@ module.exports = function systemDomain({app, db, auth, admin, ACTIVE, ROOT, VERS
    const active=db.prepare(`SELECT COALESCE(SUM(size),0) n,COUNT(*) c FROM files WHERE trashed_at IS NULL${scope}`).get(...args);
    const trash=db.prepare(`SELECT COALESCE(SUM(size),0) n,COUNT(*) c FROM files WHERE trashed_at IS NOT NULL${scope}`).get(...args);
    const byType=db.prepare(`SELECT CASE WHEN mime LIKE 'image/%' THEN 'image' WHEN mime LIKE 'video/%' THEN 'video' WHEN mime LIKE 'audio/%' THEN 'audio' WHEN mime='application/pdf' THEN 'pdf' ELSE 'other' END type,COUNT(*) c,COALESCE(SUM(size),0) n FROM files WHERE trashed_at IS NULL${scope} GROUP BY type`).all(...args);
-   res.json({active,trash,byType});
+   // Mirror quota.js accounting: external provider bytes and live reservations
+   // count against quota, so they must appear in storage reporting too.
+   const provider=db.prepare(`SELECT COALESCE(SUM(size),0) n FROM storage_provider_usage WHERE 1=1${scope}`).get(...args);
+   const reserved=db.prepare(`SELECT COALESCE(SUM(bytes),0) n FROM quota_reservations WHERE expires_at>?${scope}`).get(Date.now(),...args);
+   res.json({active,trash,byType,provider,reserved});
   });
 
   app.get('/api/admin/storage/volumes',admin,async (req,res)=>{

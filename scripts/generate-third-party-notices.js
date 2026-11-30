@@ -77,6 +77,12 @@ function collectRust() {
 function slug(s) { return s.replace(/[^a-z0-9]+/gi, '-').toLowerCase(); }
 function main() {
   const packages = [...collectNpm(), ...collectRust()];
+  // MPL crates have no per-crate text in Cargo metadata; use the bundled file.
+  const mplTextPath = path.join(ROOT, 'native/MPL-2.0.txt');
+  const mplText = fs.existsSync(mplTextPath) ? fs.readFileSync(mplTextPath, 'utf8').trim() : '';
+  for (const p of packages) {
+    if (!p.firstParty && p.license === 'MPL-2.0' && mplText) p.licenseText = mplText;
+  }
   const textHashes = new Map();
   for (const p of packages) {
     if (!p.licenseText) continue;
@@ -92,7 +98,7 @@ function main() {
   index.push('Rust crates in the locked Cargo dependency graph, including first-party roots.');
   index.push('Available third-party licence texts are reproduced in');
   index.push('`docs/THIRD-PARTY-LICENSE-TEXTS.md`. Both files ship in the source archive,');
-  index.push('the server ZIP and the Debian client package.');
+  index.push('the server ZIP, the Debian client package and the Docker runtime image.');
   index.push('');
   index.push('DumpBox itself is licensed under the **MIT License**; the full text is at the');
   index.push('repository root (`LICENSE`). Third-party packages keep their own licences.');

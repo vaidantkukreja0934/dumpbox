@@ -3,149 +3,258 @@
 
 # DumpBox
 
-**A private file workspace you host yourself.**
+### Your own file workspace, on your own machine.
 
-One server. Many clients. Your files stay on your storage.
+Keep your files on storage you control, open them from any browser,
+and share or receive files without handing them to someone else's servers.
 
-[Overview](docs/OVERVIEW.md) · [Features](docs/FEATURES.md) · [Documentation](docs/INDEX.md) · [Downloads](docs/DOWNLOADS.md) · [Contributing](CONTRIBUTING.md)
+[What it does](#what-you-can-do-with-dumpbox) ·
+[Every device](#one-server-your-workspace-everywhere) ·
+[Get started](#getting-started) ·
+[Platforms](#platform-support) ·
+[Security](#security-and-privacy) ·
+[Limitations](#current-limitations)
+
+<br>
+
+<img src="assets/screenshots/files-workspace.png" alt="The DumpBox Files workspace with folders, images and a PDF, plus search and sorting controls" width="900">
+
+<sub>The Files workspace, shown in the desktop client. The same interface runs in a browser.</sub>
 
 </div>
 
+> **Release status:** the public source repository is [github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox). The official 1.0.0 release, including public downloads, is not published yet; release assets are prepared locally only. See [Downloads](#downloads).
+
 ---
 
-![DumpBox architecture](assets/architecture-diagram.svg)
+## In a nutshell
 
-*Diagram of the product architecture. Product artwork is in [assets/](assets/);
-it is original vector illustration, not a product screenshot.*
+DumpBox is a **self-hosted file workspace**. You run one server on a Linux machine you own, your files stay on that machine's storage, and you use it through a browser on your computer, phone or tablet.
 
-## Who is this for?
-
-DumpBox is for people who want a private place for their files without relying
-on a cloud company. You run one **server** on a Linux machine you control, then
-reach it from a **browser** on any device — or from the optional **desktop
-client** if you prefer an app window to a browser tab. It suits a household, a
-small team or anyone who wants to keep files on their own disks.
-
-There is no DumpBox cloud, no third-party account and no telemetry. Your files
-live on storage you choose and control.
-
-> **Before you rely on it:** DumpBox does not encrypt data at rest and has no
-> automatic update channel. The desktop client launch was checked only in the
-> available Linux environment, not on clean Fedora/Arch/Pop!_OS machines.
-> See [Known limitations](docs/KNOWN-LIMITATIONS.md).
-
-## Server, browser and client — how they fit
-
-| | **DumpBox server** | **browser at `/dumpbox/`** | **DumpBox client** |
-| --- | --- | --- | --- |
-| What it is | The place files live | The main interface | A desktop window onto the server |
-| Where it runs | One Linux machine, always on | Any modern browser/device | Each person's desktop |
-| Installs or starts a server? | It *is* the server | No | **Never** |
-| Needs Docker? | Yes (generic Linux bundle) | No | No |
-| First-run setup | Hosts it | **The only way to set it up** | Connects after setup is done |
-
-The desktop client adds **no features beyond the browser**. Install it only if
-you prefer a native window. Both talk to the same server and the same data. See
-[Overview & architecture](docs/OVERVIEW.md).
-
-```
-   desktop client        browser / phone
-        |                      |
-        +-------- HTTPS -------+
-                    |
-             +------v-------+
-             | DumpBox server|
-             | files + DB   |
-             +--------------+
-```
-
-## Features
-
-- Files and folders: upload, browse, search, sort, move, copy, rename, ZIP
-  download, Trash and restore.
-- Sharing: password-protected and expiring links, notes with guest gates, and
-  **Drop Rooms** / **Universal Drop** for account-free receiving (off by
-  default; must be enabled deliberately and exposed only over HTTPS).
-- WebDAV network-drive access with device tokens, rich-text notes, several
-  light/dark themes, and a responsive browser interface for phones and tablets.
-- Per-user storage quotas and a web **Server Console** for administration.
-- Backups with SHA-256 manifests and non-destructive upgrades/rollback.
-
-Full list: [Features](docs/FEATURES.md). Passwords are hashed with bcrypt,
-sessions use HttpOnly cookies, and setup is restricted to a local browser. See
-[Security & privacy](docs/SECURITY-AND-PRIVACY.md).
-
-## Installation choices
-
-| Goal | Guide |
+| | |
 | --- | --- |
-| Run the server on generic Linux with Docker | [Server installation](docs/SERVER-INSTALL.md) |
-| Install the desktop client (AppImage on most Linux desktops) | [Client installation](docs/CLIENT-INSTALL.md) |
-| Reach it from another device | [Remote access](docs/REMOTE-ACCESS.md) |
+| **You run it** | On your own Linux x86_64 machine, with Docker. |
+| **You keep the files** | In data and storage directories you choose and control. |
+| **You use it anywhere** | In a browser, or in the optional Linux desktop client. |
+| **You share and receive** | From your library or your device, using expiring links, receiving links and temporary rooms. |
 
-Quick start (generic Linux server — download the server ZIP first):
+## A better way to manage your files
 
-```sh
-unzip dumpbox-server-1.0.0.zip
-cd dumpbox-server-1.0.0
-./install.sh
-```
+Files tend to end up everywhere: a laptop, a phone, a few cloud accounts, an old USB stick. DumpBox gives them one home that you run yourself.
 
-Then open the URL it prints in a browser **on the server machine** and create
-the owner account. See [First run](docs/FIRST-RUN.md).
+Install it on a home server, a spare PC or a small box under the desk, then open it in a browser like any other website. You get folders, search, previews, notes and sharing, but the machine and the storage underneath are yours.
+
+DumpBox may suit you if you want to decide where your files live, have a Linux machine available, and are comfortable running a Docker Compose application. It is not meant for everyone, and the [limitations](#current-limitations) are listed plainly below.
+
+## What you can do with DumpBox
+
+### Organise your files
+
+Upload files and folders, create and rename folders, search by name, and switch between grid and list views. Sort by size or date, and use the Photos, Videos, Audio and Documents shortcuts to jump straight to a kind of file. Rename, move and copy files, or download a folder as a ZIP. A Trash keeps file and folder deletions recoverable, and a storage meter shows how much space you have used.
+
+<p align="center">
+  <img src="assets/screenshots/files-workspace.png" alt="DumpBox Files view in grid layout with quick filters and a storage meter" width="820"><br>
+  <sub><b>Files.</b> Folders, previews, search, sorting and quick filters in one place.</sub>
+</p>
+
+### Share files, from DumpBox or from your device
+
+You can share a file or folder that already lives in your DumpBox library. You can also share files from the device you are holding: pick them with the file selector, upload them into your library first, then create a link. This works the same way in the browser and in the optional desktop client.
+
+You stay in control of each link. Set an expiry, add a password, limit the number of downloads, make the link one-time use, and see its access details at a glance. A QR code makes it easy to open the link on a phone, and you can revoke a link at any time.
+
+<p align="center">
+  <img src="assets/screenshots/sharing-links.png" alt="The Shares page with expiry, download count and access settings for a share link" width="820"><br>
+  <sub><b>Shares.</b> Expiry, download count and access in one view. Link and QR code are hidden in this screenshot.</sub>
+</p>
+
+### Receive files from anyone
+
+With **Universal Drop**, someone can send you files from any browser. They do not need an account or a DumpBox install. You create a receiving link with its own expiry and size limits; anything sent to it waits in a holding area until you accept it into your library. The receiving link does not open your library to the sender.
+
+Public receiving requires an HTTPS address that you configure yourself; a local receiving session can also be used on a trusted private network. Universal Drop is off by default and must be enabled deliberately.
+
+This is a different workflow from [Drop Rooms](#collect-files-with-drop-rooms): a sender gets one private link and never joins a shared room, and the sender page is isolated from the rest of DumpBox.
+
+<p align="center">
+  <img src="assets/screenshots/universal-drop.png" alt="Universal Drop with an active receiving link, expiry timer and size limits" width="820"><br>
+  <sub><b>Universal Drop.</b> An expiring receiving link with per-file and session limits. Link and QR code are hidden here. The “receiving is online” banner illustrates the UI's tunnel state; no public endpoint was enabled or tested while building this source tree (see [Universal Drop status](docs/UNIVERSAL-DROP.md#status-in-this-source-tree)).</sub>
+</p>
+
+### Send files with LocalDrop
+
+LocalDrop moves files directly between two browsers over WebRTC: DumpBox relays only the signalling, and the file bytes travel browser to browser. Both people join with a six-character code, and both browsers must be WebRTC-capable and able to reach your DumpBox signalling server. The shipped browser client uses a public STUN server for address discovery; STUN does not carry file data. Administrators can configure TURN relays, which the server exposes through `/api/local/config`, but the shipped browser client does not yet consume that configuration: TURN relaying is a server-side capability, not an active client path in 1.0.0.
+
+<p align="center">
+  <img src="assets/screenshots/local-drop.png" alt="LocalDrop with a Create transfer room button and a six-character code field" width="400"><br>
+  <sub><b>LocalDrop.</b> Create a transfer room and share the six-character code.</sub>
+</p>
+
+### Collect files with Drop Rooms
+
+Drop Rooms are temporary spaces you create from your DumpBox account. You share a room code or link, and guests do not need a DumpBox account to drop files. Uploads are stored on your server, not peer-to-peer, and the room and its files are removed when it expires. Rooms can last 1 hour, 6 hours, 24 hours or 7 days. Unlike Universal Drop, there is no per-sender receiving link and no quarantine-and-accept step.
+
+<p align="center">
+  <img src="assets/screenshots/drop-rooms.png" alt="Drop Rooms with options to create a temporary room or join one by code" width="400"><br>
+  <sub><b>Drop Rooms.</b> Create a temporary room or join one by code.</sub>
+</p>
+
+### Keep notes next to your files
+
+Notes is a quick place to capture a thought, a link, a list or a secret, then tidy it later. There is an inbox for unfiled notes, pinning, notebooks, tags, and search across titles, text and tags, plus Secrets and Links filters.
+
+Secret values are hidden on screen, but they are **not encrypted**: notes are stored as plain text on your server. Treat them like any other file on that machine.
+
+<p align="center">
+  <img src="assets/screenshots/notes.png" alt="The Notes page with a quick-capture box and filters for Inbox, Pinned, Secrets and Links" width="820"><br>
+  <sub><b>Notes.</b> Capture first, organise later.</sub>
+</p>
+
+### Make it feel like yours
+
+Choose from three themes — Liquid Glass, Obsidian and Temporal — and use system, dark or light mode with an accent colour of your choice. You can also adjust palettes, materials, shapes and layout. Your appearance settings are saved per account.
+
+<p align="center">
+  <img src="assets/screenshots/appearance-liquid-glass.png" alt="Appearance settings with the Liquid Glass theme selected" width="400">
+  &nbsp;
+  <img src="assets/screenshots/appearance-obsidian.png" alt="Appearance settings with the Obsidian theme selected" width="400"><br>
+  <sub><b>Appearance.</b> Liquid Glass (left) and Obsidian (right).</sub>
+</p>
+
+### Run it for more than one person
+
+In **Server Admin**, administrators create accounts, assign one of two roles (User or Administrator), set a per-account storage quota, and enable or disable access. The same area covers storage, network sharing, services, activity, backups and maintenance. Fine-grained user permissions are not part of the server yet.
+
+For network drives, WebDAV is provided at `/dumpbox/webdav/` with device tokens you create in the web interface. SMB support exists too, but it requires you to run DumpBox's host-side setup script and provision Samba yourself; DumpBox does not configure SMB automatically.
+
+<p align="center">
+  <img src="assets/screenshots/server-admin-accounts.png" alt="Server Admin accounts page showing roles and a per-account storage quota" width="820"><br>
+  <sub><b>Server Admin.</b> Accounts, roles and storage quotas.</sub>
+</p>
+
+### Which sharing tool should I use?
+
+| I want to... | Use |
+| --- | --- |
+| Give someone a file from my library, or from the device I am using | **Shares** |
+| Let someone send me files, no account needed | **Universal Drop** |
+| Move a file between two of my devices quickly | **LocalDrop** |
+| Swap files with a group for a short time | **Drop Rooms** |
+
+## One server, your workspace everywhere
+
+DumpBox has one server and two ways to reach it.
+
+1. **The server** runs on your Linux machine and holds your files, notes, accounts and settings.
+2. **Any modern browser** is the main way in. Open your server's address on a computer, phone or tablet and sign in.
+3. **The optional desktop client** gives you DumpBox in its own window on Linux. It connects to the same server and adds no features beyond what the browser already offers.
+
+There is no native mobile app; phones and tablets use the browser. Android phone and tablet access has been reported by the maintainer, but it is not independently verified by CI or clean-device acceptance and remains a manual check; see [Platform support](docs/PLATFORM-SUPPORT.md).
+
+First-run setup happens in a browser on the server machine: that is where the owner account is created. The desktop client is installed later and signs in to that same server; it does not host files or create accounts.
+
+## Getting started
+
+**Server requirements**
+
+- Generic Linux, x86_64
+- Docker Engine 24 or newer
+- Docker Compose v2
+- About 2 GB of free disk for the image build, plus room for your files and backups
+
+The supported installation is the guided Docker Compose server bundle described in [Server installation](docs/SERVER-INSTALL.md). The official 1.0.0 release is not published yet, so no public installer is available today; the steps below apply once the [Downloads](docs/DOWNLOADS.md) page has the published assets. Until then, the public source repository is the only legitimate place to get the code, with developer-oriented source instructions in [Installation reference](docs/INSTALLATION.md).
+
+1. After the release is published, download `dumpbox-server-1.0.0.zip` and `SHA256SUMS`, then verify the download on the machine that will run the server:
+
+   ```sh
+   sha256sum -c SHA256SUMS
+   ```
+
+2. Unzip the bundle and run the guided installer from inside it:
+
+   ```sh
+   mkdir dumpbox-server-1.0.0
+   unzip dumpbox-server-1.0.0.zip -d dumpbox-server-1.0.0
+   cd dumpbox-server-1.0.0
+   ./install.sh
+   ```
+
+   The ZIP extracts its files at the top level, so unzip into a new folder
+   rather than expecting a folder inside the archive.
+
+   The installer asks where to keep data and storage, generates a private `.env` file, builds the server image and starts the server. It binds the service to `127.0.0.1` and does not open a LAN port.
+
+3. Open the URL it prints (normally `http://127.0.0.1:3070/dumpbox/`) in a browser **on the server machine** and create the owner account. This is where first-run setup happens; the desktop client is not involved. Setup is restricted to a local browser; see [First run](docs/FIRST-RUN.md).
+
+4. Add other people from **Server Admin → Accounts**. Registration is off by default, and each account can have its own quota.
+
+5. For access from other devices, put a TLS reverse proxy or VPN in front of the server. Do not publish plain HTTP. See [Remote access](docs/REMOTE-ACCESS.md).
+
+6. Set up a backup routine once real files are present; see [Backup and restore](docs/BACKUP-RESTORE.md).
+
+The optional desktop client is installed separately from the [client installation guide](docs/CLIENT-INSTALL.md); it connects to the same server address and never starts a server or creates accounts. A manual, source-level install exists for developers in [Installation reference](docs/INSTALLATION.md), but it is not the supported path for new users.
+
+**Image build networking.** The server bundle builds the pinned image on the Linux host. Docker's default bridge network can stall npm registry traffic on some hosts, so the installer builds with host networking by default; the running container also uses host networking and binds only `127.0.0.1`. During the build, `npm ci` has a five-minute per-attempt timeout, bounded npm fetch waits, up to three attempts for transient network errors, and clear failure output instead of hanging indefinitely. If your host requires the bridge network, set `DUMPBOX_BUILD_NETWORK=bridge` in `.env` and re-run `./install.sh`.
+
+If the build still fails, the installer preserves `.env` and your directories: fix the cause (usually DNS or proxy access to `registry.npmjs.org`) and re-run `./install.sh` to resume without regenerating the secret. No container is started until the image build succeeds. See [Troubleshooting](docs/TROUBLESHOOTING.md) if the server does not become healthy.
+
+## Platform support
+
+| Component | Status |
+| --- | --- |
+| Server on generic Linux x86_64 (Docker Engine 24+, Compose v2) | Supported |
+| Browser access on desktop, phone and tablet | Supported; no native mobile app |
+| Desktop client, Linux x86_64 AppImage | Primary client format; prepared locally, not yet publicly released |
+| Desktop client, Debian-family `.deb` | Additional format; prepared locally, not yet publicly released |
+| Desktop client launch on clean Fedora, Arch and Pop!_OS installs | Not yet tested |
+| Desktop client RPM, Flatpak and Arch packages | Planned, not built |
+| Official 1.0.0 release and public downloads | Not yet published |
+
+For current details, see [Platform support](docs/PLATFORM-SUPPORT.md) and [Downloads](docs/DOWNLOADS.md). The service is Linux-only; other deployment options and interoperability notes are in [Known limitations](docs/KNOWN-LIMITATIONS.md).
 
 ## Downloads
 
-The public source repository is
-[github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox).
-The official 1.0.0 release is **not yet published**; the assets below are
-prepared locally and are not available as public downloads yet:
+| Where to get DumpBox | Status |
+| --- | --- |
+| Source code | Public now at [github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox) |
+| Official 1.0.0 server ZIP, AppImage, `.deb` and checksums | Prepared locally; not publicly downloadable until the release is published |
+| RPM, Flatpak and Arch packages | Planned, not built |
 
-- `dumpbox-server-1.0.0.zip` — generic Linux server bundle
-- `DumpBox-1.0.0-x86_64.AppImage` — primary Linux desktop client (single file)
-- `dumpbox-client_1.0.0_amd64.deb` — additional Debian-family desktop package
-- `SHA256SUMS` — verify before installing (`sha256sum -c SHA256SUMS`)
+The files listed in [Downloads](docs/DOWNLOADS.md) are expected release assets, not current public downloads. Until the release is published, use the public source repository; do not assume an installer found elsewhere is official.
 
-RPM, Flatpak and Arch packages are **planned, not released**. See
-[Downloads](docs/DOWNLOADS.md).
+## Security and privacy
 
-## Supported platforms and limitations
+- Your files, database and backups stay in the data and storage directories you choose on your own Linux host. Accounts are local to your server; DumpBox has no hosted account service or third-party sign-in.
+- Accounts use bcrypt password hashes and HttpOnly, SameSite cookies that are regenerated at login. State-changing requests are checked against the request's origin.
+- Share links can expire, be password-protected, limit downloads and be revoked. Universal Drop links have their own expiry and size limits, and incoming files wait for your approval.
+- Device tokens control WebDAV and other device access; create and revoke them from the web interface.
+- Initial setup is restricted to a browser on the server itself. Remote access is something you configure, usually with HTTPS through a reverse proxy or a VPN.
+- The application has no analytics, telemetry or automatic update check. Browser and desktop clients send ordinary requests only to the DumpBox server address you configure; LocalDrop is the exception described below.
 
-- **Server:** generic Linux x86_64 with Docker Engine 24+ / Compose v2.
-- **Client:** the primary download is a Linux x86_64 AppImage built from the
-  included source, with an additional `.deb` package. Launch was checked only
-  in the available Linux environment, not on clean Fedora/Arch/Pop!_OS
-  machines. RPM/Flatpak/Arch packages are not built yet.
-  No native mobile app — use the browser.
-- **Not implemented:** encryption at rest, automatic updates, built-in remote
-  access setup. SMB host integration is not configured by DumpBox.
+**Where data goes.** Shares, Drop Rooms and Universal Drop uploads are stored on your server; Universal Drop holds incoming files in quarantine until you accept them. LocalDrop is the exception: ordinary page and API requests go to your configured DumpBox server, but the file bytes go browser to browser over WebRTC and DumpBox relays only the signalling. The shipped browser client contacts a public STUN server for address discovery; file bytes do not pass through STUN. The server can expose configured TURN relays through `/api/local/config`, but the shipped client does not consume them in 1.0.0, so no relay carries the transfer. Remote access, tunnels and SMB are infrastructure you configure yourself.
 
-See [Platform support](docs/PLATFORM-SUPPORT.md) and
-[Known limitations](docs/KNOWN-LIMITATIONS.md).
+**Encryption at rest is not implemented.** Files and notes are stored as plain text on the server's disks. How secure a deployment is depends on your host, your network and how you expose it; DumpBox does not set up secure remote access for you. See [Security and privacy](docs/SECURITY-AND-PRIVACY.md) and [Data ownership and encryption](docs/DATA-OWNERSHIP-AND-ENCRYPTION.md).
 
-## Documentation
+To report a security defect, use GitHub's private vulnerability reporting on this repository or follow [SECURITY.md](SECURITY.md). Please do not open a public issue.
 
-The full manual starts at [docs/INDEX.md](docs/INDEX.md). Highlights:
-[first run](docs/FIRST-RUN.md) · [remote access](docs/REMOTE-ACCESS.md) ·
-[storage](docs/STORAGE.md) · [backup & restore](docs/BACKUP-RESTORE.md) ·
-[updates & rollback](docs/UPDATES-AND-ROLLBACK.md) ·
-[troubleshooting](docs/TROUBLESHOOTING.md) ·
-[security & privacy](docs/SECURITY-AND-PRIVACY.md) · [FAQ](docs/FAQ.md).
+## Current limitations
 
-## Security
+- No encryption at rest; notes marked as secrets are masked on screen but stored as plain text.
+- No automatic update channel.
+- No built-in remote-access setup; you configure HTTPS or a VPN yourself.
+- SMB host integration is not configured automatically by DumpBox.
+- No native mobile app; phones and tablets use the browser.
+- Two built-in roles only; no fine-grained user permissions.
+- Desktop client launch has not been tested on clean Fedora, Arch and Pop!_OS installs; RPM, Flatpak and Arch packages are not built.
+- The supported Docker build can fail with `ECONNRESET` on some fresh hosts; a host-network build is a known workaround.
+- The official 1.0.0 release is not published, so there are no public downloads yet.
 
-Do not open a public issue for a security defect. Use GitHub's **private
-vulnerability reporting** on this repository, or follow
-[SECURITY.md](SECURITY.md). Include the affected version, reproduction steps
-and impact, and never include real credentials or personal data.
+## Documentation, downloads, contributing and licence
 
-## License and contribution
+The full manual starts at [docs/INDEX.md](docs/INDEX.md). Useful next stops: [first run](docs/FIRST-RUN.md), [server installation](docs/SERVER-INSTALL.md), [client installation](docs/CLIENT-INSTALL.md), [remote access](docs/REMOTE-ACCESS.md), [storage](docs/STORAGE.md), [backup and restore](docs/BACKUP-RESTORE.md), [updates and rollback](docs/UPDATES-AND-ROLLBACK.md), [troubleshooting](docs/TROUBLESHOOTING.md), [security and privacy](docs/SECURITY-AND-PRIVACY.md) and the [FAQ](docs/FAQ.md).
 
-DumpBox is licensed under the **MIT License**
-([LICENSE](LICENSE)). Third-party dependencies keep their own licences — see
-[Third-party notices](docs/THIRD-PARTY-NOTICES.md).
+Release status and expected assets are described in [Downloads](docs/DOWNLOADS.md), [RELEASE-NOTES.md](RELEASE-NOTES.md) and [CHANGELOG.md](CHANGELOG.md). Draft [release notes](RELEASE-NOTES.md) and the [manual acceptance plan](docs/MANUAL-ACCEPTANCE-PLAN.md) record what is confirmed locally and what still needs human verification on a device or network.
 
-Contributions are welcome; read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[Code of Conduct](CODE_OF_CONDUCT.md) first. Use **DumpBox** for the product
-name; preserve lowercase technical identifiers such as `dumpbox`,
-`dumpbox-client` and `DUMPBOX_*` for compatibility.
+Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first.
+
+DumpBox is licensed under the **MIT License** ([LICENSE](LICENSE)). Third-party dependencies keep their own licences; see [Third-party notices](docs/THIRD-PARTY-NOTICES.md).

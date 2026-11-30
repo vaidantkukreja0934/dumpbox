@@ -47,7 +47,7 @@ done
 [ "$DATA_DIR" != "$STORAGE_DIR" ] || fail "Data and storage directories must differ."
 case "$DATA_DIR/" in "$STORAGE_DIR/"*) fail "Data and storage directories must not contain one another." ;; esac
 case "$STORAGE_DIR/" in "$DATA_DIR/"*) fail "Data and storage directories must not contain one another." ;; esac
-command -v sqlite3 >/dev/null 2>&1 || fail "sqlite3 is required on the restore host for database integrity checks."
+command -v sqlite3 >/dev/null 2>&1 || fail "sqlite3 is required on the restore host for database integrity checks. Install it with your package manager (for example: sudo apt install sqlite3) before running restore; DumpBox does not install host packages."
 
 # Extract into a private temporary directory. No live path is changed here.
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/dumpbox-restore.XXXXXX")
@@ -134,16 +134,35 @@ sqlite3 -readonly -batch -bail "$DATA_STAGE/dumpbox.db" 'PRAGMA integrity_check;
 [ -z "$(sqlite3 -readonly -batch -bail "$DATA_STAGE/dumpbox.db" 'PRAGMA foreign_key_check;')" ] ||
   fail 'Staged database failed its foreign-key check.'
 
+# Portable backups never carry the session secret. Preserve the local secret
+# when restoring onto an existing install; otherwise generate a fresh one.
+RESTORE_SECRET=
+if [ -f "$ENV_FILE" ]; then
+  RESTORE_SECRET=$(sed -n 's/^DUMPBOX_SESSION_SECRET=//p' "$ENV_FILE" | head -1)
+fi
+if [ -z "$RESTORE_SECRET" ]; then
+  if command -v openssl >/dev/null 2>&1; then
+    RESTORE_SECRET=$(openssl rand -base64 48)
+  elif command -v node >/dev/null 2>&1; then
+    RESTORE_SECRET=$(node -e "process.stdout.write(require('crypto').randomBytes(48).toString('base64url'))")
+  else
+    fail 'Restore needs openssl or node to generate a fresh session secret.'
+  fi
+fi
+[ -n "$RESTORE_SECRET" ] || fail 'Could not determine a session secret for the restored configuration.'
+
 # Rewrite restored paths to the selected restore targets so Compose will use
 # the directories that this transaction commits.
-awk -v data="$DATA_DIR" -v storage="$STORAGE_DIR" '
+awk -v data="$DATA_DIR" -v storage="$STORAGE_DIR" -v secret="$RESTORE_SECRET" '
   BEGIN { d=0; s=0 }
   /^DUMPBOX_DATA_DIR=/ { print "DUMPBOX_DATA_DIR=" data; d=1; next }
   /^DUMPBOX_STORAGE_DIR=/ { print "DUMPBOX_STORAGE_DIR=" storage; s=1; next }
+  /^DUMPBOX_SESSION_SECRET=/ { next }
   { print }
   END {
     if (!d) print "DUMPBOX_DATA_DIR=" data
     if (!s) print "DUMPBOX_STORAGE_DIR=" storage
+    print "DUMPBOX_SESSION_SECRET=" secret
   }
 ' "$tmpdir/env" > "$ENV_STAGE"
 chmod 600 -- "$ENV_STAGE"

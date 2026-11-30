@@ -66,7 +66,11 @@ fi
 
 tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/dumpbox-backup.XXXXXX")
 chmod 700 -- "$tmpdir"
-cp -p -- "$ENV_FILE" "$tmpdir/env"
+# The session secret is deliberately excluded from portable backups, matching
+# the Server Console backup policy. restore.sh preserves the local secret (or
+# generates a fresh one on a clean host).
+grep -v '^DUMPBOX_SESSION_SECRET=' "$ENV_FILE" > "$tmpdir/env" || [ $? -eq 1 ]
+printf '# DUMPBOX_SESSION_SECRET intentionally excluded; restore preserves a local secret or generates a fresh one.\n' >> "$tmpdir/env"
 cp -p -- "$COMPOSE_FILE" "$tmpdir/docker-compose.yml"
 # Both files may contain secrets; do not rely on their original modes.
 chmod 600 -- "$tmpdir/env" "$tmpdir/docker-compose.yml"
@@ -89,4 +93,4 @@ cleanup_tmp
 success=true
 echo "Backup created: $ARCHIVE"
 echo "SHA-256 manifest: $ARCHIVE.sha256"
-echo "The archive contains the generated secret; store it privately."
+echo "The session secret is not included; restore keeps the local secret or generates a fresh one."

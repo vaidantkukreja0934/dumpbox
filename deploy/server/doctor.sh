@@ -12,8 +12,7 @@ DATA_DIR=$(sed -n 's/^DUMPBOX_DATA_DIR=//p' "$ENV_FILE" | head -1)
 STORAGE_DIR=$(sed -n 's/^DUMPBOX_STORAGE_DIR=//p' "$ENV_FILE" | head -1)
 PORT=$(sed -n 's/^DUMPBOX_HTTP_PORT=//p' "$ENV_FILE" | head -1)
 PORT=${PORT:-3070}
-HOST_VALUE=$(sed -n 's/^DUMPBOX_PUBLISH_HOST=//p' "$ENV_FILE" | head -1)
-HOST_VALUE=${HOST_VALUE:-127.0.0.1}
+HOST_VALUE=127.0.0.1
 
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" config -q
 echo "Compose configuration: OK"
