@@ -23,7 +23,7 @@ and share or receive files without handing them to someone else's servers.
 
 </div>
 
-> **Release status:** the public source repository is [github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox). The official 1.0.0 release, including public downloads, is not published yet; release assets are prepared locally only. See [Downloads](#downloads).
+> **Release status:** DumpBox 1.0.0 is published. Download the Linux server bundle and desktop clients from the [official GitHub release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0), and verify package checksums before installation. See [Downloads](#downloads).
 
 ---
 
@@ -162,9 +162,9 @@ First-run setup happens in a browser on the server machine: that is where the ow
 - Docker Compose v2
 - About 2 GB of free disk for the image build, plus room for your files and backups
 
-The supported installation is the guided Docker Compose server bundle described in [Server installation](docs/SERVER-INSTALL.md). The official 1.0.0 release is not published yet, so no public installer is available today; the steps below apply once the [Downloads](docs/DOWNLOADS.md) page has the published assets. Until then, the public source repository is the only legitimate place to get the code, with developer-oriented source instructions in [Installation reference](docs/INSTALLATION.md).
+The supported installation is the guided Docker Compose server bundle described in [Server installation](docs/SERVER-INSTALL.md). DumpBox 1.0.0 is publicly available from the [official GitHub release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0). Follow the steps below to verify and install the published server bundle. Developer-oriented source instructions are in [Installation reference](docs/INSTALLATION.md).
 
-1. After the release is published, download `dumpbox-server-1.0.0.zip` and `SHA256SUMS`, then verify the download on the machine that will run the server:
+1. Download `dumpbox-server-1.0.0.zip` and `SHA256SUMS` from the [official 1.0.0 release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0), place them in the same directory, and verify the download on the machine that will run the server:
 
    ```sh
    sha256sum -c SHA256SUMS
