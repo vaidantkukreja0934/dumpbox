@@ -78,6 +78,7 @@ jobs:
             release/SERVER-SHA256SUMS
 
   desktop-client:
+    needs: server-bundle
     name: Linux client (AppImage primary + .deb) and checksums
     runs-on: ubuntu-latest
     steps:
