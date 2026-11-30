@@ -216,11 +216,11 @@ For current details, see [Platform support](docs/PLATFORM-SUPPORT.md) and [Downl
 
 | Where to get DumpBox | Status |
 | --- | --- |
-| Source code | Public now at [github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox) |
-| Official 1.0.0 server ZIP, AppImage, `.deb` and checksums | Prepared locally; not publicly downloadable until the release is published |
-| RPM, Flatpak and Arch packages | Planned, not built |
+| Source code | Public at [github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox) |
+| Official 1.0.0 server ZIP, AppImage, `.deb` and checksums | [Published on GitHub Releases](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0) |
+| RPM, Flatpak and Arch packages | Not included in 1.0.0 |
 
-The files listed in [Downloads](docs/DOWNLOADS.md) are expected release assets, not current public downloads. Until the release is published, use the public source repository; do not assume an installer found elsewhere is official.
+Download only from the [official 1.0.0 release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0), and verify the published `SHA256SUMS` file before installation. The supported server installer is the guided Docker Compose bundle; GitHub's automatically generated source archives are source snapshots, not installers.
 
 ## Security and privacy
 
@@ -235,7 +235,7 @@ The files listed in [Downloads](docs/DOWNLOADS.md) are expected release assets, 
 
 **Encryption at rest is not implemented.** Files and notes are stored as plain text on the server's disks. How secure a deployment is depends on your host, your network and how you expose it; DumpBox does not set up secure remote access for you. See [Security and privacy](docs/SECURITY-AND-PRIVACY.md) and [Data ownership and encryption](docs/DATA-OWNERSHIP-AND-ENCRYPTION.md).
 
-To report a security defect, use GitHub's private vulnerability reporting on this repository or follow [SECURITY.md](SECURITY.md). Please do not open a public issue.
+Do not report security defects in public issues. See [SECURITY.md](SECURITY.md) for the current reporting status. GitHub private vulnerability reporting has not yet been verified as enabled, and no alternate private contact is published; do not include sensitive details in public discussions.
 
 ## Current limitations
 
