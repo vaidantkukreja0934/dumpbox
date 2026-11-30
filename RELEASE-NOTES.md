@@ -109,8 +109,10 @@ they are not the supported path for new users.
   over WebRTC and DumpBox relays only signalling; the default ICE setup
   contacts a public STUN server, and configured TURN relays carry transfers
   when a direct path is unavailable.
-- Report security defects privately via
-  [SECURITY.md](SECURITY.md), not a public issue.
+- Do not open public issues for security defects. The repository's private
+  vulnerability-reporting setting has not been verified as enabled and no
+  alternate private contact is published; see [SECURITY.md](SECURITY.md) for
+  the current limitation and do not post sensitive details publicly.
 
 ## Known limitations
 
