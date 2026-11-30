@@ -41,10 +41,16 @@ for f in package.json package-lock.json Dockerfile .dockerignore .env.example RE
   cp -p -- "$ROOT/$f" "$STAGE/"
 done
 # Preserve the native/ path expected by Dockerfile and .dockerignore.
-if [ -f "$ROOT/native/MPL-2.0.txt" ]; then
-  mkdir -p "$STAGE/native"
-  cp -p -- "$ROOT/native/MPL-2.0.txt" "$STAGE/native/MPL-2.0.txt"
-fi
+[ -f "$ROOT/native/MPL-2.0.txt" ] || {
+  echo "ERROR: required native/MPL-2.0.txt is missing from source" >&2
+  exit 1
+}
+mkdir -p "$STAGE/native"
+cp -p -- "$ROOT/native/MPL-2.0.txt" "$STAGE/native/MPL-2.0.txt"
+[ -f "$STAGE/native/MPL-2.0.txt" ] || {
+  echo "ERROR: required native/MPL-2.0.txt is missing from server bundle staging" >&2
+  exit 1
+}
 mkdir -p "$STAGE/docs"
 if [ -f "$ROOT/docs/SERVER-DISTRIBUTION.md" ]; then
   cp -p -- "$ROOT/docs/SERVER-DISTRIBUTION.md" "$STAGE/docs/"
