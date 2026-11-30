@@ -208,6 +208,7 @@ describe("organisation",()=>{
   fireEvent.click(await screen.findByText("Move to Trash"));
   await waitFor(async()=>expect((await call("GET","/notes?view=trash")).body.total).toBe(1));
   fireEvent.click(screen.getByText("Trash",{selector:".nt-nav .grow"}));
+  await screen.findByRole("heading",{name:"Trash"}); // wait for the filter change, not the old view's remaining row
   await waitFor(()=>expect(document.querySelectorAll(".nt-row").length).toBe(1));
   fireEvent.click(screen.getAllByLabelText("Note actions")[0]);
   fireEvent.click(await screen.findByText("Restore"));
