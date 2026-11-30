@@ -25,7 +25,7 @@ Store, organise, access and share your files from anywhere you choose — with y
 
 <br>
 
-<img src="assets/screenshots/files-workspace.png" alt="dumpbox private cloud storage showing files, folders and previews" width="940">
+<img src="assets/screenshots/files-workspace.png" alt="dumpbox private cloud showing files, folders and previews" width="940">
 
 <sub>Your own cloud storage — open it in a browser on your computer, phone or tablet.</sub>
 
