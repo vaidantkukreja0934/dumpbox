@@ -69,8 +69,9 @@ reproducibility is **not claimed**. See
 First install:
 
 1. On a generic Linux x86_64 host with Docker Engine 24+ and Compose v2,
-   obtain `dumpbox-server-1.0.0.zip` and `SHA256SUMS` **once the release is
-   published**, then run `sha256sum -c SHA256SUMS`.
+   download `dumpbox-server-1.0.0.zip` and `SHA256SUMS` from the
+   [official 1.0.0 release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0),
+   then run `sha256sum -c SHA256SUMS`.
 2. Unzip and run `./install.sh` from inside the bundle. It asks where to keep
    data and storage, generates a private `.env`, builds the image and starts
    the service bound to `127.0.0.1`.
