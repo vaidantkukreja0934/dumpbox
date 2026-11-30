@@ -43,6 +43,9 @@
     "linux": {
       "deb": {
         "desktopTemplate": "./deb/dumpbox.desktop",
+        "changelog": "./deb/changelog",
+        "depends": ["libc6", "libwebkit2gtk-4.1-0", "libgtk-3-0"],
+        "section": "utils",
         "files": {
         "/usr/share/doc/dumpbox-client/copyright": "./deb/copyright",
         "/usr/share/doc/dumpbox-client/THIRD-PARTY-NOTICES.md": "../../docs/THIRD-PARTY-NOTICES.md",
