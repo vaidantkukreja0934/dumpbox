@@ -1,6 +1,8 @@
 name: Release (manual, no publish)
 
 on:
+  push:
+    branches: [release/1.0.0-publication-ready]
   workflow_dispatch:
     inputs:
       version:
@@ -37,7 +39,7 @@ jobs:
           bash scripts/test-docker-install.sh
       - name: Verify requested release version
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ inputs.version || '1.0.0' }}
         run: |
           node - <<'NODE'
           const fs = require('node:fs');
@@ -59,24 +61,24 @@ jobs:
           NODE
       - name: Build server ZIP
         env:
-          DUMPBOX_VERSION: ${{ inputs.version }}
+          DUMPBOX_VERSION: ${{ inputs.version || '1.0.0' }}
         run: bash deploy/server/build-server-zip.sh
       - name: Verify ZIP and checksums
         env:
-          DUMPBOX_VERSION: ${{ inputs.version }}
+          DUMPBOX_VERSION: ${{ inputs.version || '1.0.0' }}
         run: |
-          unzip -t "release/dumpbox-server-${{ inputs.version }}.zip"
+          unzip -t "release/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip"
           # Cross-job integrity manifest for this ZIP only. The published
           # three-file manifest is assembled by the desktop job at
           # release/SHA256SUMS, matching the documentation.
-          (cd release && sha256sum "dumpbox-server-${{ inputs.version }}.zip" > SERVER-SHA256SUMS)
+          (cd release && sha256sum "dumpbox-server-${{ inputs.version || '1.0.0' }}.zip" > SERVER-SHA256SUMS)
           (cd release && sha256sum -c SERVER-SHA256SUMS)
       - name: Upload artifact for manual review
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: dumpbox-server-${{ inputs.version }}
+          name: dumpbox-server-${{ inputs.version || '1.0.0' }}
           path: |
-            release/dumpbox-server-${{ inputs.version }}.zip
+            release/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip
             release/SERVER-SHA256SUMS
 
   desktop-client:
@@ -91,7 +93,7 @@ jobs:
           cache: npm
       - name: Verify requested release version
         env:
-          VERSION: ${{ inputs.version }}
+          VERSION: ${{ inputs.version || '1.0.0' }}
         run: |
           node - <<'NODE'
           const fs = require('node:fs');
@@ -114,11 +116,11 @@ jobs:
       - name: Download server artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: dumpbox-server-${{ inputs.version }}
+          name: dumpbox-server-${{ inputs.version || '1.0.0' }}
           path: server-artifact
       - name: Verify downloaded server ZIP
         run: |
-          test -f "server-artifact/dumpbox-server-${{ inputs.version }}.zip"
+          test -f "server-artifact/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip"
           (cd server-artifact && sha256sum -c SERVER-SHA256SUMS)
       - name: Install Tauri Linux dependencies
         run: |
@@ -169,34 +171,34 @@ jobs:
             }
           done
           lintian --fail-on error "$DEB"
-          cp "$APPIMAGE" "DumpBox-${{ inputs.version }}-x86_64.AppImage"
-          cp "$DEB" "dumpbox-client_${{ inputs.version }}_amd64.deb"
+          cp "$APPIMAGE" "DumpBox-${{ inputs.version || '1.0.0' }}-x86_64.AppImage"
+          cp "$DEB" "dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb"
       - name: Combine all release checksums
         run: |
           # The published manifest lives at release/SHA256SUMS, matching the
           # docs. It covers exactly the three files uploaded to the release.
           mkdir -p release
-          cp "DumpBox-${{ inputs.version }}-x86_64.AppImage" \
-             "dumpbox-client_${{ inputs.version }}_amd64.deb" \
-             "server-artifact/dumpbox-server-${{ inputs.version }}.zip" release/
-          (cd release && sha256sum "DumpBox-${{ inputs.version }}-x86_64.AppImage" \
-             "dumpbox-client_${{ inputs.version }}_amd64.deb" \
-             "dumpbox-server-${{ inputs.version }}.zip" > SHA256SUMS)
+          cp "DumpBox-${{ inputs.version || '1.0.0' }}-x86_64.AppImage" \
+             "dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb" \
+             "server-artifact/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip" release/
+          (cd release && sha256sum "DumpBox-${{ inputs.version || '1.0.0' }}-x86_64.AppImage" \
+             "dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb" \
+             "dumpbox-server-${{ inputs.version || '1.0.0' }}.zip" > SHA256SUMS)
           (cd release && sha256sum -c SHA256SUMS)
           test "$(wc -l < release/SHA256SUMS)" -eq 3
       - name: Verify combined checksums
         run: |
           mkdir -p verify
-          cp release/DumpBox-${{ inputs.version }}-x86_64.AppImage \
-             release/dumpbox-client_${{ inputs.version }}_amd64.deb \
-             release/dumpbox-server-${{ inputs.version }}.zip verify/
+          cp release/DumpBox-${{ inputs.version || '1.0.0' }}-x86_64.AppImage \
+             release/dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb \
+             release/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip verify/
           (cd verify && sha256sum -c ../release/SHA256SUMS)
       - name: Upload artifacts for manual review
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: dumpbox-client-${{ inputs.version }}
+          name: dumpbox-client-${{ inputs.version || '1.0.0' }}
           path: |
-            release/DumpBox-${{ inputs.version }}-x86_64.AppImage
-            release/dumpbox-client_${{ inputs.version }}_amd64.deb
-            release/dumpbox-server-${{ inputs.version }}.zip
+            release/DumpBox-${{ inputs.version || '1.0.0' }}-x86_64.AppImage
+            release/dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb
+            release/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip
             release/SHA256SUMS
