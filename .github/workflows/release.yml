@@ -1,4 +1,4 @@
-name: Release (manual, no publish)
+name: Release (verified build and publish)
 
 on:
   push:
@@ -11,7 +11,7 @@ on:
         default: '1.0.0'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   server-bundle:
@@ -205,3 +205,15 @@ jobs:
             release/dumpbox-client_${{ inputs.version || '1.0.0' }}_amd64.deb
             release/dumpbox-server-${{ inputs.version || '1.0.0' }}.zip
             release/SHA256SUMS
+      - name: Publish verified files to the existing GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version || '1.0.0' }}
+        run: |
+          gh release view "v${VERSION}" >/dev/null
+          gh release upload "v${VERSION}" \
+            "release/DumpBox-${VERSION}-x86_64.AppImage" \
+            "release/dumpbox-client_${VERSION}_amd64.deb" \
+            "release/dumpbox-server-${VERSION}.zip" \
+            "release/SHA256SUMS" --clobber
+          gh release view "v${VERSION}"
