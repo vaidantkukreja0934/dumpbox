@@ -115,8 +115,6 @@ The optional Linux desktop app is available as an AppImage and a Debian `.deb` p
 
 ## Downloads and platform support
 
-<badge></badge>
-
 | Download | Availability in 1.0.0 |
 | --- | --- |
 | Linux x86_64 server bundle | Published |
