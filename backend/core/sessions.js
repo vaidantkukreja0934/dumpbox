@@ -1,6 +1,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const { requireAccountOwner, accountOwnerId, accountOwnerSessionId } = require('./account-principal');
 
 function sessionHandle(sid) {
   return crypto.createHash('sha256').update(String(sid)).digest('base64url');
@@ -28,7 +29,11 @@ function setPasswordAndRevokeOtherSessions(db, { userId, expectedHash, nextHash,
     ).run(nextHash, userId, expectedHash);
     if (updated.changes !== 1) return { changed: false, revoked: 0 };
 
-    const rows = db.prepare('SELECT sid, sess FROM sessions WHERE sid <> ?').all(currentSid);
+    // A null current session (native bearer request) means revoke every browser session.
+    // `sid <> NULL` is never true in SQL, so select all rows instead.
+    const rows = currentSid === null || currentSid === undefined
+      ? db.prepare('SELECT sid, sess FROM sessions').all()
+      : db.prepare('SELECT sid, sess FROM sessions WHERE sid <> ?').all(currentSid);
     const remove = db.prepare('DELETE FROM sessions WHERE sid = ?');
     let revoked = 0;
     for (const row of rows) {
@@ -44,9 +49,9 @@ function setPasswordAndRevokeOtherSessions(db, { userId, expectedHash, nextHash,
 }
 
 function revokeNativeSessions(db, userId) {
-  const crypto = require('node:crypto');
-  return db.prepare(`UPDATE native_sessions SET revoked_at=COALESCE(revoked_at,?),access_token_hash=?
-    WHERE user_id=? AND revoked_at IS NULL`).run(Date.now(), `revoked:${crypto.randomUUID()}`, userId).changes;
+  // access_token_hash is UNIQUE, so every revoked session needs its own marker.
+  return db.prepare(`UPDATE native_sessions SET revoked_at=COALESCE(revoked_at,?),access_token_hash='revoked:' || id
+    WHERE user_id=? AND revoked_at IS NULL`).run(Date.now(), userId).changes;
 }
 
 function revokeWebdavCredentials(db, userId) {
@@ -117,15 +122,11 @@ function removeSessionWithAudit(db, sid, expectedUserId, req, event, audit) {
 }
 
 module.exports = function registerSessionApi({ app, db, auth, admin, audit }) {
-  app.get('/api/sessions', auth, (req, res) => {
-    if (req.authPrincipal?.type !== 'session') {
-      return res.status(403).set('Cache-Control', 'no-store').json({ error: 'Browser session required' });
-    }
-
-    const userId = Number(req.session.user.id);
+  app.get('/api/sessions', auth, requireAccountOwner, (req, res) => {
+    const userId = accountOwnerId(req);
     try {
       const sessions = db.transaction(() => {
-        const rows = listUserSessions(db, userId, req.sessionID);
+        const rows = listUserSessions(db, userId, accountOwnerSessionId(req));
         recordRequiredAudit(audit, req, { action: 'auth.sessions.read', targetType: 'session', result: 'success' });
         return rows;
       }).immediate();
@@ -136,15 +137,12 @@ module.exports = function registerSessionApi({ app, db, auth, admin, audit }) {
     }
   });
 
-  app.delete('/api/sessions/:id', auth, (req, res) => {
-    if (req.authPrincipal?.type !== 'session') {
-      return res.status(403).set('Cache-Control', 'no-store').json({ error: 'Browser session required' });
-    }
+  app.delete('/api/sessions/:id', auth, requireAccountOwner, (req, res) => {
     if (!validHandle(req.params.id)) {
       return res.status(400).set('Cache-Control', 'no-store').json({ error: 'Invalid session ID' });
     }
 
-    const userId = Number(req.session.user.id);
+    const userId = accountOwnerId(req);
     const target = findUserSession(db, userId, req.params.id);
     if (!target) {
       return res.status(404).set('Cache-Control', 'no-store').json({ error: 'Session not found' });

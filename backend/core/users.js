@@ -1,6 +1,8 @@
 const bcrypt = require('bcryptjs');
 const { setPasswordAndRevokeOtherSessions } = require('./sessions');
 const { deleteUser } = require('./user-admin-service');
+const { requireAccountOwner, accountOwnerId, accountOwnerSessionId } = require('./account-principal');
+const { accountPasswordError } = require('./password-policy');
 
 module.exports = function usersDomain({app, db, auth, admin, audit, DATA, passwordThrottle}) {
   const recordProfileAudit = (req, action, userId, targetType = 'user') => {
@@ -40,14 +42,13 @@ app.get('/api/profile',auth,(req,res)=>{
    res.json({ok:true,avatar});
   });
   
-  app.post('/api/profile/username',auth,async(req,res)=>{
-   if(req.authPrincipal?.type!=='session')return res.status(403).json({error:'Browser session required'});
+  app.post('/api/profile/username',auth,requireAccountOwner,async(req,res)=>{
    const username=String(req.body?.username||'').trim();
    const password=String(req.body?.password||'');
    if(!username||username.length<3||username.length>32)
      return res.status(400).json({error:'Username must be 3–32 characters'});
    if(!password)return res.status(400).json({error:'Current password required'});
-   const u=db.prepare('SELECT * FROM users WHERE id=?').get(req.session.user.id);
+   const u=db.prepare('SELECT * FROM users WHERE id=?').get(accountOwnerId(req));
    const verification=passwordThrottle?.check(`username-change:${u?.id}:${req.ip}`);
    if(verification?.blocked){res.set('Retry-After',String(verification.retryAfterSeconds));return res.status(429).json({error:'Too many password verification attempts. Try again later'});}
    if(!u||!(await bcrypt.compare(password,u.password))){
@@ -70,17 +71,17 @@ app.get('/api/profile',auth,(req,res)=>{
    }
    if(result==='username-exists')return res.status(409).json({error:'Username already exists'});
    if(result!=='changed')return res.status(409).json({error:'Account changed during this request'});
-   req.session.user.username=username;
+   if(req.authPrincipal?.type==='session')req.session.user.username=username;
    res.json({ok:true,username});
   });
   
-  app.post('/api/profile/password',auth,async(req,res)=>{
-   if(req.authPrincipal?.type!=='session')return res.status(403).json({error:'Browser session required'});
+  app.post('/api/profile/password',auth,requireAccountOwner,async(req,res)=>{
    const current=String(req.body?.currentPassword||'');
    const next=String(req.body?.newPassword||'');
-   if(next.length<8||next.length>1024)return res.status(400).json({error:'New password must be 8–1024 characters long'});
+   const nextError=accountPasswordError(next);
+   if(nextError)return res.status(400).json({error:`New ${nextError[0].toLowerCase()}${nextError.slice(1)}.`});
    if(next===current)return res.status(400).json({error:'Choose a new password different from the current password'});
-   const u=db.prepare('SELECT * FROM users WHERE id=?').get(req.session.user.id);
+   const u=db.prepare('SELECT * FROM users WHERE id=?').get(accountOwnerId(req));
    const verification=passwordThrottle?.check(`profile-password:${u?.id}:${req.ip}`);
    if(verification?.blocked){res.set('Retry-After',String(verification.retryAfterSeconds));return res.status(429).json({error:'Too many password verification attempts. Try again later'});}
    if(!u||!(await bcrypt.compare(current,u.password))){
@@ -91,7 +92,7 @@ app.get('/api/profile',auth,(req,res)=>{
    passwordThrottle?.recordSuccess(verification?.bucket);
    const hash=await bcrypt.hash(next,12);
    let update;
-   try{update=setPasswordAndRevokeOtherSessions(db,{userId:u.id,expectedHash:u.password,nextHash:hash,currentSid:req.sessionID,
+   try{update=setPasswordAndRevokeOtherSessions(db,{userId:u.id,expectedHash:u.password,nextHash:hash,currentSid:accountOwnerSessionId(req),
     onChanged:({revoked})=>{
      recordProfileAudit(req,'account.password_change',u.id);
      if(revoked)recordProfileAudit(req,'auth.sessions.revoke_password_change',String(revoked),'session');
@@ -164,8 +165,9 @@ app.get('/api/profile',auth,(req,res)=>{
   
     if(!/^[A-Za-z0-9_.-]{3,32}$/.test(username))
      return res.status(400).json({error:'Username must be 3–32 characters and use letters, numbers, dot, dash or underscore'});
-    if(password.length<8||password.length>1024)
-     return res.status(400).json({error:'Password must be 8–1024 characters long'});
+    const passwordError=accountPasswordError(password);
+    if(passwordError)
+     return res.status(400).json({error:`${passwordError}.`});
     if(!Number.isFinite(quotaGb)||quotaGb<1||quotaGb>10000)
      return res.status(400).json({error:'Quota must be between 1 GB and 10000 GB'});
     if(db.prepare('SELECT id FROM users WHERE username=?').get(username))
@@ -203,7 +205,8 @@ app.get('/api/profile',auth,(req,res)=>{
     if(changes.enabled!==undefined&&typeof changes.enabled!=='boolean'&&changes.enabled!==0&&changes.enabled!==1)return res.status(400).json({error:'Invalid enabled state'});
     if(changes.password!==undefined){
      const pwd=String(changes.password);
-     if(pwd.length<8||pwd.length>1024)return res.status(400).json({error:'New password must be 8–1024 characters long'});
+     const pwdError=accountPasswordError(pwd);
+     if(pwdError)return res.status(400).json({error:`New ${pwdError[0].toLowerCase()}${pwdError.slice(1)}.`});
     }
     let quotaBytes;
     if(changes.quotaGb!==undefined){

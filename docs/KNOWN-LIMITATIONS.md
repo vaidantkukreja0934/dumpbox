@@ -32,7 +32,8 @@ They are listed plainly so you can decide whether dumpbox fits your needs.
 - Signing out without a connection to the server clears this device's saved
   credential, but the server session it created can remain valid until it
   expires (up to 30 days). To end that session immediately, sign out while
-  online or use the active-session list in Server Admin.
+  online. A signed-in session list/revocation screen is not shipped in the UI;
+  the underlying session endpoints exist but are not exposed in Server Admin.
 - A brand-new server must be set up once in a browser. The desktop client joins
   an existing server; it does not contain a first-run account-creation form.
 - Host Samba provisioning, kernel project quotas and fanotify watching are

@@ -94,11 +94,10 @@ function createUniversalDropService({ db, activeRoot, secret, managedFiles = cre
 
 
   const sessionRow = (userId, id) => db.prepare('SELECT * FROM universal_drop_sessions WHERE id=? AND user_id=?').get(id, userId);
-  // Terminal links (expired or revoked) are not owner-visible at all; both
-  // states remain distinct internally via their respective timestamps. A
-  // closed one-time link stays visible as prior, still-correct behaviour.
+  // Only unexpired, unrevoked links are owner-visible. A closed one-time link
+  // stays visible until it expires; after that it is terminal like any other.
   const visibleSessionRow = (userId, id, at = now()) => db.prepare(`SELECT * FROM universal_drop_sessions
-    WHERE id=? AND user_id=? AND revoked_at IS NULL AND (expires_at>? OR closed_at IS NOT NULL)`)
+    WHERE id=? AND user_id=? AND revoked_at IS NULL AND expires_at>?`)
     .get(id, userId, new Date(at).toISOString());
   const fileRow = (userId, sessionId, id) => db.prepare(`SELECT f.* FROM universal_drop_files f JOIN universal_drop_sessions s ON s.id=f.session_id
     WHERE f.id=? AND f.session_id=? AND s.user_id=?`).get(id, sessionId, userId);
@@ -178,9 +177,9 @@ function createUniversalDropService({ db, activeRoot, secret, managedFiles = cre
     const skip = Math.max(0, Math.min(10000, Number(offset) || 0));
     // Terminal links (expired or revoked) are filtered server-side: they stop
     // being owner-visible on refresh, sign-out and restart without any manual
-    // cleanup click. Closed one-time links stay visible as before.
+    // cleanup click, including one-time links that were closed before expiry.
     const rows = db.prepare(`SELECT * FROM universal_drop_sessions WHERE user_id=?
-      AND revoked_at IS NULL AND (expires_at>? OR closed_at IS NOT NULL)
+      AND revoked_at IS NULL AND expires_at>?
       ORDER BY id DESC LIMIT ? OFFSET ?`).all(ownerId, new Date(at).toISOString(), take, skip);
     return rows.map(row => sessionView(row, { includeLink: true, at }));
   }
@@ -544,15 +543,14 @@ function createUniversalDropService({ db, activeRoot, secret, managedFiles = cre
    * universal_drop_files.file_id is ON DELETE SET NULL. The quarantine rows
    * themselves are cascade-deleted with the session, so receipt metadata is
    * intentionally discarded; accepted files' files rows, owner and permissions
-   * survive. Closed one-time links are kept while still unexpired and
-   * unrevoked (they remain owner-visible); a closed link that is later revoked
-   * is retired like any other revoked link.
+   * survive. A closed one-time link is retired once it expires (or is revoked),
+   * so it cannot remain in the owner's list indefinitely.
    */
   function expireSessions({ at = now(), batchSize = 200 } = {}) {
     const cutoff = new Date(at).toISOString();
     const take = Math.max(1, Math.min(1000, Number(batchSize) || 200));
     const sessions = db.prepare(`SELECT id FROM universal_drop_sessions
-      WHERE revoked_at IS NOT NULL OR (closed_at IS NULL AND expires_at<=?)
+      WHERE revoked_at IS NOT NULL OR expires_at<=?
       ORDER BY id LIMIT ?`).all(cutoff, take);
     if (!sessions.length) return { expired: 0, stagedRemoved: 0 };
     const stagedOf = db.prepare(`SELECT staged_name FROM universal_drop_files

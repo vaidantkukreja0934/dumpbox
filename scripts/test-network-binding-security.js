@@ -31,11 +31,14 @@ assert.match(compose, /127\.0\.0\.1:3070:3070/);
 assert.doesNotMatch(compose, /["']3070:3070["']/);
 assert.match(compose, /DUMPBOX_COOKIE_SECURE=1/);
 assert.match(compose, /WebDAV Basic credentials require HTTPS/);
-pass('Docker example publishes loopback only and documents TLS/WebDAV');
+assert.match(compose, /HOST=0\.0\.0\.0/);
+assert.match(compose, /DUMPBOX_ALLOW_WILDCARD_BIND=1/);
+pass('Docker bridge example publishes loopback only with explicit container opt-in');
 
 const dockerfile = fs.readFileSync(path.join(ROOT, 'Dockerfile'), 'utf8');
-assert.match(dockerfile, /DUMPBOX_ALLOW_WILDCARD_BIND=1/);
-pass('container wildcard bind is explicit and documented');
+assert.match(dockerfile, /HOST=127\.0\.0\.1/);
+assert.match(dockerfile, /DUMPBOX_ALLOW_WILDCARD_BIND=0/);
+pass('image defaults to loopback binding without wildcard opt-in');
 
 const unit = fs.readFileSync(path.join(ROOT, 'deploy/systemd/dumpbox.service.example'), 'utf8');
 assert.match(unit, /Environment=HOST=127\.0\.0\.1/);
@@ -51,7 +54,8 @@ pass('Docker documentation explains HTTPS topology');
 
 assert.equal(isValidConfiguredSessionSecret('change-me-to-a-long-random-secret'), false);
 assert.equal(isValidConfiguredSessionSecret('REPLACE_WITH_OUTPUT_OF_OPENSSL_RAND_BASE64_48'), false);
-assert.equal(isValidConfiguredSessionSecret('a'.repeat(48)), true);
-pass('example secrets are not deployable values');
+assert.equal(isValidConfiguredSessionSecret('a'.repeat(48)), false);
+assert.equal(isValidConfiguredSessionSecret(require('node:crypto').randomBytes(48).toString('base64url')), true);
+pass('example secrets and low-diversity values are not deployable values');
 
 console.log(`\n${passed} network/security default checks passed.`);

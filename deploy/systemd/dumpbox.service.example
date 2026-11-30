@@ -8,7 +8,10 @@
 #
 # WorkingDirectory must be the directory that contains backend/server.js.
 # Data/storage directories must exist and be writable by the service user.
-# Set a long random DUMPBOX_SESSION_SECRET (e.g. `openssl rand -base64 48`).
+# Put a long random DUMPBOX_SESSION_SECRET in a mode-0600 environment file
+# (e.g. /etc/dumpbox.env) and point EnvironmentFile= at it. Never put the
+# secret in the unit itself; unit contents are commonly shown in diagnostics.
+# Generate one with: openssl rand -base64 48
 # See docs/CONFIGURATION.md for the full environment reference.
 
 [Unit]
@@ -19,9 +22,9 @@ Wants=network-online.target
 [Service]
 # --- Replace with real values ------------------------------------
 WorkingDirectory=/opt/dumpbox
+EnvironmentFile=/etc/dumpbox.env
 Environment=DUMPBOX_DATA_DIR=/var/lib/dumpbox/data
 Environment=DUMPBOX_STORAGE_DIR=/var/lib/dumpbox/storage
-Environment=DUMPBOX_SESSION_SECRET=REPLACE_WITH_OUTPUT_OF_OPENSSL_RAND_BASE64_48
 Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 Environment=PORT=3070

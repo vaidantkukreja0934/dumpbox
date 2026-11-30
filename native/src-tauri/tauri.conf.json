@@ -34,15 +34,20 @@
       "icons/icon.svg"
     ],
     "resources": {
-      "../app-dist/dumpbox/": "webview/"
+      "../app-dist/dumpbox/": "webview/",
+      "../../LICENSE": "licenses/LICENSE",
+      "../MPL-2.0.txt": "licenses/MPL-2.0.txt",
+      "../../docs/THIRD-PARTY-NOTICES.md": "licenses/THIRD-PARTY-NOTICES.md",
+      "../../docs/THIRD-PARTY-LICENSE-TEXTS.md": "licenses/THIRD-PARTY-LICENSE-TEXTS.md"
     },
     "linux": {
       "deb": {
         "desktopTemplate": "./deb/dumpbox.desktop",
         "files": {
-        "/usr/share/doc/dumpbox/copyright": "./deb/copyright",
-        "/usr/share/doc/dumpbox/THIRD-PARTY-NOTICES.md": "../../docs/THIRD-PARTY-NOTICES.md",
-        "/usr/share/doc/dumpbox/THIRD-PARTY-LICENSE-TEXTS.md": "../../docs/THIRD-PARTY-LICENSE-TEXTS.md"
+        "/usr/share/doc/dumpbox-client/copyright": "./deb/copyright",
+        "/usr/share/doc/dumpbox-client/THIRD-PARTY-NOTICES.md": "../../docs/THIRD-PARTY-NOTICES.md",
+        "/usr/share/doc/dumpbox-client/THIRD-PARTY-LICENSE-TEXTS.md": "../../docs/THIRD-PARTY-LICENSE-TEXTS.md",
+        "/usr/share/doc/dumpbox-client/MPL-2.0.txt": "../MPL-2.0.txt"
         }
       }
     }

@@ -21,7 +21,7 @@ setup on your own host; dumpbox does not configure them for you.
    ```sh
    DUMPBOX_COOKIE_SECURE=1
    DUMPBOX_TRUST_PROXY=<your proxy's network, e.g. 127.0.0.1/32>
-   DUMPBOX_CANONICAL_ORIGIN=https://files.example.com
+   DUMPBOX_CANONICAL_ORIGINS=https://files.example.com
    ```
 
    The first makes browser cookies Secure; the second lets dumpbox honour the

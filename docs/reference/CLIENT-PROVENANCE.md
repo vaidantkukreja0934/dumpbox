@@ -2,11 +2,17 @@
 
 ## Status
 
-Both Linux client packages were rebuilt from the exact source in this release
-candidate after the dependency graph was aligned and the licensing changes were
-applied. The build used clean, lockfile-driven `npm ci` installs in this tree
-(no symlinked `node_modules`). Full build logs are retained as private evidence
-outside the public repository.
+The recorded build evidence below comes from the release candidate after the
+dependency graph was aligned and the licensing changes were applied. It used
+clean, lockfile-driven `npm ci` installs in that tree (no symlinked
+`node_modules`). Full build logs are retained as private evidence outside the
+public repository. No built packages are present in this source tree; the
+recorded hashes must be re-verified against artifacts built for the release.
+
+The hashes below are **historical release-candidate values from this host**.
+They are not verified hashes of any final release artifact: the release
+workflow rebuilds all three packages. Use the published `release/SHA256SUMS`
+for the final files; do not use these values to accept a downloaded artifact.
 
 This is **not** a claim of byte-for-byte reproducibility: a second build on a
 different machine or at a different time may produce different bytes. It *does*
@@ -22,17 +28,18 @@ additional package for Debian-family systems.
 |---|---|---|
 | File | `DumpBox-1.0.0-x86_64.AppImage` | `dumpbox-client_1.0.0_amd64.deb` |
 | Size | 89,467,384 bytes (85.32 MiB) | 8,890,858 bytes |
-| SHA-256 | `60e8d8436b7f3257c758a971474e674925a3ec7b5a1652960f15d9332f049b15` | `a70be606d33f2468f593024e7e71b21841567d40927df920d8f074e766f0164b` |
+| Historical RC SHA-256 (unverified) | `60e8d8436b7f3257c758a971474e674925a3ec7b5a1652960f15d9332f049b15` | `a70be606d33f2468f593024e7e71b21841567d40927df920d8f074e766f0164b` |
 | Format | self-mounting AppImage (SquashFS + AppRun), mode 755 | Debian binary package, amd64 |
 | Declared/required libraries | bundles most GTK stack; still needs host glibc, libwebkit2gtk-4.1 and GTK 3 runtime | `libwebkit2gtk-4.1-0`, `libgtk-3-0` |
 | Maintainer field | n/a | `dumpbox` |
 | Source revision | No Git metadata in this tree; binding is by identical source copy, clean lockfile install and embedded asset hashes | same |
 
-The server archive `dumpbox-server-1.0.0.zip` is a separate artefact;
-its SHA-256 is `042428c1be580ed1f4ed45e21fd16f8fc9d08a00eea6704cb311d3956a75b469`.
-The three public release files are listed in `release/SHA256SUMS`; the desktop
-integration helpers are source files in `deploy/desktop/` and are checksummed in
-`SOURCE-MANIFEST.sha256`.
+The server archive `dumpbox-server-1.0.0.zip` is a separate artefact; its
+historical RC SHA-256 was
+`042428c1be580ed1f4ed45e21fd16f8fc9d08a00eea6704cb311d3956a75b469` and is not
+validated for the rebuilt ZIP. The three public release files will be listed in `release/SHA256SUMS` at release
+freeze time; the desktop integration helpers are source files in `deploy/desktop/`
+and are checksummed in `SOURCE-MANIFEST.sha256`.
 
 ## Exact build commands
 
@@ -110,24 +117,30 @@ embeds hicolor PNGs (16–512 px) and the `.deb` bundles
 `cbb061b4baa4fd29f82e4a847102911350ac8e7ce4a4d8279bfe37279cdd4007`).
 No blue, gradient or alternative logo is present.
 
-Both packages carry the project MIT notice. The `.deb` bundles `copyright`,
-`THIRD-PARTY-NOTICES.md` and `THIRD-PARTY-LICENSE-TEXTS.md`; the AppImage
-carries the client binary, its desktop entry and icon files. The AppImage
-payload contains no server-side JavaScript, database or deployment files.
+Both package configurations map the project MIT `LICENSE`, `MPL-2.0.txt` and
+third-party notices into their payloads. The `.deb` additionally maps
+`copyright`, the notices and the MPL text into `/usr/share/doc/dumpbox-client/`.
+The AppImage also carries the client binary, its desktop entry and icon files,
+and no server-side JavaScript, database or deployment files. Payload presence
+must be confirmed from the built packages (pending build verification).
 
-## Runtime verification performed here
+## Historical runtime evidence (release candidate only)
 
-- The final AppImage was unpacked with `--appimage-extract` and its payload
+These observations describe an earlier release-candidate package on this host.
+They are **not** verification of the rebuilt release artifacts.
+
+- The RC AppImage was unpacked with `--appimage-extract` and its payload
   inspected: client binary, matching webview assets, desktop entry, icons.
-  No server artefacts are present.
-- The final AppImage was launched with a synthetic isolated `HOME` and
-  `XDG_CONFIG_HOME`/`XDG_DATA_HOME`. It started a local client gateway on
-  `127.0.0.1:37681`; `GET /dumpbox/` returned HTTP 200 and the page title was
-  `dumpbox`. No server was started and the live installation was untouched.
-  The test process was then stopped.
-- The Debian package was inspected with `dpkg-deb -I` and `dpkg-deb -c`:
-  Package `dumpbox-client`, Version `1.0.0`, Architecture `amd64`, correct
-  dependencies, notices and icon resources.
+  No server artefacts were observed in that RC payload.
+- The RC AppImage was launched with a synthetic isolated `HOME` and
+  `XDG_CONFIG_HOME`/`XDG_DATA_HOME`; a local gateway on `127.0.0.1:37681`
+  answered `GET /dumpbox/` with HTTP 200 and page title `dumpbox` in that
+  session. No server was started and the live installation was untouched.
+  The test process was then stopped. This is not evidence about the rebuilt
+  AppImage and must be repeated on the final artifact.
+- The RC Debian package was inspected with `dpkg-deb -I` and `dpkg-deb -c`:
+  Package `dumpbox-client`, Version `1.0.0`, Architecture `amd64`, with the
+  expected dependencies and icon resources at that time.
 
 ## Not verified
 
@@ -137,6 +150,8 @@ payload contains no server-side JavaScript, database or deployment files.
   reproducibility is **not** claimed.
 - No signing or attestation was applied.
 - The packages were not published, uploaded or installed over any live system.
+- The rebuilt release packages have not been runtime-tested in this tree; the
+  historical RC evidence above does not cover them.
 
 Verify the shipped files with:
 

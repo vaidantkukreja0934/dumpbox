@@ -13,10 +13,13 @@ interface is served by the server at `/dumpbox/`.
 ## Install
 
 ```sh
-unzip dumpbox-server-1.0.0.zip
+mkdir dumpbox-server-1.0.0
+unzip dumpbox-server-1.0.0.zip -d dumpbox-server-1.0.0
 cd dumpbox-server-1.0.0
 ./install.sh
 ```
+
+The ZIP has no enclosing directory; extraction must go into a folder you create.
 
 The installer asks where to keep the database/configuration and where to keep
 user files, generates a strong session secret, writes `.env` with mode `0600`,
@@ -25,6 +28,13 @@ builds the pinned image, starts the server and waits for the health check.
 No elevated privileges are requested. If you choose a directory your account
 cannot write, the installer stops with an explanation; choose another path or
 fix that directory's ownership yourself.
+
+The image build uses host networking by default because Docker's bridge network
+can stall npm registry access on fresh Linux hosts; each `npm ci` is also
+time-limited and retried. If a build fails, `.env` and your directories are
+kept and re-running `./install.sh` resumes the installation instead of asking
+for the paths again. To use bridge networking for the build, set
+`DUMPBOX_BUILD_NETWORK=bridge` in `.env` before re-running.
 
 ## First-run setup (guided)
 

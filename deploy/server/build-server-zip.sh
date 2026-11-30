@@ -36,10 +36,12 @@ copy_tree "$ROOT/frontend/" "$STAGE/frontend/"
 
 mkdir -p "$STAGE/scripts" "$STAGE/tools"
 cp -p -- "$ROOT/scripts/mark-fresh-install.js" "$STAGE/scripts/"
-cp -p -- "$ROOT/tools/docker-entrypoint.sh" "$STAGE/tools/"
+cp -p -- "$ROOT/tools/docker-entrypoint.sh" "$ROOT/tools/npm-ci-with-retry.sh" "$STAGE/tools/"
 for f in package.json package-lock.json Dockerfile .dockerignore .env.example README.md CHANGELOG.md LICENSE; do
   cp -p -- "$ROOT/$f" "$STAGE/"
 done
+# MPL text for unmodified Rust crates, shipped alongside the project licence.
+[ ! -f "$ROOT/native/MPL-2.0.txt" ] || cp -p -- "$ROOT/native/MPL-2.0.txt" "$STAGE/"
 mkdir -p "$STAGE/docs"
 if [ -f "$ROOT/docs/SERVER-DISTRIBUTION.md" ]; then
   cp -p -- "$ROOT/docs/SERVER-DISTRIBUTION.md" "$STAGE/docs/"

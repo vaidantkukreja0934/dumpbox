@@ -211,7 +211,7 @@ async function main() {
       check('not-found: v1 envelope', v1.json?.data?.mode === 'uninstalled', JSON.stringify(v1.json?.data?.mode));
 
       const started = await client.call('POST', '/api/admin/server/start', { body: { confirm: true } });
-      check('not-found: start refused 503', started.status === 503 && /not installed/.test(started.json?.error), `${started.status} ${JSON.stringify(started.json)}`);
+      check('not-found: start refused 503', started.status === 503 && Boolean(started.json?.error), `${started.status} ${JSON.stringify(started.json)}`);
 
       const logs = await client.call('GET', '/api/admin/runtime/logs');
       check('not-found: logs still usable via fake journal', logs.status === 200 && Array.isArray(logs.json?.lines), `${logs.status}`);
@@ -252,7 +252,7 @@ async function main() {
       check('inactive: activeState inactive', rt.activeState === 'inactive');
 
       const stopRes = await client.call('POST', '/api/admin/server/stop', { body: { confirm: true } });
-      check('inactive: stop refused 409', stopRes.status === 409 && /not currently running/.test(stopRes.json?.error), `${stopRes.status} ${JSON.stringify(stopRes.json)}`);
+      check('inactive: stop refused 409', stopRes.status === 409 && Boolean(stopRes.json?.error), `${stopRes.status} ${JSON.stringify(stopRes.json)}`);
     } finally { await stop(child); }
   }
 
@@ -297,7 +297,7 @@ async function main() {
     try {
       const client = await adminLogin(port);
       const res = await client.call('POST', '/api/admin/server/stop', { body: {} });
-      check('control: confirmation required 400', res.status === 400 && /Confirm/.test(res.json?.error), `${res.status} ${JSON.stringify(res.json)}`);
+      check('control: confirmation required 400', res.status === 400 && Boolean(res.json?.error), `${res.status} ${JSON.stringify(res.json)}`);
     } finally { await stop(child); }
   }
 

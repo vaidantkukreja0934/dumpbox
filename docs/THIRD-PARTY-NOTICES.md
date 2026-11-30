@@ -4,7 +4,7 @@ Complete offline inventory of packages installed from the npm lockfiles and
 Rust crates in the locked Cargo dependency graph, including first-party roots.
 Available third-party licence texts are reproduced in
 `docs/THIRD-PARTY-LICENSE-TEXTS.md`. Both files ship in the source archive,
-the server ZIP and the Debian client package.
+the server ZIP, the Debian client package and the Docker runtime image.
 
 DumpBox itself is licensed under the **MIT License**; the full text is at the
 repository root (`LICENSE`). Third-party packages keep their own licences.
@@ -595,8 +595,8 @@ third-party attributions.
 | rust:crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:crypto-common | 0.1.7 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:crypto-common | 0.2.2 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:cssparser | 0.37.0 | MPL-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:cssparser-macros | 0.7.1 | MPL-2.0 | Desktop (Rust) | identifier only (no bundled text) |
+| rust:cssparser | 0.37.0 | MPL-2.0 | Desktop (Rust) | [text](#5a857c8b758a) |
+| rust:cssparser-macros | 0.7.1 | MPL-2.0 | Desktop (Rust) | [text](#5a857c8b758a) |
 | rust:ctor | 1.0.13 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:ctutils | 0.4.8 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:darling | 0.24.1 | MIT | Desktop (Rust) | identifier only (no bundled text) |
@@ -617,7 +617,7 @@ third-party attributions.
 | rust:dom_query | 0.28.0 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:dpi | 0.1.2 | Apache-2.0 AND MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:dtoa | 1.0.11 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:dtoa-short | 0.3.5 | MPL-2.0 | Desktop (Rust) | identifier only (no bundled text) |
+| rust:dtoa-short | 0.3.5 | MPL-2.0 | Desktop (Rust) | [text](#5a857c8b758a) |
 | rust:dumpbox-native | 1.0.0 | MIT (project) | First-party Rust code | Project source; see root `LICENSE` |
 | rust:dumpbox-native-transport | 0.1.0 | MIT (project) | First-party Rust code | Project source; see root `LICENSE` |
 | rust:dunce | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
@@ -775,7 +775,7 @@ third-party attributions.
 | rust:objc2-web-kit | 0.3.2 | Zlib OR Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:once_cell | 1.21.4 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:oo7 | 0.7.1 | MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:option-ext | 0.2.0 | MPL-2.0 | Desktop (Rust) | identifier only (no bundled text) |
+| rust:option-ext | 0.2.0 | MPL-2.0 | Desktop (Rust) | [text](#5a857c8b758a) |
 | rust:ordered-stream | 0.2.0 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:pango | 0.18.3 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:pango-sys | 0.18.0 | MIT | Desktop (Rust) | identifier only (no bundled text) |
@@ -843,7 +843,7 @@ third-party attributions.
 | rust:schemars | 1.2.3 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:schemars_derive | 0.8.22 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:scopeguard | 1.2.0 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:selectors | 0.38.0 | MPL-2.0 | Desktop (Rust) | identifier only (no bundled text) |
+| rust:selectors | 0.38.0 | MPL-2.0 | Desktop (Rust) | [text](#5a857c8b758a) |
 | rust:semver | 1.0.28 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:serde | 1.0.229 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:serde_bytes | 0.11.19 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |

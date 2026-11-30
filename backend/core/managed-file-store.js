@@ -40,8 +40,14 @@ function createManagedFileStore({ activeRoot, trashRoot, roomsRoot } = {}) {
     return engine.resolve(safeName, { area, allowMissing, allowRoot: false });
   }
 
+  // Single choke point for every owned read/write/move/copy: require a
+  // complete row before resolving it to a physical path.
+  function ownedRel(row, area = 'active') {
+    return ownership.relPathForRow(ownership.assertOwnedRowComplete(row, area), area);
+  }
+
   function ownerPath(row, area = 'active', allowMissing = true) {
-    const rel = ownership.relPathForRow(row, area);
+    const rel = ownedRel(row, area);
     if (area === 'active') ownership.ensureUserSubtree(activeRoot, row.user_id, { lockRoots: true });
     else ownership.ensureUserSubtree(trashRoot, row.user_id);
     return engine.resolve(rel, { area, allowMissing, allowRoot: false });
@@ -63,7 +69,7 @@ function createManagedFileStore({ activeRoot, trashRoot, roomsRoot } = {}) {
   }
 
   function createReadStreamOwned(row, { area = 'active', start, end } = {}) {
-    const rel = ownership.relPathForRow(row, area);
+    const rel = ownedRel(row, area);
     return engine.createReadStream(rel, { area, start, end, allowRoot: false });
   }
 
@@ -96,7 +102,7 @@ function createManagedFileStore({ activeRoot, trashRoot, roomsRoot } = {}) {
   }
 
   async function writeNewOwned(row, readable) {
-    const rel = ownership.relPathForRow(row, 'active');
+    const rel = ownedRel(row, 'active');
     ownership.ensureUserSubtree(activeRoot, row.user_id, { lockRoots: true });
     ownership.ensurePhysicalFolderTree(activeRoot, row.user_id, row.folder);
     return engine.writeStream(rel, readable, {
@@ -227,15 +233,15 @@ function createManagedFileStore({ activeRoot, trashRoot, roomsRoot } = {}) {
 
   function commitStagedUploadOwned(stagedName, row) {
     const staged = validateStoredName(stagedName);
-    const rel = ownership.relPathForRow(row, 'active');
+    const rel = ownedRel(row, 'active');
     ownership.ensureUserSubtree(activeRoot, row.user_id, { lockRoots: true });
     ownership.ensurePhysicalFolderTree(activeRoot, row.user_id, row.folder);
     return engine.move(staged, rel, { sourceArea: 'active', destinationArea: 'active' });
   }
 
   function relocateOwned(sourceRow, destRow) {
-    const sourceRel = ownership.relPathForRow(sourceRow, 'active');
-    const targetRel = ownership.relPathForRow(destRow, 'active');
+    const sourceRel = ownedRel(sourceRow, 'active');
+    const targetRel = ownedRel(destRow, 'active');
     ownership.ensureUserSubtree(activeRoot, destRow.user_id, { lockRoots: true });
     ownership.ensurePhysicalFolderTree(activeRoot, destRow.user_id, destRow.folder);
     return engine.move(sourceRel, targetRel, { sourceArea: 'active', destinationArea: 'active' });
@@ -243,20 +249,20 @@ function createManagedFileStore({ activeRoot, trashRoot, roomsRoot } = {}) {
 
   function revertOwnedToStaged(row, stagedName) {
     const staged = validateStoredName(stagedName);
-    const rel = ownership.relPathForRow(row, 'active');
+    const rel = ownedRel(row, 'active');
     return engine.move(rel, staged, { sourceArea: 'active', destinationArea: 'active' });
   }
 
   function moveToTrashOwned(row) {
     const sourceRel = ownership.relPathForRow(row, 'active');
-    const targetRel = ownership.relPathForRow(row, 'trash');
+    const targetRel = ownedRel(row, 'trash');
     ownership.ensureUserSubtree(activeRoot, row.user_id, { lockRoots: true });
     ownership.ensureUserSubtree(trashRoot, row.user_id);
     return engine.move(sourceRel, targetRel, { sourceArea: 'active', destinationArea: 'trash' });
   }
 
   function restoreFromTrashOwned(row) {
-    const sourceRel = ownership.relPathForRow(row, 'trash');
+    const sourceRel = ownedRel(row, 'trash');
     const targetRel = ownership.relPathForRow(row, 'active');
     ownership.ensureUserSubtree(activeRoot, row.user_id, { lockRoots: true });
     ownership.ensureUserSubtree(trashRoot, row.user_id);
@@ -265,8 +271,8 @@ function createManagedFileStore({ activeRoot, trashRoot, roomsRoot } = {}) {
   }
 
   function copyStoredFileOwned(sourceRow, destinationRow) {
-    const sourceRel = ownership.relPathForRow(sourceRow, 'active');
-    const targetRel = ownership.relPathForRow(destinationRow, 'active');
+    const sourceRel = ownedRel(sourceRow, 'active');
+    const targetRel = ownedRel(destinationRow, 'active');
     ownership.ensureUserSubtree(activeRoot, sourceRow.user_id, { lockRoots: true });
     ownership.ensureUserSubtree(activeRoot, destinationRow.user_id, { lockRoots: true });
     ownership.ensurePhysicalFolderTree(activeRoot, destinationRow.user_id, destinationRow.folder);

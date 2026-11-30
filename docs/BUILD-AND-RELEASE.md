@@ -57,12 +57,15 @@ lockfiles and break the link between source and binaries.
 
 ```sh
 npm run build
+npm --prefix native run build:web
 node scripts/test-frontend-dist-drift.js
 ```
 
-`npm run build` regenerates the OpenAPI document and builds `frontend/dist`.
-The drift check fails if the committed build output does not match the current
-frontend source.
+`npm run build` regenerates the OpenAPI document and builds `frontend/dist`;
+`npm --prefix native run build:web` builds the copy embedded by Tauri in
+`native/app-dist/dumpbox`. Both directories are gitignored build output, not
+committed files. The drift check compares those two directories and fails if
+they differ, so both builds must run first.
 
 ## 2. Build the server ZIP
 
@@ -86,7 +89,8 @@ node scripts/generate-third-party-notices.js
 That script reads the npm lockfiles and `cargo metadata --locked --offline`, so
 the Cargo registry cache must already be populated. It refreshes
 `docs/THIRD-PARTY-NOTICES.md` and `docs/THIRD-PARTY-LICENSE-TEXTS.md`, which are
-bundled into the ZIP and the DEB.
+mapped into the ZIP, DEB and AppImage payloads (payload checks run during the
+release workflow).
 
 The archive excludes `node_modules`, build output, databases, `.env` files,
 editor backups and test fixtures that are not part of the server runtime. The
@@ -94,13 +98,17 @@ release test `scripts/test-release-archive.sh` verifies the result.
 
 ## 3. Build the desktop client
 
-From `native/src-tauri`:
+From the repository root (after section 1 has produced `native/app-dist/dumpbox`):
 
 ```sh
-cd native/src-tauri
-npx --no-install tauri build --bundles appimage
-npx --no-install tauri build --bundles deb
+cd native
+./node_modules/.bin/tauri build --bundles appimage
+./node_modules/.bin/tauri build --bundles deb
+cd ..
 ```
+
+The npm-pinned Tauri CLI in `native/node_modules/.bin` is used; `cargo tauri`
+is not assumed to exist.
 
 Outputs land under `native/src-tauri/target/release/bundle/appimage/` and
 `.../bundle/deb/`. The bundle filenames come from the Tauri configuration;
@@ -147,17 +155,29 @@ sha256sum -c SHA256SUMS
 
 ## 5. Regenerate the source manifest
 
-Run this only after the source tree is final:
+Run this only after the source tree is final. Generate the manifest from a
+**clean public-source staging tree**, not from the working tree: the latter
+contains ignored build output, private reports and local environment files that
+must not be fingerprinted for publication.
 
 ```sh
-bash scripts/generate-source-manifest.sh
+TMPBASE=$(mktemp -d /tmp/dumpbox-public-source-final.XXXXXX)
+STAGE="$TMPBASE/public-source"
+bash scripts/build-public-source.sh "$STAGE"
+bash scripts/generate-source-manifest.sh "$STAGE"
+cp "$STAGE/SOURCE-MANIFEST.sha256" .
+cp "$STAGE/SOURCE-MANIFEST.digest" .
 bash scripts/test-source-manifest.sh
+rm -rf -- "$TMPBASE"
 ```
 
-The manifest records the SHA-256 of every tracked source file. It exists so a
-downloaded archive can be checked against the published source. Regenerating it
-after editing a file is expected; regenerating it to hide an unexplained change
-is not.
+`build-public-source.sh` refuses an existing destination, so `STAGE` must be a
+new path inside the temporary parent, not the directory created by `mktemp`.
+
+The manifest records the SHA-256 of every file in the clean staged source. It
+exists so a downloaded archive can be checked against the published source.
+Regenerating it after editing a file is expected; regenerating it to hide an
+unexplained change is not. The generated manifest and digest are world-readable.
 
 ## 6. Build the public source archive (optional)
 
@@ -173,7 +193,7 @@ before uploading; the script refuses to overwrite an existing archive.
 
 ```sh
 bash scripts/test-isolated.sh
-node scripts/test-privacy-gates.sh
+bash scripts/test-privacy-gates.sh
 bash scripts/test-source-manifest.sh
 (cd release && sha256sum -c SHA256SUMS)
 unzip -t release/dumpbox-server-1.0.0.zip

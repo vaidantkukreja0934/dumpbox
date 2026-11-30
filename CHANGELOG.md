@@ -24,7 +24,7 @@ as pre-1.0.0 engineering history; no automatic update channel exists.
 - Client packages rebuilt from the final lockfile-pinned source tree with
   deterministic webview assets. See `docs/reference/CLIENT-PROVENANCE.md`.
 - Desktop integration helpers moved to `deploy/desktop/`.
-- Full isolated suite: 43/43 test files and 318/318 tests, plus dist drift.
+- Full isolated suite: 43/43 test files and 319/319 tests, plus dist drift.
 
 ## Pre-1.0.0 development — 2026-11-18 (SMB status truthfulness + internal namespace repair)
 - SMB host status is now derived from real host evidence (Samba package/service,
@@ -133,13 +133,18 @@ as pre-1.0.0 engineering history; no automatic update channel exists.
 - Production migration script `scripts/migrate-smb-logical-layout.js`
   (dry-run: 17 moves + 14 flat-original quarantines, 0 errors) — NOT applied,
   awaits approval.
-- File move/copy now physically relocates storage when the logical folder
-  changes (`managed-file-store.relocateOwned` via `file-metadata-service`),
-  so legacy and v1 `MOVE`/`COPY` stay consistent with `ownerPath` after a
-  move; file shares and bundle zips include the folder column
-  (`shares.js`), and local imports carry their folder (`local-files.js`)
-  — fixes 404 "File data not found"/"shared files no longer available"
-  regressions introduced by the logical layout (suite round 7).
+- An earlier attempt to keep move/copy storage consistent with the logical
+  folder (`managed-file-store.relocateOwned` via `file-metadata-service`,
+  with the folder column added to shares and bundle zips and to local
+  imports) fixed the 404 "File data not found"/"shared files no longer
+  available" regressions seen at the time. A remaining content-download
+  regression after move/copy was fixed in this source tree by requiring a
+  complete owned row (logical folder) for every storage resolution and by
+  adding `folder` to the v1 content/preview queries. Local automated
+  verification passes (`scripts/test-file-path-resolution.js`, 8/8 SHA-256
+  checks, plus the full isolated suite); VM and human verification remain
+  pending and it stays a release-blocking manual test in
+  `docs/MANUAL-ACCEPTANCE-PLAN.md` (section F).
 
 ## Pre-1.0.0 development — 2026-11-17
 - SMB provisioning script generator repaired: single-quote shell wrapping (shq) for all interpolated values, awk-based include-line matching (no regex path embedding), sh -n syntax gate before any elevation. Regression suite extended to 85 checks (paths with spaces/quotes, syntax parsing).
@@ -225,8 +230,9 @@ as pre-1.0.0 engineering history; no automatic update channel exists.
 - Earlier local package lifecycle checks were recorded during development.
   They do not verify the provenance or clean installation of the package
   prepared for this release.
-- Added user acceptance test guide (`docs/DUMPBOX-USER-ACCEPTANCE-TESTING.md`)
-  and Android handoff (`docs/ANDROID-HANDOFF.md`).
+- Added a user acceptance test guide, now maintained as
+  `docs/MANUAL-ACCEPTANCE-PLAN.md`; the earlier handoff notes were not
+  published with the source tree.
 - Added a managed SQLite v0 baseline and checksummed migrations through v5.
 - Added atomic quota reservations, a durable SQLite job queue, and persistent
   authenticated LocalDrop signalling.

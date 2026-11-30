@@ -69,7 +69,7 @@ export them in the shell that starts the process.
 A same-filesystem sibling directory `.dumpbox-migration-staging` is used by the
 data-migration engine while legacy files are copied into per-user subtrees.
 It is created next to `<storage>/active` (not inside it) and is removed after a
-completed migration. See `docs/reference/DEVELOPMENT.md`.
+completed migration. See `docs/DEVELOPMENT.md`.
 
 `server-settings.json` defaults (`core/server-settings.js`):
 
@@ -187,10 +187,12 @@ For the isolated Universal Drop receiver, `DUMPBOX_UDROP_TRUST_PROXY` is a **sep
   Keystore/iOS Keychain), never in source files or URLs.
 - LocalDrop uses STUN by default. When TURN URLs and a server-side TURN REST
   secret are configured together, `/api/local/config` returns short-lived HMAC
-  credentials for the browser peer connection, without returning the shared
-  secret. The TURN service must validate the same REST secret and accept the
-  issued username lifetime. Relay connectivity still needs validation against
-  the actual TURN service and client networks.
+  credentials for a peer connection, without returning the shared secret. The
+  TURN service must validate the same REST secret and accept the issued username
+  lifetime. In 1.0.0 the shipped browser client uses its built-in STUN
+  configuration and does not fetch `/api/local/config`, so configuring TURN does
+  not by itself enable relaying for users. Relay connectivity still needs
+  validation against the actual TURN service and client networks.
 - Server backups never include `data/.session-secret`. New backup manifests
   include SHA-256 hashes and byte lengths for the database, settings, and each
   stored file; restore verifies them before accepting the archive. Backup
@@ -239,14 +241,15 @@ temporary data/storage, creates the `tester` admin, and runs Vitest.
 It refuses to run if 3072 is occupied and removes its temp directory on exit.
 
 The isolated suite is the project's primary regression gate and is run in CI
-style after each milestone. As of 2026-11-14 it exits 0 with backend checks
-(migrations, concurrency, throttle, trusted proxy, host adapter, quota, jobs,
-notes, native auth, SMB config/admin, reconciler, WebDAV protocol, data
+style after each milestone. A local run on 2026-11-30 exited 0 with backend
+checks (migrations, concurrency, throttle, trusted proxy, host adapter, quota,
+jobs, notes, native auth, SMB config/admin, reconciler, WebDAV protocol, data
 migration engine 34 tests, backup/restore drill, pending-restore journal, v1
-route coverage, v1 adapter-family parity + SSE) and frontend Vitest
-21/21 files / 157/157 tests, plus a dist-drift check between `frontend/dist`
-and the native app bundle. The harness uses disposable database and storage
-directories and refuses to run if port 3072 is occupied.
+route coverage, v1 adapter-family parity + SSE), release-archive and
+Docker-installer checks, and frontend Vitest 43/43 files / 319/319 tests.
+Asset parity between `frontend/dist` and the native app bundle is a separate
+CI check after the build, not part of this script. The harness uses disposable
+database and storage directories and refuses to run if port 3072 is occupied.
 
 ## Runtime assumptions that are not enforced
 

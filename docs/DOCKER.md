@@ -29,8 +29,8 @@ cp docker-compose.example.yml docker-compose.yml
 docker compose up -d --build
 ```
 
-- Web client: <http://127.0.0.1:3070> (first run: create the administrator via
-  the setup screen).
+- Web client: <http://127.0.0.1:3070/dumpbox/> (first run: create the
+  administrator via the setup screen).
 - Persistent data: `./dumpbox-data` (SQLite database, settings, migration
   backups) and `./dumpbox-storage` (managed files: active, trash, rooms).
 - The container runs as an unprivileged `dumpbox` user. `/data` and `/storage`
@@ -58,9 +58,15 @@ HTTPS. WebDAV device tokens are sent with HTTP Basic authentication, so WebDAV
 must only be used over HTTPS in any remote deployment; plain HTTP is not
 secure. Direct loopback HTTP remains available for local administration.
 
-Inside the container the process binds `0.0.0.0` so Docker port publishing can
-reach it; this is explicit (`DUMPBOX_ALLOW_WILDCARD_BIND=1` in the image) and is
-not a public exposure when the published port is loopback-only.
+The image defaults to loopback binding (`HOST=127.0.0.1`,
+`DUMPBOX_ALLOW_WILDCARD_BIND=0`), so it is safe by default. The bundled server
+Compose stack uses host networking with the same loopback bind. The root
+`docker-compose.example.yml` uses bridge networking instead: it opts into
+container-wide binding with `HOST=0.0.0.0` and
+`DUMPBOX_ALLOW_WILDCARD_BIND=1`, while publishing only to the host's loopback
+address (`127.0.0.1:3070:3070`). Never change that publication to `3070:3070`;
+the only reason wildcard binding is acceptable there is the host-loopback
+publish and the container boundary.
 
 ## Limitations
 

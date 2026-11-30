@@ -20,10 +20,10 @@ self-hosted service is only as secure as its host, network and passwords.
   files are skipped by reconciliation. Uploads are staged and published without
   overwriting existing files.
 - The generated session secret is random, written mode 0600, and lives outside
-  container layers. There are two backup systems: a Server Console backup
-  deliberately excludes the session secret, while a server-bundle `backup.sh`
-  archive includes the `.env` file (with the secret) so a restored bundle keeps
-  working. Both archives are plaintext and must be stored privately — see
+  container layers. Both the Server Console backup and the server-bundle
+  `backup.sh` archive exclude the session secret. Restore preserves the local
+  secret, or generates a fresh one on a new host. Both archives contain plaintext
+  user data and must be stored privately — see
   [Backup and restore](BACKUP-RESTORE.md).
 - WebDAV uses device tokens, and its credentials should only travel over HTTPS.
   A TLS reverse proxy can expose only the narrow WebDAV path.

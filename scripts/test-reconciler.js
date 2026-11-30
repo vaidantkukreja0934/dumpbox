@@ -134,6 +134,31 @@ async function main() {
     assert.equal(summary.errors.length, 0, 'empty removed directory produces no errors');
     assert.ok(summary.pruned.includes('meeting-notes'), 'empty removed directory row pruned');
 
+    // C-12: empty-folder pruning must resolve the owner's physical subtree.
+    // Two users own the same logical folder; only one directory is removed.
+    const sharedFolder = 'shared-empty';
+    const u1Dir = path.join(activeRoot, 'u1', 'FILES', sharedFolder);
+    const u2Dir = path.join(activeRoot, 'u2', 'FILES', sharedFolder);
+    fs.mkdirSync(u1Dir, { recursive: true });
+    // A symlinked folder is deliberately skipped by the filesystem walk, so
+    // pruning must resolve the owner's physical path itself.
+    fs.mkdirSync(path.join(activeRoot, 'u2', 'FILES', 'shared-empty-target'), { recursive: true });
+    fs.symlinkSync('shared-empty-target', u2Dir);
+    for (const userId of [1, 2]) {
+      db.prepare('INSERT INTO folders(name,path,created_at,user_id) VALUES(?,?,?,?)')
+        .run(sharedFolder, sharedFolder, new Date(Date.now() - 10000).toISOString(), userId);
+    }
+    summary = await reconciler.scan();
+    assert.equal(summary.errors.length, 0, 'multi-owner folder scan produces no errors');
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM folders WHERE path=?').get(sharedFolder).n, 2,
+      'both owners keep their folder while the directory exists');
+    fs.rmdirSync(u1Dir);
+    summary = await reconciler.scan();
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM folders WHERE path=? AND user_id=1').get(sharedFolder).n, 0,
+      'removed empty folder is pruned for its owner');
+    assert.equal(db.prepare('SELECT COUNT(*) n FROM folders WHERE path=? AND user_id=2').get(sharedFolder).n, 1,
+      'other owner\'s empty folder survives pruning');
+
     // Files owned by other users and present in the DB are left alone.
     db.prepare(`INSERT INTO files(original_name,stored_name,size,mime,created_at,folder,user_id)
       VALUES('owned.bin','owned.bin',3,'application/octet-stream',?,'Documents',2)`).run(new Date().toISOString());

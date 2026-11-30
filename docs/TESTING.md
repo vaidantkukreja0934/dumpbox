@@ -61,8 +61,12 @@ The script:
 4. Starts the isolated backend.
 5. Runs the HTTP-level integration tests.
 6. Runs the frontend unit tests.
-7. Checks that `frontend/dist` matches the current source.
+7. Verifies the release archive and the Docker installer.
 8. Removes the temporary directory on exit.
+
+The separate asset-parity check (`node scripts/test-frontend-dist-drift.js`)
+compares `frontend/dist` with the native webview copy; it requires `npm run
+build` first and is run by CI after the build step, not by this script.
 
 A full run takes several minutes and needs roughly 1–2 GB of free space.
 
@@ -107,21 +111,27 @@ tagged:
 
 ```sh
 bash scripts/test-isolated.sh
-node scripts/test-privacy-gates.sh
+node scripts/test-file-path-resolution.js
+bash scripts/test-privacy-gates.sh
 bash scripts/test-source-manifest.sh
 node scripts/generate-source-manifest.sh
 ```
 
-`test-privacy-gates.sh` checks for private paths, hostnames and obvious
-secrets. `test-source-manifest.sh` verifies `SOURCE-MANIFEST.sha256` against
+`test-file-path-resolution.js` is the focused regression check for the
+move/copy content-download fix: it asserts a byte-for-byte SHA-256 match for
+downloads after move, copy, nested move, parent rename and trash/restore, plus
+cross-user rejection. `test-privacy-gates.sh` checks for private paths,
+hostnames and obvious secrets. `test-source-manifest.sh` verifies `SOURCE-MANIFEST.sha256` against
 the working tree. Regenerate the manifest only after the source is final.
 
-The release archive checks are part of the isolated suite:
+The release archive check is part of the isolated suite:
 
 - `scripts/test-release-archive.sh` verifies the built server ZIP contains the
   expected files and no private or generated data.
-- `scripts/test-frontend-dist-drift.js` verifies the committed frontend build
-  matches the current frontend source.
+
+Asset parity is checked separately, after a build:
+`scripts/test-frontend-dist-drift.js` verifies the built `frontend/dist` matches
+the native webview copy.
 
 See [Build and release](BUILD-AND-RELEASE.md) for the full packaging sequence.
 

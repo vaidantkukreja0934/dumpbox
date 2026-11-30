@@ -90,10 +90,13 @@ but unverified on physical hardware and require an explicit opt-in.
 Workflow:
 
 ```sh
-unzip dumpbox-server-1.0.0.zip
+mkdir dumpbox-server-1.0.0
+unzip dumpbox-server-1.0.0.zip -d dumpbox-server-1.0.0
 cd dumpbox-server-1.0.0
 ./install.sh
 ```
+
+The archive stores its files at the top level, so extract into a new folder.
 
 The installer checks OS/architecture, required commands, Docker daemon, disk
 space and directory writability; generates the session secret; renders `.env`;

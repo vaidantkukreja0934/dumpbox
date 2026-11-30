@@ -26,7 +26,7 @@ the storage directory is writable before you trust it with real data. See
 ## 3. Add other people
 
 Registration is **off by default**. As the owner, open the **Server Console**
-(the shield icon → `/admin`) and use **Accounts** to create an account for each
+(the shield icon in the top bar opens Settings → Server Admin) and use **Accounts** to create an account for each
 person. Tell them your HTTPS address and their credentials. You can set a
 per-account quota there. See [Server Console](ADMIN-CONSOLE.md).
 
@@ -39,7 +39,7 @@ Docker. See [Desktop client installation](CLIENT-INSTALL.md).
 
 1. Install the client on your computer and launch it.
 2. Enter the server address:
-   - same machine as the server: `http://127.0.0.1:3070`;
+   - same machine as the server: `http://127.0.0.1:3070/dumpbox/`;
    - another device: your HTTPS address from
      [Remote access](REMOTE-ACCESS.md) — there is no supported plain-HTTP LAN
      address.

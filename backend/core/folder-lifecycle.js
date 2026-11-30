@@ -40,7 +40,7 @@ function createFolderLifecycle({ db, managedFiles, activeRoot, trashRoot, audit,
     const folders = db.prepare(`SELECT id,name,path,created_at FROM folders
       WHERE user_id=? AND (path=? OR path LIKE ? ESCAPE '\\') ORDER BY LENGTH(path),path COLLATE NOCASE,id`)
       .all(userId, rootPath, `${escapeLike(prefix)}%`);
-    const files = db.prepare(`SELECT id,stored_name,size,folder,trashed_at,storage_root FROM files
+    const files = db.prepare(`SELECT id,user_id,stored_name,size,folder,trashed_at,storage_root FROM files
       WHERE user_id=? AND (folder=? OR folder LIKE ? ESCAPE '\\') ORDER BY id`)
       .all(userId, rootPath, `${escapeLike(prefix)}%`);
     return { folders, files };
@@ -209,7 +209,7 @@ function createFolderLifecycle({ db, managedFiles, activeRoot, trashRoot, audit,
 
         const restoreFiles = [];
         for (const id of fileIds) {
-          const file = db.prepare(`SELECT id,stored_name,size,folder,storage_root FROM files WHERE id=? AND user_id=? AND trashed_at IS NOT NULL`).get(id, userId);
+          const file = db.prepare(`SELECT id,user_id,stored_name,size,folder,storage_root FROM files WHERE id=? AND user_id=? AND trashed_at IS NOT NULL`).get(id, userId);
           if (!file) continue;
           const source = managedFiles.ownerPath(file, 'trash');
           let info;

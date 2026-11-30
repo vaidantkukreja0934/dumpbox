@@ -57,7 +57,11 @@ find "$DEST" -type f \
   \( -name '*.log' -o -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' \
      -o -name '.session-secret' -o -name '.env' -o -name '*.bak' -o -name '*.bak-*' \
      -o -name '*.backup' -o -name '*.backup-*' -o -name '.pre-*' -o -name '*.before-*' \
-     -o -name '*~' -o -name '*.orig' -o -name '*.swp' -o -name '*.tmp.js' -o -name 'no' \) -delete
+     -o -name '*~' -o -name '*.orig' -o -name '*.swp' -o -name '*.tmp.js' -o -name 'no' \
+     -o -name '.env.*' -o -name '.git-credentials' -o -name '.netrc' -o -name '.npmrc' \
+     -o -name '*.pem' -o -name '*.key' -o -name 'id_rsa*' -o -name 'id_dsa*' \
+     -o -name 'id_ecdsa*' -o -name 'id_ed25519*' -o -name 'credentials.json' \) \
+  ! -name '.env.example' -delete
 bash "$DEST/scripts/privacy-scan.sh" "$DEST"
 bash "$DEST/scripts/generate-source-manifest.sh" "$DEST"
 

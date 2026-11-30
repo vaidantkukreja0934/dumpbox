@@ -13,8 +13,14 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      # Build-time networking is separate from the runtime `network_mode` below.
+      # The bundle is Linux-only, so build with host networking by default: the
+      # default bridge can black-hole npm registry traffic and hang `npm ci`.
+      # Override with DUMPBOX_BUILD_NETWORK=bridge in .env if your host needs it.
+      network: ${DUMPBOX_BUILD_NETWORK:-host}
       args:
-        NODE_IMAGE: node:22.23.3-bookworm-slim
+        # Match the digest-pinned base image in the Dockerfile (line 5).
+        NODE_IMAGE: node:22.23.3-bookworm-slim@sha256:3ed98443660ff48413b5af19ecefce3b9d50845a901a43420d47cc63a9fddbe9
     container_name: ${COMPOSE_PROJECT_NAME:-dumpbox-server}-server
     restart: unless-stopped
     init: true
@@ -33,6 +39,7 @@ services:
       - ${DUMPBOX_DATA_DIR:?run install.sh to set the data directory}:/data
       - ${DUMPBOX_STORAGE_DIR:?run install.sh to set the storage directory}:/storage
     healthcheck:
+      # Keep in sync with the image healthcheck in Dockerfile (uses PORT).
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/api/v1/session').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
       timeout: 5s

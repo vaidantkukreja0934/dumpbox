@@ -14,12 +14,16 @@ root). This was made practical by removing both licensing blockers from the
    `htmlparser2` packages.
 
 No GPL- or AGPL-only dependency remains in the shipped runtime or build graph.
-All npm dependencies are MIT, BSD, ISC, Apache-2.0, Unlicense or OFL licensed;
-native Rust dependencies carry MIT/Apache/BSD/MPL/Zlib-style identifiers and do
-not impose copyleft obligations on the combined MIT-licensed work. The complete
-register with bundled licence texts is in `docs/THIRD-PARTY-NOTICES.md` and
-`docs/THIRD-PARTY-LICENSE-TEXTS.md`, and both files are included in the source
-archive, server ZIP and Debian client package.
+The npm inventory also includes MIT-0, BlueOak-1.0.0, CC-BY-4.0, CC0-1.0,
+CDLA-Permissive-2.0, 0BSD and dual-licensed entries such as `(MIT OR WTFPL)`;
+native Rust dependencies carry MIT/Apache/BSD/MPL/Unicode/CC0/Zlib-style
+identifiers (one optional LGPL-2.1-or-later alternative is not the selected
+licence) and do not impose copyleft obligations on the combined MIT-licensed
+work. The per-package register in `docs/THIRD-PARTY-NOTICES.md` is authoritative;
+bundled texts are in `docs/THIRD-PARTY-LICENSE-TEXTS.md` and `native/MPL-2.0.txt`.
+These files are mapped into the source archive, server ZIP, Debian client
+package, AppImage and Docker runtime image; the AppImage and Docker payloads are
+checked only at build time and remain pending until the release artifacts exist.
 
 ## Why MIT was achievable
 
@@ -69,6 +73,8 @@ was preferable to shipping an attribution gap:
 
 - Every third-party package keeps its own licence; no dependency licence was
   changed or inferred without evidence.
-- Bundled licence texts and notices are shipped in all public packages.
+- Bundled licence texts and notices are mapped into the source archive, server
+  ZIP, Debian package, AppImage and Docker runtime image; payload verification
+  for the rebuilt AppImage and Docker image is pending.
 - The earlier evidence about the GPL dependency and the attribution gap is
   preserved here to explain why the release is now MIT-compatible.

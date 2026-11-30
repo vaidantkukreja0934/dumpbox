@@ -61,7 +61,7 @@ install guidance. In short:
 ```bash
 bash scripts/build-release.sh      # produces dumpbox-project.tar.gz
 bash install.sh                    # installs to $HOME/dumpbox
-# Follow the on-screen instructions; open http://127.0.0.1:3070
+# Follow the on-screen instructions; open http://127.0.0.1:3070/dumpbox/
 ```
 
 Useful environment switches:

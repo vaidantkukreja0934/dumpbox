@@ -234,9 +234,9 @@ turning throttled traffic into unbounded audit writes. Some handlers log
 and suppress audit-storage errors; durable transactional audit behavior is not
 uniform. Audit retention is a bounded daily maintenance job: it retains
 365 days by default and each pass removes at most 10,000 older rows; larger
-backlogs drain over later passes. (There is no retention environment knob;
-changing the retention window is a code change.) Tamper-evident export is not
-implemented.
+backlogs drain over later passes. The window is configurable with
+`DUMPBOX_AUDIT_RETENTION_DAYS` (30–3650 days, default 365); changing it requires
+a restart. Tamper-evident export is not implemented.
 
 ## Remaining security work
 

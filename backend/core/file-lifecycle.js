@@ -108,7 +108,7 @@ function cleanupPendingFileDeletes(db, activeRoot, trashRoot, { signal = null } 
     const info = fs.lstatSync(root);
     if (info.isSymbolicLink() || !info.isDirectory()) throw new Error('Storage root is unsafe');
   }
-  const referenced = db.prepare('SELECT id,stored_name,storage_root,user_id,trashed_at FROM files WHERE id=? LIMIT 1');
+  const referenced = db.prepare('SELECT id,stored_name,storage_root,user_id,trashed_at,folder FROM files WHERE id=? LIMIT 1');
   let recovered = 0;
   for (const root of roots) {
     throwIfAborted(signal);
@@ -135,6 +135,10 @@ function cleanupPendingFileDeletes(db, activeRoot, trashRoot, { signal = null } 
           row.stored_name.includes('\\') || /[\x00-\x1f\x7f]/.test(row.stored_name) || row.stored_name === '.' || row.stored_name === '..') continue;
       const destinationRoot = row.trashed_at ? trashRoot : activeRoot;
       const destination = path.join(destinationRoot, ownership.relPathForRow(row, row.trashed_at ? 'trash' : 'active'));
+      // Recovery reads the folder from metadata; never let a corrupted row
+      // escape the storage root while resolving its original location.
+      const relative = path.relative(destinationRoot, destination);
+      if (!relative || path.isAbsolute(relative) || relative.split(path.sep).includes('..')) continue;
       if (fs.existsSync(destination)) {
         // A previous cross-volume attempt may have committed its destination
         // before failing to remove the staged source. Retire the duplicate

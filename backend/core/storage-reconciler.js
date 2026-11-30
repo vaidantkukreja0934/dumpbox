@@ -36,6 +36,7 @@ const {
   SMB_TOP_FILES,
   isOwnerSegment,
   ownerIdFromSegment,
+  ownerSegment,
   ensureUserSubtree,
   logicalToSubtreeDir,
   logicalToSubtreeRel,
@@ -281,6 +282,18 @@ class StorageReconciler {
         return summary;
       }
       this.normalizeRootEntries(summary);
+
+      // Record the fingerprints covered by this full scan so a website request
+      // does not immediately repeat the same work from the request path.
+      const scannedAt = this.now();
+      for (const entry of entries) {
+        if (!entry.isDirectory()) continue;
+        const match = /^u(\d+)$/.exec(entry.name);
+        if (!match) continue;
+        const uid = Number(match[1]);
+        if (!Number.isSafeInteger(uid) || uid < 1) continue;
+        this.refreshState.set(uid, { at: scannedAt, signature: this.dirSignature(uid), forceNext: false });
+      }
 
       const rows = this.db.prepare('SELECT id, stored_name, size, folder, user_id, storage_root FROM files WHERE trashed_at IS NULL').all();
       const byStored = new Map(rows.map(row => [row.stored_name, row]));
@@ -578,7 +591,7 @@ class StorageReconciler {
             continue;
           }
           if (createdDuringScan.has(`${folderRow.user_id}|${folderRow.path}`)) continue;
-          const physical = path.join(this.activeRoot, logicalToSubtreeDir(folderRow.path));
+          const physical = path.join(this.activeRoot, ownerSegment(folderRow.user_id), logicalToSubtreeDir(folderRow.path));
           let stat;
           try {
             stat = fs.statSync(physical);
@@ -628,14 +641,18 @@ class StorageReconciler {
   renameCascade(previous, next, userId, summary, rel) {
     try {
       const tx = this.db.transaction(() => {
+        // Rewrite only the leading path segment: replace() would also corrupt
+        // repeated segments deeper in the path (e.g. a/a -> b/b).
         const folderUpdate = this.db.prepare(
-          'UPDATE folders SET path=replace(path, ?, ?), name=CASE WHEN path=? THEN ? ELSE name END WHERE user_id=? AND (path=? OR path LIKE ?)'
+          `UPDATE folders SET path=? || substr(path, length(?)+1), name=CASE WHEN path=? THEN ? ELSE name END
+           WHERE user_id=? AND (path=? OR substr(path, 1, length(?)+1)=? || '/')`
         );
-        folderUpdate.run(previous, next, previous, next, userId, previous, `${previous}/%`);
+        folderUpdate.run(next, previous, previous, next, userId, previous, previous, previous);
         const fileUpdate = this.db.prepare(
-          'UPDATE files SET folder=replace(folder, ?, ?) WHERE user_id=? AND (folder=? OR folder LIKE ?)'
+          `UPDATE files SET folder=? || substr(folder, length(?)+1)
+           WHERE user_id=? AND (folder=? OR substr(folder, 1, length(?)+1)=? || '/')`
         );
-        fileUpdate.run(previous, next, userId, previous, `${previous}/%`);
+        fileUpdate.run(next, previous, userId, previous, previous, previous);
       });
       tx();
       summary.updated.push(`${rel} (directory moved ${previous} -> ${next})`);
@@ -658,10 +675,16 @@ function requestRescan() {
   });
 }
 
-/** On-demand, throttled refresh before a website list request. */
-async function refreshForUser(userId) {
-  if (!_activeInstance) return false;
-  return _activeInstance.scanIfChanged(userId);
+/** Schedule an on-demand refresh without blocking the website request.
+ *  The reconciler's own busy flag prevents overlapping scans; the periodic
+ *  timer remains the fallback if this deferred scan cannot run. */
+function refreshForUser(userId) {
+  const instance = _activeInstance;
+  if (!instance || !instance.running) return false;
+  const id = Number(userId);
+  if (!Number.isSafeInteger(id) || id < 1) return false;
+  setImmediate(() => { instance.scanIfChanged(id).catch(() => {}); });
+  return true;
 }
 
 module.exports = { StorageReconciler, RECONCILE_FOLDER, SYSTEM_ACTOR, requestRescan, refreshForUser };

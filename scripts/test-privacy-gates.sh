@@ -57,4 +57,44 @@ if DUMPBOX_SOURCE_ROOT="$SRC" DUMPBOX_PRIVATE_SCAN_PATTERNS="$TEST_ROOT/private-
   exit 1
 fi
 
-echo 'Privacy gate regression tests passed: hidden, ignored and scanner-script matches are rejected.'
+# Practical detectors: private IPs, internal hostnames, both OS user paths and
+# secret-bearing filenames. Each case is isolated so one failure cannot mask another.
+DET="$TEST_ROOT/detectors"
+expect_reject() {
+  local name=$1 file=$2 content=$3 dir="$DET/$1"
+  mkdir -p "$dir"
+  printf '%s\n' "$content" > "$dir/$file"
+  if bash "$ROOT/scripts/privacy-scan.sh" "$dir" >/dev/null 2>&1; then
+    echo "FAIL privacy scanner missed $name" >&2
+    exit 1
+  fi
+}
+home_linux=$(printf '/hom''e/vaidant/.dumpbox')
+private_ip=$(printf '192.168.%s.77' 203)
+expect_reject private-ip app.conf "server_address=$private_ip"
+expect_reject internal-host app.conf "api_base=https://dumpbox-prod.$(printf 'int''ernal')/api"
+expect_reject tailscale-host app.conf "api_base=https://dumpbox.$(printf 'ts''.net')"
+expect_reject linux-home app.conf "state_dir=$home_linux"
+mac_home=$(printf '/Use''rs/Vaidant/.dumpbox')
+win_home=$(printf 'C:\\Use''rs\\Vaidant\\.dumpbox')
+unc_share=$(printf '\\\\nas-01\\dumpbox\\data')
+expect_reject mac-home app.conf "state_dir=$mac_home"
+expect_reject windows-home app.conf "state_dir=$win_home"
+expect_reject unc-share app.conf "state_dir=$unc_share"
+expect_reject env-file .env.production 'DUMPBOX_SESSION_SECRET=not-a-real-secret'
+expect_reject totp-secret .totp-secret 'synthetic fixture'
+expect_reject private-key id_rsa 'synthetic fixture'
+
+# Documented fixtures and public templates must remain usable.
+SAFE="$DET/safe"
+mkdir -p "$SAFE/scripts" "$SAFE/frontend/tests"
+printf '%s\n' "const fixture = '192.168.1.5';" > "$SAFE/scripts/test-fixture.js"
+printf '%s\n' "const hints = ['nas.local'];" > "$SAFE/frontend/tests/network.jsx"
+printf '%s\n' '# public configuration template' > "$SAFE/.env.example"
+printf '%s\n' 'origin: https://device.tailnet.ts.net' > "$SAFE/docs-config.yml"
+bash "$ROOT/scripts/privacy-scan.sh" "$SAFE" >/dev/null 2>&1 || {
+  echo 'FAIL privacy scanner rejected documented fixtures or public template' >&2
+  exit 1
+}
+
+echo 'Privacy gate regression tests passed: hidden, ignored, scanner-script, private-address, internal-host and secret-file matches are rejected.'

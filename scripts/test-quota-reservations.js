@@ -57,7 +57,14 @@ async function main() {
       VALUES('reserved.bin','reserved.bin',6,'application/octet-stream',?,'',1)`).run(new Date().toISOString());
   });
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM quota_reservations').get().n, 0, 'commit consumes reservation atomically');
-  assert.throws(() => reserveUserQuota(db, 1, 5), error => error.status === 413, 'committed bytes remain charged');
+  let quotaError;
+  assert.throws(() => reserveUserQuota(db, 1, 5), error => {
+    quotaError = error;
+    return error.status === 413;
+  }, 'committed bytes remain charged');
+  assert.equal(quotaError.usedBytes, 6, 'quota error reports the caller its own usage');
+  assert.equal(quotaError.quotaBytes, 10, 'quota error reports the caller its own limit');
+  assert.equal(quotaError.remainingBytes, 4, 'quota error reports remaining capacity');
 
   // Expired reservations must be reclaimed by the next reservation attempt.
   db.prepare(`INSERT INTO quota_reservations(id,user_id,operation,bytes,created_at,expires_at)

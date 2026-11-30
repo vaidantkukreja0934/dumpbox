@@ -18,13 +18,17 @@ const rejected = [
   'replace-with-your-own-long-random-secret-value',
   'your-secret-goes-here-and-is-long-enough-xxxx',
   'placeholder-secret-that-is-long-enough-to-pass',
-  'placeholdersecretthatislongenoughwithoutseparators'
+  'placeholdersecretthatislongenoughwithoutseparators',
+  'A'.repeat(32),
+  'abc'.repeat(12),
+  '0123456789'.repeat(4),
+  'aA1!'.repeat(10)
 ];
 for (const value of rejected) assert.equal(isValidConfiguredSessionSecret(value), false, `must reject: ${value || '<empty>'}`);
 console.log('PASS known placeholders, empty and short secrets are rejected');
 
 assert.equal(isValidConfiguredSessionSecret(randomSecret), true);
-assert.equal(isValidConfiguredSessionSecret('A'.repeat(32)), true);
+assert.equal(isValidConfiguredSessionSecret(crypto.randomBytes(32).toString('hex')), true);
 console.log('PASS strong random secrets are accepted');
 
 const original = process.env.DUMPBOX_SESSION_SECRET;
@@ -48,9 +52,10 @@ try {
 
 const compose = fs.readFileSync(path.join(root, 'docker-compose.example.yml'), 'utf8');
 const systemd = fs.readFileSync(path.join(root, 'deploy/systemd/dumpbox.service.example'), 'utf8');
-for (const text of [compose, systemd]) {
-  assert.equal(isValidConfiguredSessionSecret('REPLACE_WITH_OUTPUT_OF_OPENSSL_RAND_BASE64_48'), false);
-  assert.match(text, /REPLACE_WITH_OUTPUT_OF_OPENSSL_RAND_BASE64_48/);
-  assert.equal(text.includes('change-me-to-a-long-random-secret'), false);
-}
-console.log('PASS deployment examples contain only non-deployable placeholder values');
+assert.equal(isValidConfiguredSessionSecret('REPLACE_WITH_OUTPUT_OF_OPENSSL_RAND_BASE64_48'), false);
+assert.match(compose, /REPLACE_WITH_OUTPUT_OF_OPENSSL_RAND_BASE64_48/);
+assert.equal(compose.includes('change-me-to-a-long-random-secret'), false);
+assert.match(systemd, /^EnvironmentFile=\/etc\/dumpbox\.env$/m);
+assert.equal(systemd.includes('Environment=DUMPBOX_SESSION_SECRET='), false,
+  'systemd unit must not embed the session secret');
+console.log('PASS deployment examples keep secrets out of committed configuration');

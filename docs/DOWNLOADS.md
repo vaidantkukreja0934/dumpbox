@@ -21,6 +21,18 @@ Each release is expected to include:
 Additional client formats (RPM, Flatpak, Arch) are **planned, not released**.
 Do not expect to find them yet.
 
+## Which install route should I use?
+
+- **Server:** the `dumpbox-server-<version>.zip` Docker/Compose bundle is the
+  canonical, supported 1.0.0 server distribution. Follow
+  [Server installation](SERVER-INSTALL.md).
+- **Desktop client:** the AppImage (primary) or `.deb` (additional) installs a
+  separate desktop app that connects to your server. See
+  [Desktop client installation](CLIENT-INSTALL.md).
+- **Alternative:** the `dumpbox-project.tar.gz` source archive can be installed
+  as a user systemd service on a host with Node.js; it is an alternative to the
+  Docker bundle, not a separate product. See [Installation](INSTALLATION.md).
+
 ## Verify a download
 
 After downloading, check the checksum on the same computer you will install on:

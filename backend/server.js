@@ -5,6 +5,7 @@ const express=require('express');const session=require('express-session');const 
 // Keep unknown-account login checks on the same bcrypt work factor as real accounts.
 const DUMMY_LOGIN_HASH = '$2b$12$PvlwIXLogYZJJ07O.Ndg9OZpwRS9l4Yc5FOVKnH7MtDOvg773Oinu';
 const { verifyLoginPassword } = require('./core/login-verification');
+const { accountPasswordError } = require('./core/password-policy');
 const {
   db,
   DUMP_FOLDER,
@@ -28,6 +29,7 @@ const archiver = typeof archiverModule === "function"
 if(typeof archiver!=="function") throw new Error("archiver package could not be loaded");
 const {setupSession,closeSessionStores,createAuth,getSessionSecret,authError}=require('./core/auth');
 const sessionsApi=require('./core/sessions');
+const {requireAccountOwner,accountOwnerId,accountOwnerUsername,accountOwnerSessionId}=require('./core/account-principal');
 const createAuthThrottle=require('./core/auth-throttle').createAuthThrottle;
 const authThrottle=createAuthThrottle(db);
 const shareThrottle=createAuthThrottle(db,{windowMs:10*60*1000,maxFailures:10,blockMs:10*60*1000});
@@ -348,24 +350,19 @@ const webdavDomain = require('./core/webdav').createWebDAV(
 require('./core/admin-settings')({ app, admin, db, audit, ACTIVE, STORAGE: path.dirname(ACTIVE), runningUploadMaxGb: uploadMaxGb });
 require('./core/admin-runtime')({ app, admin, hostPort, audit });
 
-function requireBrowserSession(req,res,next){
-  if(req.authPrincipal?.type!=='session')return res.status(403).set('Cache-Control','no-store').json({error:'Browser session required'});
-  next();
-}
-
-app.get(['/api/webdav/credentials', '/api/v1/webdav/credentials'], auth, requireBrowserSession, (req, res) => {
+app.get(['/api/webdav/credentials', '/api/v1/webdav/credentials'], auth, requireAccountOwner, (req, res) => {
   res.set('Cache-Control', 'no-store');
-  try { audit.record(req,{action:'auth.webdav.list',targetType:'user',targetId:req.session.user.id,result:'success'}); }
+  try { audit.record(req,{action:'auth.webdav.list',targetType:'user',targetId:accountOwnerId(req),result:'success'}); }
   catch (error) {
     console.error('[DumpBox WebDAV audit] Credential inventory withheld because its access audit failed:', error.message);
     return res.status(503).json({ error: 'Security audit is temporarily unavailable', code: 'AUDIT_UNAVAILABLE' });
   }
   res.json({
-    credentials: webdavDomain.listCredentials(req.session.user.username)
+    credentials: webdavDomain.listCredentials(accountOwnerUsername(req))
   });
 });
 
-app.post(['/api/webdav/credentials', '/api/v1/webdav/credentials'], auth, requireBrowserSession, (req, res) => {
+app.post(['/api/webdav/credentials', '/api/v1/webdav/credentials'], auth, requireAccountOwner, (req, res) => {
   try {
     const label = String(req.body?.label || 'WebDAV device').trim();
     if (!label || label.length > 100) {
@@ -374,7 +371,7 @@ app.post(['/api/webdav/credentials', '/api/v1/webdav/credentials'], auth, requir
 
     let credentialId = null;
     const token = webdavDomain.createCredential(
-      req.session.user.username,
+      accountOwnerUsername(req),
       label,
       { onCreated: id => {
         credentialId = id;
@@ -386,7 +383,7 @@ app.post(['/api/webdav/credentials', '/api/v1/webdav/credentials'], auth, requir
     res.status(201).json({
       id: credentialId,
       token,
-      username: req.session.user.username,
+      username: accountOwnerUsername(req),
       label,
       warning: 'Copy this token now. It cannot be retrieved again.'
     });
@@ -397,7 +394,7 @@ app.post(['/api/webdav/credentials', '/api/v1/webdav/credentials'], auth, requir
   }
 });
 
-app.delete(['/api/webdav/credentials/:id', '/api/v1/webdav/credentials/:id'], auth, requireBrowserSession, (req, res) => {
+app.delete(['/api/webdav/credentials/:id', '/api/v1/webdav/credentials/:id'], auth, requireAccountOwner, (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isSafeInteger(id) || id < 1) {
     return res.status(400).json({ error: 'Invalid credential ID' });
@@ -405,7 +402,7 @@ app.delete(['/api/webdav/credentials/:id', '/api/v1/webdav/credentials/:id'], au
 
   let revoked;
   try {
-    revoked = webdavDomain.revokeCredential(id, req.session.user.username, { onRevoked: () => {
+    revoked = webdavDomain.revokeCredential(id, accountOwnerUsername(req), { onRevoked: () => {
       try { audit.record(req,{action:'auth.webdav.revoke',targetType:'credential',targetId:id,result:'success'}); }
       catch (error) { throw Object.assign(new Error('Security audit is temporarily unavailable'), { status: 503, code: 'AUDIT_UNAVAILABLE', cause: error }); }
     } });
@@ -471,8 +468,9 @@ app.post('/api/setup',(req,res,next)=>{
  const password=String(req.body?.password||'');
  if(!/^[A-Za-z0-9_.-]{3,32}$/.test(username))
   return res.status(400).json({error:'Username must be 3–32 characters and use letters, numbers, dot, dash or underscore'});
- if(password.length<6)
-  return res.status(400).json({error:'Password must be at least 6 characters'});
+ const passwordError=accountPasswordError(password);
+ if(passwordError)
+  return res.status(400).json({error:`${passwordError}.`});
  const hash=await bcrypt.hash(password,12);
  let user;
  try{
@@ -522,20 +520,18 @@ app.post(['/api/login', '/api/v1/auth/login'],loginRateLimit,async(req,res)=>{
 });
 
 
-app.post('/api/account/password', auth, async (req, res) => {
+app.post('/api/account/password', auth, requireAccountOwner, async (req, res) => {
   try {
-    if (req.authPrincipal?.type !== 'session') {
-      return res.status(403).json({ error: 'Browser session required to change the account password.' });
-    }
     const currentPassword = String(req.body?.currentPassword || '');
     const newPassword = String(req.body?.newPassword || '');
-    if (newPassword.length < 8 || newPassword.length > 1024) {
-      return res.status(400).json({ error: 'New password must be 8–1024 characters long.' });
+    const newPasswordError = accountPasswordError(newPassword);
+    if (newPasswordError) {
+      return res.status(400).json({ error: `New ${newPasswordError[0].toLowerCase()}${newPasswordError.slice(1)}.` });
     }
     if (currentPassword === newPassword) {
       return res.status(400).json({ error: 'Choose a new password different from the current password.' });
     }
-    const userId = Number(req.session?.user?.id);
+    const userId = accountOwnerId(req);
     if (!Number.isSafeInteger(userId) || userId < 1) {
       return res.status(401).json({ error: 'Please sign in again.' });
     }
@@ -556,7 +552,7 @@ app.post('/api/account/password', auth, async (req, res) => {
     passwordVerifyThrottle.recordSuccess(verification.bucket);
     const hash = await bcrypt.hash(newPassword, 12);
     const result = sessionsApi.setPasswordAndRevokeOtherSessions(db, {
-      userId, expectedHash: user.password, nextHash: hash, currentSid: req.sessionID,
+      userId, expectedHash: user.password, nextHash: hash, currentSid: accountOwnerSessionId(req),
       onChanged: ({ revoked }) => {
         audit.record(req,{action:'auth.password_change',targetType:'user',targetId:userId,result:'success'});
         if (revoked) audit.record(req,{action:'auth.sessions.revoke_password_change',targetType:'session',targetId:String(revoked),result:'success'});
@@ -598,8 +594,7 @@ app.post('/api/logout',(req,res)=>{
  });
 });
 
-app.post('/api/devices',auth,(req,res)=>{
- if(req.authPrincipal?.type!=='session')return res.status(403).json({error:'Create device credentials from a browser session'});
+app.post('/api/devices',auth,requireAccountOwner,(req,res)=>{
  const deviceName=String(req.body?.name||'').trim();
  if(!deviceName||deviceName.length>80)return res.status(400).json({error:'Device name must be 1–80 characters'});
  let scopes;
@@ -611,7 +606,7 @@ app.post('/api/devices',auth,(req,res)=>{
  try{
   const id=db.transaction(()=>{
    const result=db.prepare(`INSERT INTO device_credentials(user_id,device_name,token_hash,scopes,created_at)
-    VALUES(?,?,?,?,?)`).run(req.session.user.id,deviceName,tokenHash,JSON.stringify(scopes),createdAt);
+    VALUES(?,?,?,?,?)`).run(accountOwnerId(req),deviceName,tokenHash,JSON.stringify(scopes),createdAt);
    audit.record(req,{action:'auth.device.create',targetType:'device',targetId:result.lastInsertRowid,result:'success'});
    return Number(result.lastInsertRowid);
   }).immediate();
@@ -622,13 +617,12 @@ app.post('/api/devices',auth,(req,res)=>{
  }
 });
 
-app.get('/api/devices',auth,(req,res)=>{
- if(req.authPrincipal?.type!=='session')return res.status(403).set('Cache-Control','no-store').json({error:'Browser session required'});
+app.get('/api/devices',auth,requireAccountOwner,(req,res)=>{
  try{
   const devices=db.transaction(()=>{
    const rows=db.prepare(`SELECT id,device_name AS name,scopes,created_at AS createdAt,
     last_used_at AS lastUsedAt,revoked_at AS revokedAt FROM device_credentials
-    WHERE user_id=? ORDER BY created_at DESC`).all(req.session.user.id);
+    WHERE user_id=? ORDER BY created_at DESC`).all(accountOwnerId(req));
    audit.record(req,{action:'auth.devices.read',targetType:'device',result:'success'});
    return rows.map(device=>({...device,scopes:(()=>{try{return JSON.parse(device.scopes)}catch{return []}})()}));
   }).immediate();
@@ -639,15 +633,14 @@ app.get('/api/devices',auth,(req,res)=>{
  }
 });
 
-app.delete('/api/devices/:id',auth,(req,res)=>{
- if(req.authPrincipal?.type!=='session')return res.status(403).set('Cache-Control','no-store').json({error:'Browser session required'});
+app.delete('/api/devices/:id',auth,requireAccountOwner,(req,res)=>{
  const id=Number(req.params.id);
  if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Invalid device ID'});
  const revokedAt=new Date().toISOString();
  try{
   const changed=db.transaction(()=>{
    const result=db.prepare(`UPDATE device_credentials SET revoked_at=?
-    WHERE id=? AND user_id=? AND revoked_at IS NULL`).run(revokedAt,id,req.session.user.id);
+    WHERE id=? AND user_id=? AND revoked_at IS NULL`).run(revokedAt,id,accountOwnerId(req));
    if(!result.changes)return false;
    audit.record(req,{action:'auth.device.revoke',targetType:'device',targetId:id,result:'success'});
    return true;
@@ -680,13 +673,14 @@ app.get('/api/admin/audit',admin,(req,res)=>{
 
 
 app.get('/api/session',(req,res)=>{
+ res.set('Cache-Control','no-store');
  const sendSession=()=>{
   const setup=!db.prepare('SELECT id FROM users LIMIT 1').get();
   let user=null;
   if(req.authPrincipal?.type==='device') user=req.authPrincipal.user;
   else if(req.session.user){
    const u=db.prepare('SELECT id,username,role,enabled FROM users WHERE id=?')
-    .get(req.session.user.id);
+    .get(accountOwnerId(req));
    if(u&&u.enabled){
     user={id:u.id,username:u.username,role:u.role};
     req.session.user=user;
@@ -711,7 +705,7 @@ app.use(require('./core/http-errors').createHttpErrorHandler());
 
 
 
-const DIST=path.join(ROOT,'frontend/dist');if(fs.existsSync(DIST)){app.get(['/admin','/admin/'],(req,res)=>res.sendFile(path.join(DIST,'index.html')));app.use(express.static(DIST));app.get(/.*/, (req,res)=>res.sendFile(path.join(DIST,'index.html')))}
+const DIST=path.join(ROOT,'frontend/dist');if(fs.existsSync(DIST)){const noStore=(req,res,next)=>{res.set('Cache-Control','no-store');next()};app.get(['/admin','/admin/'],noStore,(req,res)=>res.sendFile(path.join(DIST,'index.html')));app.use(express.static(DIST,{setHeaders(res,filePath){if(path.basename(filePath)==='index.html')res.setHeader('Cache-Control','no-store')}}));app.get(/.*/,noStore,(req,res)=>res.sendFile(path.join(DIST,'index.html')))}
 const displayHost=HOST.includes(':')?`[${HOST}]`:HOST;
 if (require.main === module) {
   const server=app.listen(PORT,HOST,()=>console.log('DUMPBOX running on http://'+displayHost+':'+PORT));

@@ -20,6 +20,23 @@ sudo usermod -aG docker "$USER"
 Check with `docker info`. If you cannot use Docker at all, see the manual
 source install reference in [Installation](INSTALLATION.md) (advanced).
 
+## Image build stalls or fails at `npm ci`
+
+The bundled installer builds with host networking by default, gives each
+`npm ci` a five-minute timeout and up to three attempts for transient network
+errors, and prints the npm log when it stops. If a build still fails:
+
+- Re-run `./install.sh`. A failed build keeps `.env` and your data directories
+  but starts no container, so the retry resumes with the original secret.
+- Check the registry check the installer prints, and confirm this host can
+  reach `https://registry.npmjs.org/` (including any proxy settings).
+- If host networking is not allowed for builds on your host, set
+  `DUMPBOX_BUILD_NETWORK=bridge` in `.env` and re-run `./install.sh`. Bridge
+  builds are the ones most likely to stall on fresh hosts.
+- The retry, timeout and resume logic is covered by offline tests with
+  stubbed commands; only a real build on the target host verifies DNS, proxy
+  and registry behaviour.
+
 ## "Port already in use"
 
 Another service is using the port. Check which port the installer printed, then
@@ -53,7 +70,7 @@ grep -E 'HOST|PORT' .env
 ## The client cannot connect
 
 - Confirm the server is running: `./status.sh status`.
-- On the same machine use `http://127.0.0.1:3070`. From another device use your
+- On the same machine use `http://127.0.0.1:3070/dumpbox/`. From another device use your
   HTTPS address — see [Remote access](REMOTE-ACCESS.md). There is no supported
   plain-HTTP LAN address; do not use a `192.168.x.x` URL.
 - Remote **insecure HTTP** is rejected. Use HTTPS or a VPN.

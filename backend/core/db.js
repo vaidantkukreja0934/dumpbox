@@ -29,9 +29,11 @@ function cleanFolderPath(value) {
 
   const parts = p.split('/').filter(Boolean);
   if (parts.some(x => x === '.' || x === '..' || /[\x00-\x1f\x7f]/.test(x))) {
-    throw new Error('Invalid folder path');
+    throw Object.assign(new Error('Invalid folder path'), { status: 400, code: 'INVALID_FOLDER_PATH' });
   }
-  if (parts.some(x => x.length > 255)) throw new Error('Folder name too long');
+  if (parts.some(x => x.length > 255)) {
+    throw Object.assign(new Error('Folder name too long'), { status: 400, code: 'INVALID_FOLDER_PATH' });
+  }
   return parts.join('/');
 }
 

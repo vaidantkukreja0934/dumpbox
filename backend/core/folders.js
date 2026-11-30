@@ -116,7 +116,7 @@ module.exports = function foldersDomain({
     try{
 
       // Reconcile external SMB writes first (throttled; see StorageReconciler).
-      await require('./storage-reconciler').refreshForUser(requestUserId(req));
+      require('./storage-reconciler').refreshForUser(requestUserId(req));
       // The public storage root ('') exposes exactly the two virtual roots;
       // public FILES ('FILES') maps to the logical FILES root (''). Keep both
       // distinct: only the public root injects virtual entries.
@@ -195,7 +195,7 @@ module.exports = function foldersDomain({
 
    try{
 
-    await require('./storage-reconciler').refreshForUser(requestUserId(req));
+    require('./storage-reconciler').refreshForUser(requestUserId(req));
     const rows=db.prepare('SELECT id,name,path,created_at FROM folders WHERE user_id=? ORDER BY path COLLATE NOCASE').all(requestUserId(req))
       .filter(row => !isInternalFolderPath(row.path));
 

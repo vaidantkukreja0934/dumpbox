@@ -103,7 +103,8 @@ function commitUploadedFiles({ db, managedFiles, userId, uploads, folder = '', u
         managedFiles.revertOwnedToStaged({
           user_id: ownerId,
           stored_name: item.storedName,
-          storage_root: 'subtree'
+          storage_root: 'subtree',
+          folder
         }, item.stagedName);
       }
       catch (rollbackError) {

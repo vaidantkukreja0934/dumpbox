@@ -89,7 +89,8 @@ function Menu({m,tab,act,close}){
     <I i={CopyPlus} t="Make a copy" a="copyFolder"/>
     <I i={Archive} t="Download as ZIP" a="zipFolder"/>
     <div className="sepl"/>
-    <I i={Trash2} t="Delete folder" a="deleteFolder" red/>
+    <I i={Trash2} t="Move folder to Trash" a="trashFolder"/>
+    <I i={Trash2} t="Delete folder permanently" a="deleteFolder" red/>
    </div>
   </>;
  }
@@ -118,7 +119,7 @@ function Viewer({list,i,setI,close,act}){
  const f=list[i],k=kindOf(f),src="/dumpbox/api/files/"+f.id+"/preview";
  useEffect(()=>{const h=e=>{if(e.key==="Escape")close();if(e.key==="ArrowRight"&&i<list.length-1)setI(i+1);if(e.key==="ArrowLeft"&&i>0)setI(i-1)};addEventListener("keydown",h);return()=>removeEventListener("keydown",h)},[i,list.length]);
  return <div className="viewer"><div className="vbar"><strong>{f.original_name}</strong><span className="muted">{fmt(f.size)}</span><span className="sp"/>
-  {!f.trashed_at&&<button className="icon" title="Download" onClick={()=>act("download",f)}><Download/></button>}<button className="icon" title="Close" onClick={close}><X/></button></div>
+  {!f.trashed_at&&<button className="icon" title="Download" aria-label="Download" onClick={()=>act("download",f)}><Download/></button>}<button className="icon" title="Close" aria-label="Close viewer" onClick={close}><X/></button></div>
   <div className="vstage" onMouseDown={e=>e.target===e.currentTarget&&close()}>
    {i>0&&<button className="vnav l" aria-label="Previous file" onClick={()=>setI(i-1)}><ChevronLeft/></button>}
    {k==="image"&&<img key={f.id} src={src} alt=""/>}{k==="video"&&<video key={f.id} src={src} controls autoPlay playsInline/>}
@@ -136,7 +137,7 @@ function Uploads({ups,onCancel,clear}){
   {open&&<div className="uq-list">{ups.map(u=><div key={u.id} className={"uq-item "+u.status}>
    <div className="uq-top"><span className="uq-name">{u.name}</span>
     {u.status==="done"&&<CheckCircle2 className="ok"/>}{u.status==="error"&&<AlertCircle className="bad"/>}
-    {(u.status==="queued"||u.status==="uploading")&&<button className="icon xs" title="Cancel" onClick={()=>onCancel(u.id)}><X/></button>}</div>
+    {(u.status==="queued"||u.status==="uploading")&&<button className="icon xs" title="Cancel" aria-label={`Cancel upload: ${u.name}`} onClick={()=>onCancel(u.id)}><X/></button>}</div>
    <div className="bar"><i style={{width:(u.status==="done"?100:u.pct)+"%"}}/></div>
    <span className="uq-meta">{u.status==="uploading"?`${Math.round(u.pct)}% of ${fmt(u.size)}`:u.status==="queued"?"Waiting...":u.status==="done"?fmt(u.size):u.status==="cancelled"?"Cancelled":u.err||"Failed"}</span></div>)}</div>}</div>;
 }
@@ -1235,6 +1236,10 @@ function FMMenu({m,tab,act,close,onMoveFile,onCopyFile,onRenameFolder,onMoveFold
 
       <div className="msep"/>
 
+      <button className="mi" role="menuitem" onClick={()=>{close();act("trashFolder",f)}}>
+       <Trash2/><span>Move folder to Trash</span>
+      </button>
+
       <button
        className="mi danger" role="menuitem"
        onClick={()=>{
@@ -1242,7 +1247,7 @@ function FMMenu({m,tab,act,close,onMoveFile,onCopyFile,onRenameFolder,onMoveFold
         act("deleteFolder",f);
        }}
       >
-       <Trash2/><span>Delete folder</span>
+       <Trash2/><span>Delete folder permanently</span>
       </button>
      </>
     ) : (
@@ -1416,6 +1421,7 @@ const goBreadcrumb=(index)=>{
 const[fmSidebar,setFmSidebar]=useState(true);
  const[folders,setFolders]=useState([]);
  const[allFolders,setAllFolders]=useState([]);
+ const[trashedFolders,setTrashedFolders]=useState([]);
  const[q,setQ]=useState("");
  const globalSearch=!!q.trim();
  const searchInputRef=useRef(null);
@@ -1598,13 +1604,15 @@ const[shareSelection,setShareSelection]=useState([]);
  const load=useCallback(async()=>{
   setListStatus("loading");setListError("");
   try{
-   const[a,t,s]=await Promise.all([
+   const[a,t,s,tf]=await Promise.all([
     api("/dumpbox/api/files?trash=0"),
     api("/dumpbox/api/files?trash=1"),
-    api("/dumpbox/api/storage")
+    api("/dumpbox/api/storage"),
+    api("/dumpbox/api/trash/folders")
    ]);
    setActive(a||[]);
    setTrash(t||[]);
+   setTrashedFolders(tf?.data||[]);
    setStorage(s||{active:{n:0,c:0},trash:{n:0,c:0}});
    setListStatus("ready");
   }catch(e){
@@ -1636,6 +1644,9 @@ const[shareSelection,setShareSelection]=useState([]);
  },[]);
 
  useEffect(()=>{api("/dumpbox/api/session").then(j=>{setSessErr("");setSess(j)}).catch(()=>setSessErr("Could not reach the dumpbox server. Check that it is running, then try again."))},[sessTry]);
+ // Browsers can restore this SPA from the back/forward cache without a reload;
+ // re-check the session so a signed-out UI is never shown from a stale shell.
+ useEffect(()=>{const onShow=e=>{if(e.persisted)setSessTry(v=>v+1)};window.addEventListener("pageshow",onShow);return()=>window.removeEventListener("pageshow",onShow)},[]);
  useEffect(()=>{
   if(sess?.authenticated){
    load();
@@ -2677,6 +2688,29 @@ async function createFolder(){
  }
 
 
+ async function trashFolderItem(f){
+  if(!f)return;
+  try{
+   await api("/dumpbox/api/folders/"+f.id+"/trash",{method:"POST"});
+   fmClearSelection();
+   await loadFolders(currentFolder);
+   await loadAllFolders();
+   await load();
+   toast("Folder moved to Trash","ok");
+  }catch(e){toast(e.message,"error")}
+ }
+
+ async function restoreFolderItem(f){
+  if(!f)return;
+  try{
+   await api("/dumpbox/api/trash/folders/"+f.id+"/restore",{method:"POST"});
+   await loadFolders(currentFolder);
+   await loadAllFolders();
+   await load();
+   toast("Folder restored","ok");
+  }catch(e){toast(e.message,"error")}
+ }
+
  function deleteFolderItem(f){
   if(!f)return;
   setConf({
@@ -2743,6 +2777,10 @@ async function createFolder(){
     setPendingMove("");
    }else if(a==="deleteFolder"){
     deleteFolderItem(f);
+   }else if(a==="trashFolder"){
+    await trashFolderItem(f);
+   }else if(a==="restoreFolder"){
+    await restoreFolderItem(f);
    }else if(a==="share"){
     if(selectedKeys.size>1&&selectedKeys.has("file:"+f.id))openShareSelection();
     else setShare({...f,type:"file"});
@@ -3184,9 +3222,9 @@ const Row=f=>{
       {prefs.nav==="rail"?<PanelLeftOpen/>:<PanelLeftClose/>}
      </button>
      {!isDump&&<div className="fm-nav">
-      <button className="fm-nav-btn" disabled={fmHistoryIndex<=0} onClick={fmBack} title="Back"><ChevronLeft/></button>
-      <button className="fm-nav-btn" disabled={fmHistoryIndex>=fmHistory.length-1} onClick={fmForward} title="Forward"><ChevronRight/></button>
-      <button className="fm-nav-btn" disabled={!currentFolder} onClick={fmUp} title="Up"><ChevronUp/></button>
+      <button className="fm-nav-btn" disabled={fmHistoryIndex<=0} onClick={fmBack} title="Back" aria-label="Back"><ChevronLeft/></button>
+      <button className="fm-nav-btn" disabled={fmHistoryIndex>=fmHistory.length-1} onClick={fmForward} title="Forward" aria-label="Forward"><ChevronRight/></button>
+      <button className="fm-nav-btn" disabled={!currentFolder} onClick={fmUp} title="Up" aria-label="Up"><ChevronUp/></button>
      </div>}
 
      <div className="fm-location">
@@ -3209,8 +3247,8 @@ const Row=f=>{
       <SortMenu value={prefs.sort} onChange={v=>setPrefs({...prefs,sort:v})}/>
 
       <div className="seg icons">
-       <button className={isGrid?"on":""} title="Icon view" onClick={()=>setPrefs({...prefs,view:"grid"})}><LayoutGrid/></button>
-       <button className={!isGrid?"on":""} title="List view" onClick={()=>setPrefs({...prefs,view:"list"})}><List/></button>
+       <button className={isGrid?"on":""} title="Icon view" aria-label="Icon view" aria-pressed={isGrid} onClick={()=>setPrefs({...prefs,view:"grid"})}><LayoutGrid/></button>
+       <button className={!isGrid?"on":""} title="List view" aria-label="List view" aria-pressed={!isGrid} onClick={()=>setPrefs({...prefs,view:"list"})}><List/></button>
       </div>
 
       <button
@@ -3310,6 +3348,17 @@ const Row=f=>{
       </div>
 
       {tab==="trash"&&trash.length>0&&<div className="note">Files in Trash are kept until you delete them. Select a file to restore it.</div>}
+
+      {tab==="trash"&&trashedFolders.length>0&&
+       <div className="note" role="group" aria-label="Folders in Trash">
+        <span>Folders in Trash: </span>
+        {trashedFolders.map(f=>
+         <button key={f.id} className="btn" onClick={()=>restoreFolderItem(f)}>
+          <RotateCcw/> Restore {f.name}
+         </button>
+        )}
+       </div>
+      }
 
       <input ref={pick} type="file" multiple hidden onChange={e=>{
        startUpload(e.target.files,currentFolder);

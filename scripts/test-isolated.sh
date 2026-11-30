@@ -86,6 +86,7 @@ node "$ROOT/scripts/test-backup-verify.js"
 node "$ROOT/scripts/test-native-auth.js"
 node "$ROOT/scripts/test-appearance-sync.js"
 bash "$ROOT/scripts/test-release-archive.sh"
+bash "$ROOT/scripts/test-docker-install.sh"
 node "$ROOT/scripts/test-openapi-v1.js"
 node "$ROOT/scripts/test-licensing-substitutions.js"
 

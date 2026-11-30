@@ -39,10 +39,12 @@ the included Tauri/native client source; see
    ./deploy/desktop/integrate-desktop.sh /absolute/path/to/DumpBox-1.0.0-x86_64.AppImage
    ```
 
-   DumpBox will then appear in your desktop's application menu (verified on
-   Linux Mint 22.3 with Cinnamon). You can launch it there even after you close
-   the terminal. Running the script again safely replaces the launcher; it
-   never creates duplicates. To remove just the menu entry later:
+   DumpBox should then appear in your desktop's application menu. Integration
+   was observed on an earlier release candidate with Linux Mint 22.3/Cinnamon;
+   it has not been verified for the final 1.0.0 artifact or on other desktops.
+   You can launch it there even after you close the terminal. Running the script
+   again safely replaces the launcher; it never creates duplicates. To remove
+   just the menu entry later:
 
    ```sh
    ./deploy/desktop/unintegrate-desktop.sh
@@ -54,7 +56,7 @@ the included Tauri/native client source; see
 
 4. On first launch, enter the address of your server:
    - If the client is on the **same machine** as the server, use the loopback
-     address the installer printed (e.g. `http://127.0.0.1:3070/dumpbox`).
+     address the installer printed (e.g. `http://127.0.0.1:3070/dumpbox/`).
    - If the client is on **another device**, use your HTTPS address (e.g.
      `https://files.example.com/dumpbox`), set up as described in
      [Remote access](REMOTE-ACCESS.md). There is no plain-HTTP LAN address in

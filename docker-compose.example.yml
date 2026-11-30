@@ -16,6 +16,10 @@ services:
     environment:
       - DUMPBOX_SESSION_SECRET=REPLACE_WITH_OUTPUT_OF_OPENSSL_RAND_BASE64_48
       - DUMPBOX_REGISTRATION_ENABLED=false
+      # Bridge networking needs the container to listen on all interfaces, but
+      # the published port above is host-loopback-only. Keep both lines together.
+      - HOST=0.0.0.0
+      - DUMPBOX_ALLOW_WILDCARD_BIND=1
       # - DUMPBOX_COOKIE_SECURE=1  # enable behind an HTTPS reverse proxy
       - DUMPBOX_DATA_DIR=/data
       - DUMPBOX_STORAGE_DIR=/storage

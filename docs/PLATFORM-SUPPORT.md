@@ -37,9 +37,10 @@ main genuine compatibility limit across distributions. See
 ## Browser and mobile
 
 Any modern browser can use the web interface at `/dumpbox/`. Android and tablet
-browser access has been checked by the maintainer on a real device. The native
-client is Linux-only at this time; there is no native Android or macOS/Windows
-app.
+browser access has been reported by the maintainer, but it is not independently
+verified by CI or clean-device acceptance and stays open in the manual acceptance
+plan. The native client is Linux-only at this time; there is no native Android or
+macOS/Windows app.
 
 ## Evidence classification
 

@@ -22,7 +22,7 @@ const os = require('node:os');
 const path = require('node:path');
 const Database = require('better-sqlite3');
 const { configureConnection } = require('../backend/core/sqlite-config');
-const { runMigrations } = require('../backend/core/migrations');
+const { migrations, runMigrations } = require('../backend/core/migrations');
 const { createMigrationBackup } = require('../backend/core/migration-backup');
 const { validateAndMigrateRestoredDatabase } = require('../backend/core/restore-validation');
 const ownership = require('../backend/core/storage-ownership');
@@ -47,6 +47,7 @@ function writeDeterministic(filename, bytes) {
   fs.writeFileSync(filename, buf);
 }
 
+const LATEST_VERSION = migrations[migrations.length - 1].version;
 const results = [];
 
 function record(id, description, status, detail = '') {
@@ -67,7 +68,7 @@ async function main() {
   try {
     // --- Base schema migration (v27) + legacy-shaped seed ---------------------
     const first = runMigrations(db, undefined, { backupDir });
-    assert.equal(first.version, 28, 'fresh fixture migrated to v28');
+    assert.equal(first.version, LATEST_VERSION, `fresh fixture migrated to v${LATEST_VERSION}`);
     db.prepare('INSERT INTO users(username,password,role,quota_bytes) VALUES(?,?,?,?)')
       .run('mig-admin', 'hash', 'ADMIN', 100000);
     db.prepare('INSERT INTO users(username,password,role,quota_bytes) VALUES(?,?,?,?)')
@@ -104,10 +105,10 @@ async function main() {
     const ledgerBefore = db.prepare('SELECT COUNT(*) c FROM schema_migrations').get().c;
     const second = runMigrations(db, undefined, { backupDir });
     const ledgerAfter = db.prepare('SELECT COUNT(*) c FROM schema_migrations').get().c;
-    assert.equal(second.version, 28, 're-run stays at v28');
+    assert.equal(second.version, LATEST_VERSION, `re-run stays at v${LATEST_VERSION}`);
     assert.equal(ledgerAfter, ledgerBefore, 'no duplicate ledger entries on re-run');
     record('R1', 'Repeated migration execution is idempotent (schema engine)', 'PASS',
-      `version=27 ledger=${ledgerBefore}->${ledgerAfter}`);
+      `version=${LATEST_VERSION} ledger=${ledgerBefore}->${ledgerAfter}`);
 
     // --- R2: row<->file consistency through the A1 integrity check ----------
     const integrity = await inspectManagedStorage(db, { activeRoot, trashRoot });
@@ -124,7 +125,7 @@ async function main() {
     assert.equal(fs.lstatSync(u1).mode & 0o777, 0o700, 'u1 subtree 0700');
     assert.equal(fs.lstatSync(u2).mode & 0o777, 0o700, 'u2 subtree 0700');
     assert.equal(ownership.relPathForRow({ user_id: 2, stored_name: 'x.bin', storage_root: 'subtree' }, 'active'),
-      'u2/x.bin', 'subtree rel path');
+      'u2/FILES/x.bin', 'subtree rel path');
     assert.equal(ownership.relPathForRow({ user_id: 1, stored_name: 'x.bin', storage_root: 'legacy' }, 'active'),
       'x.bin', 'legacy rel path stays flat');
     fs.writeFileSync(path.join(u1, 'sub1.bin'), 'sub1');
@@ -133,10 +134,10 @@ async function main() {
       'u1/u2 created 0700; relPathForRow subtree/legacy verified');
 
     // --- R4: pre-migration DB backup manifest (SHA-256) + recovery ----------
-    const backup = createMigrationBackup(db, backupDir, 27);
+    const backup = createMigrationBackup(db, backupDir, LATEST_VERSION);
     const manifest = JSON.parse(fs.readFileSync(backup.manifest, 'utf8'));
     assert.equal(manifest.integrity, 'ok');
-    assert.equal(manifest.targetVersion, 27);
+    assert.equal(manifest.targetVersion, LATEST_VERSION);
     assert.equal(manifest.sha256, sha256File(backup.filename), 'manifest sha256 matches backup file');
     assert.ok(manifest.counts.users >= 2 && manifest.counts.files === 3, 'manifest counts correct');
     record('R4', 'Pre-migration backup manifest creation/verification', 'PASS',
@@ -156,7 +157,7 @@ async function main() {
     const restored = path.join(dataDir, 'restored.db');
     fs.copyFileSync(backup.filename, restored);
     const restoredResult = validateAndMigrateRestoredDatabase(restored, { backupDir });
-    assert.equal(restoredResult.version, 28);
+    assert.equal(restoredResult.version, LATEST_VERSION);
     assert.equal(restoredResult.integrity, 'ok');
     record('R4c', 'Recovery validation passes pristine backup', 'PASS',
       `version=${restoredResult.version} admins=${restoredResult.activeAdmins}`);

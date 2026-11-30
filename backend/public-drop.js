@@ -21,6 +21,20 @@ const SAFE_RESPONSE_HEADERS = new Set([
   'x-frame-options', 'permissions-policy'
 ]);
 
+// The public gateway may only proxy to its configured backend. Build the
+// upstream target from an origin-form request target and validate the resolved
+// origin; absolute-form and protocol-relative targets could otherwise select an
+// attacker-controlled origin (open proxy / SSRF).
+function resolveUpstreamTarget(rawTarget, backend) {
+  if (typeof rawTarget !== 'string' || !rawTarget.startsWith('/') || rawTarget.startsWith('//') ||
+      /[\u0000-\u001f\u007f\\]/.test(rawTarget)) {
+    throw new TypeError('Invalid Drop Room request target');
+  }
+  const target = new URL(rawTarget, backend);
+  if (target.origin !== backend.origin) throw new TypeError('Unexpected Drop Room upstream origin');
+  return target;
+}
+
 function createPublicDropApp({
   backendUrl = process.env.DUMPBOX_PUBLIC_DROP_UPSTREAM || 'http://127.0.0.1:3070',
   distRoot = DEFAULT_DIST
@@ -50,16 +64,23 @@ function createPublicDropApp({
   });
 
   function proxyRoom(req, res) {
-    const requestPath = req.originalUrl;
+    let upstreamUrl;
+    try {
+      upstreamUrl = resolveUpstreamTarget(req.originalUrl || req.url || '/', backend);
+    } catch {
+      return res.status(400).json({ error: 'Invalid Drop Room request' });
+    }
     const headers = { ...req.headers, host: backend.host };
     for (const name of Object.keys(headers)) {
       const lower = name.toLowerCase();
       // The upstream is the local backend, not the public client. Never let a
-      // caller-supplied forwarding chain influence its trust decisions.
-      if (HOP_BY_HOP_HEADERS.has(lower) || lower.startsWith('x-forwarded-')) delete headers[name];
+      // caller-supplied forwarding chain or credentials influence its trust
+      // decisions or leak to an origin other than the configured backend.
+      if (HOP_BY_HOP_HEADERS.has(lower) || lower.startsWith('x-forwarded-') ||
+          lower === 'authorization' || lower === 'cookie' || lower === 'proxy-authorization') delete headers[name];
     }
     const transport = backend.protocol === 'https:' ? require('node:https') : http;
-    const upstream = transport.request(new URL(requestPath, backend), {
+    const upstream = transport.request(upstreamUrl, {
       method: req.method,
       headers,
       timeout: PUBLIC_ROOM_TIMEOUT_MS
@@ -127,4 +148,4 @@ if (require.main === module) {
   app.listen(port, host, () => console.log(`[DumpBox Public Drop] Gateway listening on http://${displayHost}:${port}`));
 }
 
-module.exports = { createPublicDropApp };
+module.exports = { createPublicDropApp, resolveUpstreamTarget };

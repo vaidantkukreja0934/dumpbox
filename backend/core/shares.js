@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const { Readable } = require('node:stream');
 const { verifyStoredPassword } = require('./password-verification');
 const { sendManagedFile, activeContentCspForMime } = require('./managed-file-http');
+const { parseExpirySeconds } = require('./share-expiry');
 
 function claimPublicDownload(db,row,req,audit,now=new Date().toISOString()){
  const table=row.share_type==="folder"?"folder_shares":row.share_type==="bundle"?"share_bundles":"shares";
@@ -140,7 +141,7 @@ function makeShareToken(){
 }
 function parseShareOptions(body){
  let expiresAt=null;
- if(body?.expiresIn!==undefined&&body.expiresIn!==null&&body.expiresIn!==""){const seconds=Number(body.expiresIn);if(!Number.isFinite(seconds)||seconds<60||seconds>31536000)throw new Error("Invalid expiry");expiresAt=new Date(Date.now()+seconds*1000).toISOString();}
+ expiresAt=parseExpirySeconds(body?.expiresIn);
  let maxDownloads=null;
  if(body?.maxDownloads!==undefined&&body.maxDownloads!==null&&body.maxDownloads!==""){maxDownloads=Number(body.maxDownloads);if(!Number.isInteger(maxDownloads)||maxDownloads<1||maxDownloads>1000000)throw new Error("Invalid download limit");}
  const password=typeof body?.password==="string"?body.password.trim():"";
@@ -314,12 +315,12 @@ async function publicDownload(req,res){
      const files=[],seen=new Set();
      for(const item of row.items||[]){
        if(item.item_type==="file"&&item.file_id&&!item.trashed_at){
-         if(managedFileAvailable({user_id:item.file_user_id,stored_name:item.stored_name,storage_root:item.file_storage_root})&&!seen.has(item.file_id)){seen.add(item.file_id);files.push({storedName:item.stored_name,name:String(item.original_name||"file").replace(/[\\/]/g,"_"),row:{user_id:item.file_user_id,stored_name:item.stored_name,storage_root:item.file_storage_root,folder:item.file_folder}});}
+         if(managedFileAvailable({user_id:item.file_user_id,stored_name:item.stored_name,storage_root:item.file_storage_root,folder:item.file_folder})&&!seen.has(item.file_id)){seen.add(item.file_id);files.push({storedName:item.stored_name,name:String(item.original_name||"file").replace(/[\\/]/g,"_"),row:{user_id:item.file_user_id,stored_name:item.stored_name,storage_root:item.file_storage_root,folder:item.file_folder}});}
        }else if(item.item_type==="folder"&&item.folder_path){
          const rows=db.prepare(`SELECT id,original_name,stored_name,folder,user_id,storage_root FROM files WHERE trashed_at IS NULL AND user_id=? AND (folder=? OR substr(folder,1,length(?))=?) ORDER BY folder COLLATE NOCASE,original_name COLLATE NOCASE`).all(row.user_id,item.folder_path,item.folder_path+"/",item.folder_path+"/");
          for(const f of rows){
            if(seen.has(f.id))continue;
-           if(!managedFileAvailable({user_id:f.user_id,stored_name:f.stored_name,storage_root:f.storage_root}))continue;
+           if(!managedFileAvailable({user_id:f.user_id,stored_name:f.stored_name,storage_root:f.storage_root,folder:f.folder}))continue;
            seen.add(f.id);
            const rel=f.folder===item.folder_path?f.original_name:f.folder.slice(item.folder_path.length+1)+"/"+f.original_name;
            files.push({storedName:f.stored_name,name:safeArchiveName(`${item.folder_path}/${rel}`),row:{user_id:f.user_id,stored_name:f.stored_name,storage_root:f.storage_root,folder:f.folder}});
@@ -510,7 +511,11 @@ async function publicPreview(req,res){
      try{pendingFileStream=managedFiles.createReadStreamOwned(row,{area:'active'})}
      catch{return res.status(404).json({error:"File is missing"})}
 
-     recordAudit(req,{action:"share.preview",targetType:"share",targetId:row.id,result:"success"});
+     // C-03 policy: an inline preview is a view, not a download. It is gated
+      // by shareAvailable() (so exhausted shares cannot preview) but never
+      // consumes a download credit; only download endpoints atomically claim
+      // a credit via claimPublicDownload().
+      recordAudit(req,{action:"share.preview",targetType:"share",targetId:row.id,result:"success"});
      const stream=pendingFileStream;
      pendingFileStream=null;
      const publicHeaders = { 'X-Frame-Options': 'SAMEORIGIN' };

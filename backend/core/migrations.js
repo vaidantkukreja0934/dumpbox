@@ -818,6 +818,13 @@ const migrations = [
       CREATE INDEX IF NOT EXISTS idx_udrop_files_session ON universal_drop_files(session_id, created_at);
       CREATE INDEX IF NOT EXISTS idx_udrop_files_pending ON universal_drop_files(user_id, status);
     `
+  },
+  {
+    version: 36,
+    name: 'files_user_trash_created_index',
+    sql: `
+      CREATE INDEX IF NOT EXISTS idx_files_user_trash_created ON files(user_id, trashed_at, created_at DESC);
+    `
   }
 ];
 
