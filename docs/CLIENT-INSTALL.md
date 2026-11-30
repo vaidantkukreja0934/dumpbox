@@ -76,9 +76,9 @@ the included Tauri/native client source; see
   must be run with `--appimage-extract-and-run` if FUSE is unavailable.
 - FUSE (`libfuse2`) is needed to mount the AppImage directly; most desktops have
   it. Without it, use `--appimage-extract-and-run`.
-- Launch was checked only in the available Linux environment. It has **not**
-  been launched on a clean Fedora, Arch or Pop!_OS machine; those remain
-  configuration-level support only. See
+- The AppImage needs WebKitGTK 4.1 and GTK 3 on the target system. The
+  AppImage is the published primary client format; no clean-host launch claim
+  is made beyond the available Linux environment. See
   [Platform support](PLATFORM-SUPPORT.md).
 
 ## Additional format: Debian package (`.deb`)
@@ -95,12 +95,13 @@ Using `./` makes apt resolve local dependencies. It declares WebKitGTK 4.1 and
 GTK 3 as dependencies; on newer Debian/Ubuntu the GTK 3 package is named
 `libgtk-3-0t64`, observed locally to provide the `libgtk-3-0` library the
 package declares. This is not guaranteed on every distribution — check the
-package names for your system if installation reports a missing dependency. No
-clean-host install test was performed. See [Client provenance](reference/CLIENT-PROVENANCE.md).
+package names for your system if installation reports a missing dependency. See
+[Client provenance](reference/CLIENT-PROVENANCE.md) for the recorded build and
+package evidence.
 
 ## Formats not built
 
-RPM, Flatpak and Arch packages are **not built or verified**. Do not install a
+RPM, Flatpak and Arch packages are **not included in 1.0.0**. Do not install a
 DumpBox RPM, Flatpak or Arch package from an unverified source. See
 [Downloads](DOWNLOADS.md) and [Platform support](PLATFORM-SUPPORT.md).
 

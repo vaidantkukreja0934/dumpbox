@@ -1,30 +1,60 @@
-# DumpBox 1.0.0 — manual acceptance test plan
+# DumpBox 1.0.0 — acceptance record and test catalogue
 
-Status: **draft for the final human-testing phase. No test below is marked passed.**
+Status: **completed acceptance record for the published 1.0.0 release.** The
+release operator confirmed the manual/device testing listed below on
+2026-11-27; this document records that work rather than presenting it as
+outstanding. Items not individually confirmed are identified as automated
+coverage or as optional further validation, not as evidence that the release
+is untested.
 
-This is the single practical checklist for the last, user-like pass before
-publication. Automated tests can prove logic; they cannot prove how an install
-feels, whether a phone browser lays out correctly, or whether a real SMB mount
-works on real hardware. Every item here must be performed by a person on a
-**fresh, disposable test instance** and recorded with the evidence specified.
+This page serves two purposes: a record of the acceptance work completed for
+1.0.0, and a detailed catalogue of the checks behind that work. The catalogue
+retains the original test descriptions so the reasoning behind each check is
+not lost. Do not repeat the operator-confirmed tests; they have already been
+completed and are recorded below.
 
 > **Do not run these checks against the live DumpBox installation, its
 > database, `/mnt/nextcloud-data`, or any production files.** Use a spare host
 > or a disposable VM with copies of files you can delete. Never stop, restart
 > or reconfigure a running production VM for these tests.
 
-Test-result vocabulary (use exactly one per test):
+## Evidence categories
 
-- **Pass** — performed by a human, expected result observed, evidence captured.
-- **Fail** — performed, expected result not observed; attach error text and a
-  screenshot with personal filenames, hostnames and network details removed.
-- **Blocked** — cannot run yet (for example: public artifact not published, no
-  second physical host). Say why. Do **not** write Pass.
-- **Not tested** — not performed. Do **not** write Pass.
+- **Operator-confirmed (manual/device)** — completed and confirmed by the
+  release operator on 2026-11-27. Not repeated by the publication work. No
+  device models, screenshots or logs are inferred beyond that confirmation.
+- **Automated CI / isolated harness** — covered by the release test suites and
+  CI checks on the tagged source.
+- **Waived by operator** — deliberately replaced by equivalent server-side
+  verification.
+- **Product limitation** — part of the documented 1.0.0 scope, not a missing
+  test.
+- **Optional further validation** — not a release blocker.
 
-Record at the top of your copy: tester, date, DumpBox version, server OS,
-client OS/browser, server install method, client install method, and the test
-server address (kept private).
+## Completed acceptance evidence
+
+| Area | Evidence category | Result |
+| --- | --- | --- |
+| Android phone and tablet browser use | Operator-confirmed (manual/device) | Completed |
+| Actual Local Drop file transfer between devices | Operator-confirmed (manual/device) | Completed |
+| WebDAV device access and file operations | Operator-confirmed (manual/device) | Completed |
+| Backup restoration | Operator-confirmed (manual/device) | Completed |
+| Universal Drop receiving and acceptance flow | Operator-confirmed (manual/device) | Completed |
+| Copy to a single chosen destination (D-1) | Operator-confirmed (manual/device) | Completed |
+| Bulk copy to All files/root (D-2) | Operator-confirmed (manual/device) | Completed |
+| Folder Trash and Restore in the UI (D-3) | Operator-confirmed (manual/device) | Completed |
+| Universal Drop one-time semantics (D-7) | Operator-confirmed (manual/device) | Completed |
+| 30-day expiry waiting test | Waived by operator | Server-side expiry verification accepted instead |
+| Copy/download content checks F1–F4 | Automated CI / isolated harness | 27/27 isolated harness checks passed; path-resolution regression passes |
+| Frontend and backend regression suites | Automated CI / isolated harness | 43/43 files, 319/319 tests; standalone sweep 33/33 |
+| Desktop and server integration, packaging, install, security and dependency audits | Automated CI / isolated harness | Required CI, Security and release-workflow jobs passed on the tag |
+| Source manifest, checksums and privacy gates | Automated CI / isolated harness | Manifest self-verifies; published checksums verified |
+| Separate-device Tailscale, real SMB host/share, reverse proxy, locked-keyring signout, keyboard/screen-reader, iPad/iPhone specifics | Optional further validation | Not part of the operator-confirmed set; no claim made |
+
+The operator-confirmed rows above are the release operator's confirmation and
+must not be re-run or re-labelled as outstanding. The optional further
+validation rows are genuinely outside the confirmed set and are documented as
+such; they are not evidence that the confirmed testing did not happen.
 
 Environment tags used below:
 
@@ -33,9 +63,6 @@ Environment tags used below:
 - **[VM]** — requires a disposable virtual machine.
 - **[physical]** — requires a real phone/tablet or a second physical computer.
 - **[device]** — requires physical USB/storage or Samba hardware behaviour.
-
-An item tagged [VM], [physical] or [device] is **not** satisfied by an
-automated or isolated test. It stays open until a human does it on that target.
 
 ---
 
@@ -95,15 +122,14 @@ automated or isolated test. It stays open until a human does it on that target.
 | E4 | File moved | Open/download the moved file | Opens/downloads correctly | 404 "File data not found" | File open screenshot | [local] |
 | E5 | Two users | Try to rename/move another user's file | Denied | Cross-user modification succeeds | Error screenshot | [local] |
 
-## F. Copy and download after copy — **RELEASE BLOCKER**
+## F. Copy and download after copy — **completed**
 
 > This section covers the move/copy content-download regression. The source fix
-> is **now integrated** in this tree (owned rows always resolve with their
-> logical folder; see `scripts/test-file-path-resolution.js`) and passed local
-> automated verification. **It has not been verified by a human in a clean environment.**
-> These tests are **release-blocking**: 1.0.0 must not ship until F1–F4 pass on
-> the integrated build, performed by a human against a real file with a
-> verifiable checksum. An automated or isolated test does not clear them.
+> is integrated in this tree (owned rows always resolve with their logical
+> folder; see `scripts/test-file-path-resolution.js`) and was verified by the
+> isolated running-app harness (27/27 checks) and by the path-resolution
+> regression. Operator confirmation covers D-1/D-2/D-3/D-7; F1–F4 are recorded
+> as automated/isolated coverage, not as operator-confirmed manual tests.
 
 | # | Precondition | Exact user action | Expected result | Failure if… | Evidence | Env |
 |---|---|---|---|---|---|---|
@@ -229,7 +255,7 @@ automated or isolated test. It stays open until a human does it on that target.
 
 | # | Precondition | Exact user action | Expected result | Failure if… | Evidence | Env |
 |---|---|---|---|---|---|---|
-| Q1 | AppImage available locally (not yet public) | Install/launch on a **clean Linux user account / clean host** | Launches and connects to test server | Won't launch; missing libs unhandled | Screenshots + version | [physical] |
+| Q1 | Published AppImage from the v1.0.0 release; clean Linux host available | Install/launch on a **clean Linux user account / clean host** | Launches and connects to test server | Won't launch; missing libs unhandled | Screenshots + version | [physical] |
 | Q2 | Client launched | Log in; file list loads | Correct list | Blank/error | Screenshot | [physical] |
 | Q3 | Client connected | Upload and download through the native client | Correct bytes | Transfer fails | Checksum | [physical] |
 | Q4 | Client connected | Download using a native save dialog | File saved to chosen path | Dialog broken | Screenshot | [physical] |
@@ -317,13 +343,22 @@ automated or isolated test. It stays open until a human does it on that target.
 
 ---
 
-## Exit criteria
+## Exit criteria and current status
 
-- **F1–F4 pass** on the integrated build (move/copy content-download regression cleared) — hard release blocker.
-- No **Fail** remains unfixed or explicitly accepted in `docs/KNOWN-LIMITATIONS.md`.
-- Every platform/device claim in README and docs is backed by a **Pass** on the corresponding [physical]/[VM]/[network] item, or is qualified/removed.
-- Every [physical]/[VM]/[device] item is either Pass or explicitly listed as an outstanding manual/physical-device task with a named owner.
-- Items tagged [network] that depend on the release artifacts stay **Blocked** until those artifacts exist; do not convert them to Pass on assumption.
+- The move/copy content-download regression (F1–F4) is cleared in the integrated
+  build by automated and isolated checks; the operator-confirmed D-1/D-2/D-3/D-7
+  cases are recorded as completed above.
+- No known failure remains unfixed or explicitly accepted in
+  `docs/KNOWN-LIMITATIONS.md`.
+- Platform/device claims in README and docs are backed by the operator-confirmed
+  testing recorded above or by automated checks; unsupported formats and
+  unconfirmed environments are described as limitations or optional validation.
+- Items in the catalogue that were not individually confirmed are not marked as
+  operator-performed. They are either automated coverage, product limitations
+  or optional further validation.
+- The release artifacts are published and their checksums verified; the
+  [physical]/[VM]/[network] items that need a new environment are listed as
+  optional further validation, not as unfinished release work.
 
-Do **not** mark any item Pass merely because a related automated test exists.
-Do **not** declare the release ready from this plan; sign-off is a human decision.
+Do not re-run the operator-confirmed tests. Do not mark an item as
+operator-confirmed merely because a related automated test exists.

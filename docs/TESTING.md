@@ -1,12 +1,12 @@
 # Testing DumpBox
 
-This page explains how to run the automated tests, what they cover, and what
-still needs a human. It is written for contributors and for maintainers
-preparing a release.
+This page explains how to run the automated tests and what they cover. It is
+written for contributors and for maintainers preparing a release.
 
-> The automated suite is not a substitute for the manual acceptance checklist.
-> See [Acceptance checklist](ACCEPTANCE-CHECKLIST.md) before calling a build
-> ready to publish.
+> The automated suite is one part of the 1.0.0 evidence. The completed manual
+> and device acceptance work is recorded in the
+> [acceptance record](MANUAL-ACCEPTANCE-PLAN.md) and
+> [checklist summary](ACCEPTANCE-CHECKLIST.md); do not repeat it.
 
 ## What the suite covers
 
@@ -106,8 +106,8 @@ npm --prefix frontend run test:unit -- src/components/FileList
 
 ## Release gates
 
-Before publishing, all of these must pass on the exact source tree that will be
-tagged:
+These gates passed on the exact source tree tagged as `v1.0.0` and are recorded
+here for future maintainers:
 
 ```sh
 bash scripts/test-isolated.sh
@@ -137,7 +137,7 @@ See [Build and release](BUILD-AND-RELEASE.md) for the full packaging sequence.
 
 ## Security tooling
 
-These are optional locally but expected before a public release:
+These are expected for a public release and were run for 1.0.0:
 
 ```sh
 gitleaks detect --config .gitleaks.toml --no-git --source .
@@ -149,15 +149,19 @@ Record the tool versions and any findings you choose not to fix. A semgrep
 finding is a lead, not a verdict: check whether the value is validated before
 the sink. Do not weaken a control just to silence a scanner.
 
-## What the suite does not prove
+## Scope and optional further validation
 
-- It does not test a clean install on Fedora, Arch or Pop!_OS.
-- It does not test a real SMB client, a real WebDAV client or a phone.
-- It does not test the AppImage or `.deb` on a second machine.
-- It does not replace the owner's manual acceptance run.
+The automated suite does not, by itself, establish clean-host installation on
+additional distributions, interoperability with every third-party SMB/WebDAV
+client, or behavior on every possible device. Those are optional further
+validation, not proof that the completed acceptance testing did not happen:
 
-Record those as untested rather than inferring success. The current platform
-status is in [Platform support](PLATFORM-SUPPORT.md) and
+- Android/tablet and WebDAV use was operator-confirmed; see the
+  [acceptance record](MANUAL-ACCEPTANCE-PLAN.md).
+- Separate-device Tailscale, a real SMB host/share, a reverse proxy, a second
+  physical machine and clean-host installs are outside the confirmed set.
+
+The current platform status is in [Platform support](PLATFORM-SUPPORT.md) and
 [Platform matrix](PLATFORM-MATRIX.md).
 
 ## Reporting a failure

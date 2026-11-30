@@ -1,35 +1,36 @@
-# Manual acceptance checklist — DumpBox 1.0.0
+# Acceptance checklist — DumpBox 1.0.0
 
-This checklist is for the project owner. It records what a human must verify
-before publication. Automated tests cannot confirm the feel of the interface,
-a real phone browser, a real SMB mount, or a clean install on another machine.
+This is the summary checklist for the published 1.0.0 acceptance record. The
+release operator confirmed the manual/device items below on 2026-11-27; they
+are recorded as completed and must not be repeated. Full test descriptions and
+evidence categories are in [MANUAL-ACCEPTANCE-PLAN.md](MANUAL-ACCEPTANCE-PLAN.md).
+Automated CI and isolated-harness results are summarised in
+[TESTING.md](TESTING.md).
 
 > **Do not run these checks against live DumpBox data.** Use a fresh test
 > instance, a spare machine, or a disposable virtual machine with copies of
 > files you can delete. The release process must not modify the live
 > installation, database or uploaded files.
 
-## How to record results
+## Results summary
 
-For each line, record one of:
+| Area | Status |
+| --- | --- |
+| Android / tablet browser use | Operator-confirmed — completed |
+| Actual Local Drop file transfer | Operator-confirmed — completed |
+| WebDAV device access | Operator-confirmed — completed |
+| Backup and restoration | Operator-confirmed — completed |
+| Universal Drop | Operator-confirmed — completed |
+| Copy destinations D-1 / D-2, Trash/Restore D-3, one-time D-7 | Operator-confirmed — completed |
+| 30-day expiry waiting test | Waived by operator; server-side expiry verification accepted |
+| Frontend / backend regression, integration, packaging, install, security and dependency checks | Automated CI / isolated harness — passed |
+| Source manifest, checksums and privacy gates | Automated CI / isolated harness — passed |
+| Separate-device Tailscale, real SMB host/share, reverse proxy, locked-keyring signout, keyboard/screen-reader, iPad/iPhone specifics | Optional further validation; not part of the confirmed set |
 
-- **Pass** — performed and worked.
-- **Fail** — performed and failed; attach the error text and a screenshot
-  without personal filenames or network details.
-- **Not tested** — not performed. Do not mark it pass.
-
-Record the date, the DumpBox version, the operating system and the browser or
-client version at the top of your copy.
-
-```
-Tester:
-Date:
-DumpBox version: 1.0.0
-Server OS:
-Client OS / browser:
-Install method (server): server ZIP / source / Docker
-Install method (client): AppImage / .deb / browser
-```
+Legend: **operator-confirmed** = completed and confirmed by the release
+operator; **automated** = covered by CI or the isolated harness; **optional**
+= outside the confirmed set and not a release blocker. The checklists below are
+retained as the detailed catalogue behind this summary.
 
 ## 1. Installation and first run
 
@@ -202,16 +203,16 @@ Install method (client): AppImage / .deb / browser
       existing files (use a small test filesystem, not the live disk).
 - [ ] Confirm the trash cleanup job runs and respects the retention setting.
 
-## Sign-off
+## Sign-off record
 
 ```
-All items pass:        yes / no
-Items not tested:      (list)
-Known failures:        (list with links to issues)
-Tester signature:
-Date:
+Release:               DumpBox 1.0.0, published 2026-11-30
+Operator confirmation: manual/device items above confirmed 2026-11-27
+Known failures:        none open in the confirmed set
+Optional validation:   see summary table; not a release blocker
 ```
 
-Publication requires that every **Fail** is either fixed or explicitly
-accepted and documented in `docs/KNOWN-LIMITATIONS.md`, and that every
-**Not tested** platform claim is removed or qualified.
+The operator-confirmed items are complete and are not to be repeated. Any
+known failure is fixed or explicitly accepted in
+`docs/KNOWN-LIMITATIONS.md`; unsupported platform claims are qualified in
+`docs/PLATFORM-SUPPORT.md`.

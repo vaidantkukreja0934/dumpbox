@@ -1,56 +1,54 @@
 # DumpBox downloads
 
-DumpBox 1.0.0 is prepared but the official release is **not yet published**.
-The public source repository is
-[github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox).
-Release assets are prepared locally; no public release URL or downloadable
-binary should be assumed until the 1.0.0 release is published.
+DumpBox 1.0.0 is **published**. The official release page contains the supported
+Linux server bundle, the optional Linux desktop clients and the checksum file:
 
-## Files for a release
+[Open the official DumpBox 1.0.0 release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0)
 
-Each release is expected to include:
+## Published files
 
 | File | What it is |
 | --- | --- |
-| `dumpbox-server-1.0.0.zip` | Generic Linux server bundle, including the guided installer |
-| `DumpBox-1.0.0-x86_64.AppImage` | **Primary Linux desktop client** — single-file app for most distributions, built from included source |
-| `dumpbox-client_1.0.0_amd64.deb` | Additional Debian-family desktop package, built from included source |
-| `SHA256SUMS` | Checksums for the release assets |
-| `RELEASE-MANIFEST.md` | Release contents and verification status |
+| [`dumpbox-server-1.0.0.zip`](https://github.com/vaidantkukreja0934/dumpbox/releases/download/v1.0.0/dumpbox-server-1.0.0.zip) | Supported generic Linux x86_64 server bundle with the guided Docker Compose installer |
+| [`DumpBox-1.0.0-x86_64.AppImage`](https://github.com/vaidantkukreja0934/dumpbox/releases/download/v1.0.0/DumpBox-1.0.0-x86_64.AppImage) | Primary Linux x86_64 desktop client |
+| [`dumpbox-client_1.0.0_amd64.deb`](https://github.com/vaidantkukreja0934/dumpbox/releases/download/v1.0.0/dumpbox-client_1.0.0_amd64.deb) | Additional Debian-family Linux desktop client |
+| [`SHA256SUMS`](https://github.com/vaidantkukreja0934/dumpbox/releases/download/v1.0.0/SHA256SUMS) | SHA-256 checksums for the three binary packages above |
 
-Additional client formats (RPM, Flatpak, Arch) are **planned, not released**.
-Do not expect to find them yet.
+The AppImage and `.deb` are desktop clients; neither hosts files or replaces
+the server. The server bundle is the canonical installation route.
+
+RPM, Flatpak and Arch packages, native macOS/Windows clients and native mobile
+apps are **not included** in 1.0.0.
 
 ## Which install route should I use?
 
-- **Server:** the `dumpbox-server-<version>.zip` Docker/Compose bundle is the
-  canonical, supported 1.0.0 server distribution. Follow
+- **Server:** use the `dumpbox-server-1.0.0.zip` Docker/Compose bundle. Follow
   [Server installation](SERVER-INSTALL.md).
-- **Desktop client:** the AppImage (primary) or `.deb` (additional) installs a
-  separate desktop app that connects to your server. See
-  [Desktop client installation](CLIENT-INSTALL.md).
-- **Alternative:** the `dumpbox-project.tar.gz` source archive can be installed
-  as a user systemd service on a host with Node.js; it is an alternative to the
-  Docker bundle, not a separate product. See [Installation](INSTALLATION.md).
+- **Linux desktop client:** use the AppImage (primary) or `.deb` (Debian-family
+  systems). See [Desktop client installation](CLIENT-INSTALL.md).
+- **Phone or tablet:** use the responsive web interface in a browser. There is
+  no native mobile application in 1.0.0.
 
-## Verify a download
+GitHub also provides automatically generated source archives for the tag.
+Those archives are source snapshots, not the supported guided server installer.
 
-After downloading, check the checksum on the same computer you will install on:
+## Verify downloads
+
+Download all three binary packages and `SHA256SUMS` into the same directory.
+Before installing, run:
 
 ```sh
 sha256sum -c SHA256SUMS
 ```
 
-The output should say `OK` for each file. If it does not, discard the download
-and try again. Never install a package whose checksum does not match.
+The output should report `OK` for each package. If any checksum fails, discard
+that download and fetch it again. Do not install a package whose checksum does
+not match.
 
-## Source code
+## Source code and licence
 
-The source code is licensed under MIT and the public repository is
-[github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox).
-The official 1.0.0 release has not been published, so treat the prepared assets
-as a release candidate rather than a public download.
-
-## Release notes
-
-See [RELEASE-NOTES.md](../RELEASE-NOTES.md) and [CHANGELOG.md](../CHANGELOG.md).
+The source code is available at
+[github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox)
+and is licensed under MIT. See the root [LICENSE](../LICENSE), the
+[third-party notices](THIRD-PARTY-NOTICES.md) and the
+[official release notes](../RELEASE-NOTES.md).

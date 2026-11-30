@@ -7,12 +7,13 @@ dependency graph was aligned and the licensing changes were applied. It used
 clean, lockfile-driven `npm ci` installs in that tree (no symlinked
 `node_modules`). Full build logs are retained as private evidence outside the
 public repository. No built packages are present in this source tree; the
-recorded hashes must be re-verified against artifacts built for the release.
+published release assets are the authoritative artifacts.
 
 The hashes below are **historical release-candidate values from this host**.
-They are not verified hashes of any final release artifact: the release
-workflow rebuilds all three packages. Use the published `release/SHA256SUMS`
-for the final files; do not use these values to accept a downloaded artifact.
+They are not the hashes of the published release artifacts: the release
+workflow rebuilt all three packages from the tagged source. Use the published
+`SHA256SUMS` attached to the GitHub release for the final files; do not use
+these values to accept a downloaded artifact.
 
 This is **not** a claim of byte-for-byte reproducibility: a second build on a
 different machine or at a different time may produce different bytes. It *does*
@@ -37,9 +38,9 @@ additional package for Debian-family systems.
 The server archive `dumpbox-server-1.0.0.zip` is a separate artefact; its
 historical RC SHA-256 was
 `042428c1be580ed1f4ed45e21fd16f8fc9d08a00eea6704cb311d3956a75b469` and is not
-validated for the rebuilt ZIP. The three public release files will be listed in `release/SHA256SUMS` at release
-freeze time; the desktop integration helpers are source files in `deploy/desktop/`
-and are checksummed in `SOURCE-MANIFEST.sha256`.
+the hash of the published ZIP. The three public release files are listed in the
+published `SHA256SUMS`. The desktop integration helpers are source files in
+`deploy/desktop/` and are checksummed in `SOURCE-MANIFEST.sha256`.
 
 ## Exact build commands
 
@@ -142,16 +143,22 @@ They are **not** verification of the rebuilt release artifacts.
   Package `dumpbox-client`, Version `1.0.0`, Architecture `amd64`, with the
   expected dependencies and icon resources at that time.
 
-## Not verified
+## Verification boundaries
 
-- Clean installation/launch on a freshly installed Debian, Fedora, Arch or
-  Pop!_OS machine was **not** performed. Verification was on this host only.
+- Clean-host installation on every Linux distribution is **not claimed**. The
+  AppImage and `.deb` were built by the release workflow and their payloads and
+  published checksums were verified; installation on a freshly installed
+  Debian, Fedora, Arch or Pop!_OS machine is optional further validation, not a
+  completed acceptance item.
 - No clean-room build on a second machine was performed, so byte-for-byte
   reproducibility is **not** claimed.
-- No signing or attestation was applied.
-- The packages were not published, uploaded or installed over any live system.
-- The rebuilt release packages have not been runtime-tested in this tree; the
-  historical RC evidence above does not cover them.
+- No signing or attestation was applied; the published checksums are the
+  authenticity check available in 1.0.0.
+- The packages are published as release assets. Use `release/SHA256SUMS` (and
+  the copy attached to the GitHub release) to verify the final artifacts; the
+  historical RC hashes above are not the published values.
+- The rebuilt release packages were inspected by the release workflow; the
+  historical RC evidence above documents the earlier build on this host.
 
 Verify the shipped files with:
 

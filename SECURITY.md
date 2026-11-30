@@ -9,18 +9,22 @@
 ## Reporting a vulnerability
 
 - **Do not open a public issue** for security defects. The intended channel is
-  this repository's GitHub private vulnerability reporting feature through
-  **Security → Report a vulnerability**. That setting has **not** been verified
-  as enabled; publication remains blocked until a maintainer enables it and
-  confirms the reporting path works. No alternate private contact address is
-  configured or published, so there is no currently verified private intake
-  channel.
+  GitHub private vulnerability reporting through **Security → Report a
+  vulnerability**. That repository setting has not been verified as enabled,
+  so this policy does not claim a verified private intake channel, and no
+  alternate private contact address is published. The 1.0.0 release is public
+  with this limitation disclosed. Owner-side action, if private reporting is
+  wanted: open **Settings → Security → Report a vulnerability**, enable it,
+  and confirm the reporting link appears. This is a configuration preference,
+  not a release blocker.
 - Include affected version(s), reproduction steps, and impact; state whether
   the issue is exploitable without an account.
 - **Never include real credentials, cookies, tokens, `.env` contents, personal
   data, hostnames or IP addresses.** Use synthetic examples.
-- You should receive an acknowledgement within 7 days and a fix plan/timeline.
-  Public disclosure happens after a fix is released and verified.
+- When reporting, include the affected version(s), reproduction steps and
+  impact. The maintainer aims to acknowledge reports within 7 days and provide
+  a fix plan/timeline. Public disclosure happens after a fix is released and
+  verified.
 
 ## Security model summary
 

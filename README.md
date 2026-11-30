@@ -23,7 +23,7 @@ and share or receive files without handing them to someone else's servers.
 
 </div>
 
-> **Release status:** the public source repository is [github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox). The official 1.0.0 release, including public downloads, is not published yet; release assets are prepared locally only. See [Downloads](#downloads).
+> **Release status:** DumpBox 1.0.0 is published. Download the Linux server bundle and desktop clients from the [official GitHub release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0), and verify package checksums before installation. See [Downloads](#downloads).
 
 ---
 
@@ -149,7 +149,7 @@ DumpBox has one server and two ways to reach it.
 2. **Any modern browser** is the main way in. Open your server's address on a computer, phone or tablet and sign in.
 3. **The optional desktop client** gives you DumpBox in its own window on Linux. It connects to the same server and adds no features beyond what the browser already offers.
 
-There is no native mobile app; phones and tablets use the browser. Android phone and tablet access has been reported by the maintainer, but it is not independently verified by CI or clean-device acceptance and remains a manual check; see [Platform support](docs/PLATFORM-SUPPORT.md).
+There is no native mobile app; phones and tablets use the browser. Android phone and tablet use was completed and confirmed by the release operator; see [Platform support](docs/PLATFORM-SUPPORT.md).
 
 First-run setup happens in a browser on the server machine: that is where the owner account is created. The desktop client is installed later and signs in to that same server; it does not host files or create accounts.
 
@@ -162,9 +162,9 @@ First-run setup happens in a browser on the server machine: that is where the ow
 - Docker Compose v2
 - About 2 GB of free disk for the image build, plus room for your files and backups
 
-The supported installation is the guided Docker Compose server bundle described in [Server installation](docs/SERVER-INSTALL.md). The official 1.0.0 release is not published yet, so no public installer is available today; the steps below apply once the [Downloads](docs/DOWNLOADS.md) page has the published assets. Until then, the public source repository is the only legitimate place to get the code, with developer-oriented source instructions in [Installation reference](docs/INSTALLATION.md).
+The supported installation is the guided Docker Compose server bundle described in [Server installation](docs/SERVER-INSTALL.md). DumpBox 1.0.0 is publicly available from the [official GitHub release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0). Follow the steps below to verify and install the published server bundle. Developer-oriented source instructions are in [Installation reference](docs/INSTALLATION.md).
 
-1. After the release is published, download `dumpbox-server-1.0.0.zip` and `SHA256SUMS`, then verify the download on the machine that will run the server:
+1. Download `dumpbox-server-1.0.0.zip` and `SHA256SUMS` from the [official 1.0.0 release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0), place them in the same directory, and verify the download on the machine that will run the server:
 
    ```sh
    sha256sum -c SHA256SUMS
@@ -204,11 +204,10 @@ If the build still fails, the installer preserves `.env` and your directories: f
 | --- | --- |
 | Server on generic Linux x86_64 (Docker Engine 24+, Compose v2) | Supported |
 | Browser access on desktop, phone and tablet | Supported; no native mobile app |
-| Desktop client, Linux x86_64 AppImage | Primary client format; prepared locally, not yet publicly released |
-| Desktop client, Debian-family `.deb` | Additional format; prepared locally, not yet publicly released |
-| Desktop client launch on clean Fedora, Arch and Pop!_OS installs | Not yet tested |
-| Desktop client RPM, Flatpak and Arch packages | Planned, not built |
-| Official 1.0.0 release and public downloads | Not yet published |
+| Desktop client, Linux x86_64 AppImage | Primary client format; published release asset |
+| Desktop client, Debian-family `.deb` | Additional format; published release asset |
+| Desktop client RPM, Flatpak and Arch packages | Not included in 1.0.0 |
+| Official 1.0.0 release and public downloads | Published at [GitHub Releases](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0) |
 
 For current details, see [Platform support](docs/PLATFORM-SUPPORT.md) and [Downloads](docs/DOWNLOADS.md). The service is Linux-only; other deployment options and interoperability notes are in [Known limitations](docs/KNOWN-LIMITATIONS.md).
 
@@ -216,11 +215,11 @@ For current details, see [Platform support](docs/PLATFORM-SUPPORT.md) and [Downl
 
 | Where to get DumpBox | Status |
 | --- | --- |
-| Source code | Public now at [github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox) |
-| Official 1.0.0 server ZIP, AppImage, `.deb` and checksums | Prepared locally; not publicly downloadable until the release is published |
-| RPM, Flatpak and Arch packages | Planned, not built |
+| Source code | Public at [github.com/vaidantkukreja0934/dumpbox](https://github.com/vaidantkukreja0934/dumpbox) |
+| Official 1.0.0 server ZIP, AppImage, `.deb` and checksums | [Published on GitHub Releases](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0) |
+| RPM, Flatpak and Arch packages | Not included in 1.0.0 |
 
-The files listed in [Downloads](docs/DOWNLOADS.md) are expected release assets, not current public downloads. Until the release is published, use the public source repository; do not assume an installer found elsewhere is official.
+Download only from the [official 1.0.0 release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0), and verify the published `SHA256SUMS` file before installation. The supported server installer is the guided Docker Compose bundle; GitHub's automatically generated source archives are source snapshots, not installers.
 
 ## Security and privacy
 
@@ -235,7 +234,7 @@ The files listed in [Downloads](docs/DOWNLOADS.md) are expected release assets, 
 
 **Encryption at rest is not implemented.** Files and notes are stored as plain text on the server's disks. How secure a deployment is depends on your host, your network and how you expose it; DumpBox does not set up secure remote access for you. See [Security and privacy](docs/SECURITY-AND-PRIVACY.md) and [Data ownership and encryption](docs/DATA-OWNERSHIP-AND-ENCRYPTION.md).
 
-To report a security defect, use GitHub's private vulnerability reporting on this repository or follow [SECURITY.md](SECURITY.md). Please do not open a public issue.
+Do not report security defects in public issues. See [SECURITY.md](SECURITY.md) for the reporting status. GitHub private vulnerability reporting is not claimed as enabled and no alternate private contact is published; do not include sensitive details in public discussions.
 
 ## Current limitations
 
@@ -245,15 +244,15 @@ To report a security defect, use GitHub's private vulnerability reporting on thi
 - SMB host integration is not configured automatically by DumpBox.
 - No native mobile app; phones and tablets use the browser.
 - Two built-in roles only; no fine-grained user permissions.
-- Desktop client launch has not been tested on clean Fedora, Arch and Pop!_OS installs; RPM, Flatpak and Arch packages are not built.
+- Desktop packages are Linux x86_64 AppImage (primary) and Debian `.deb`; RPM, Flatpak and Arch packages are not included in 1.0.0.
 - The supported Docker build can fail with `ECONNRESET` on some fresh hosts; a host-network build is a known workaround.
-- The official 1.0.0 release is not published, so there are no public downloads yet.
+- The AppImage and Debian packages are unsigned; byte-for-byte reproducible builds are not claimed. Verify published downloads with `SHA256SUMS`.
 
 ## Documentation, downloads, contributing and licence
 
 The full manual starts at [docs/INDEX.md](docs/INDEX.md). Useful next stops: [first run](docs/FIRST-RUN.md), [server installation](docs/SERVER-INSTALL.md), [client installation](docs/CLIENT-INSTALL.md), [remote access](docs/REMOTE-ACCESS.md), [storage](docs/STORAGE.md), [backup and restore](docs/BACKUP-RESTORE.md), [updates and rollback](docs/UPDATES-AND-ROLLBACK.md), [troubleshooting](docs/TROUBLESHOOTING.md), [security and privacy](docs/SECURITY-AND-PRIVACY.md) and the [FAQ](docs/FAQ.md).
 
-Release status and expected assets are described in [Downloads](docs/DOWNLOADS.md), [RELEASE-NOTES.md](RELEASE-NOTES.md) and [CHANGELOG.md](CHANGELOG.md). Draft [release notes](RELEASE-NOTES.md) and the [manual acceptance plan](docs/MANUAL-ACCEPTANCE-PLAN.md) record what is confirmed locally and what still needs human verification on a device or network.
+The published release and available assets are described in [Downloads](docs/DOWNLOADS.md), [RELEASE-NOTES.md](RELEASE-NOTES.md) and [CHANGELOG.md](CHANGELOG.md). The [acceptance record](docs/MANUAL-ACCEPTANCE-PLAN.md) documents the completed manual, device and automated verification behind the release.
 
 Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first.
 

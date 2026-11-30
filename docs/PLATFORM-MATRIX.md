@@ -1,9 +1,10 @@
 # dumpbox — Platform Support Matrix
 
-This matrix reflects the **current release** (1.0.0) and is written from the
-source/package reality. A platform is only marked "supported" when it is
-exercised in CI or documented acceptance; everything else is honest
-"unverified"/"unsupported".
+This matrix reflects the **published release** (1.0.0) and is written from the
+source, package and acceptance evidence. A platform is marked "supported" when
+it is shipped in the release and exercised in CI or operator-confirmed
+acceptance; formats that are not shipped are listed as not built, which is
+different from saying the application was not tested.
 
 | Platform | Support | Install method | Service mgmt | Persistent storage | SMB integration | Host integrations |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -29,8 +30,8 @@ exercised in CI or documented acceptance; everything else is honest
 - **Linger:** user service starts at login unless `loginctl enable-linger`
   is enabled (documented in INSTALLATION.md).
 - **Authenticity/signing:** the Debian package and native desktop bundle are
-  **not signed** and there is **no automatic updater**. We do not claim
-  otherwise.
+  **not signed** and there is **no automatic updater**. Authenticity is checked
+  with the published `SHA256SUMS`; no signing claim is made.
 - **Docker + SMB companion model:** the container intentionally does not run
   `smbd`; it can't implement host user accounts or systemd. The supported
   production topology is: dumpbox in a container *with its storage on a host

@@ -2,8 +2,9 @@
 
 Status: deployment observations were verified against the running installation
 and source on 2026-11-04. Listener validation added in the isolated workspace is
-implemented but unverified; it has not been installed in the running project.
-Nothing here is a recommendation unless explicitly marked.
+implemented and covered by the release CI checks; it was not retrofitted into
+the 2026-11-04 running installation. Nothing here is a recommendation unless
+explicitly marked.
 
 ## Ports
 
