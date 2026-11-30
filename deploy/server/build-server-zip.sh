@@ -40,8 +40,17 @@ cp -p -- "$ROOT/tools/docker-entrypoint.sh" "$ROOT/tools/npm-ci-with-retry.sh" "
 for f in package.json package-lock.json Dockerfile .dockerignore .env.example README.md CHANGELOG.md LICENSE; do
   cp -p -- "$ROOT/$f" "$STAGE/"
 done
-# MPL text for unmodified Rust crates, shipped alongside the project licence.
-[ ! -f "$ROOT/native/MPL-2.0.txt" ] || cp -p -- "$ROOT/native/MPL-2.0.txt" "$STAGE/"
+# Preserve the native/ path expected by Dockerfile and .dockerignore.
+[ -f "$ROOT/native/MPL-2.0.txt" ] || {
+  echo "ERROR: required native/MPL-2.0.txt is missing from source" >&2
+  exit 1
+}
+mkdir -p "$STAGE/native"
+cp -p -- "$ROOT/native/MPL-2.0.txt" "$STAGE/native/MPL-2.0.txt"
+[ -f "$STAGE/native/MPL-2.0.txt" ] || {
+  echo "ERROR: required native/MPL-2.0.txt is missing from server bundle staging" >&2
+  exit 1
+}
 mkdir -p "$STAGE/docs"
 if [ -f "$ROOT/docs/SERVER-DISTRIBUTION.md" ]; then
   cp -p -- "$ROOT/docs/SERVER-DISTRIBUTION.md" "$STAGE/docs/"
