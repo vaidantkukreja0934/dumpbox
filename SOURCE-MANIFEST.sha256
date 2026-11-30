@@ -151,7 +151,7 @@ cbb061b4baa4fd29f82e4a847102911350ac8e7ce4a4d8279bfe37279cdd4007  ./deploy/deskt
 9fd497d502ee6d51ef60ce0a2201098b1bbc24d2f8c90a7018b9e7a91209118a  ./deploy/desktop/integrate-desktop.sh
 d11489db491b3e92c95dbf3f39d682c2a8bba31598a0d1bec13f7f99218c7b0c  ./deploy/desktop/unintegrate-desktop.sh
 e8a219ef33d6e7e0edd133515ef52fc6565390c709347b35141028840d5a0e5b  ./deploy/server/backup.sh
-c4f61186342989cee6f46a7a3a05536ce17b3b9dbc162481b695e3f5c459d3a0  ./deploy/server/build-server-zip.sh
+e252006c1bef928ae72821114be68d0fd1c00f9a3d7de141474ac6fe61272402  ./deploy/server/build-server-zip.sh
 a8ba53e1531c6f4e5f2ee0deafd0cf16f9e0705bf092878255672bbd5fd1e529  ./deploy/server/docker-compose.yml
 acfc1eff97385be8d07a96ee16529553a0551002d79b5abcedfe629d470c34b7  ./deploy/server/doctor.sh
 ee3d52c764f4f2ab848e396d3511049d3cb777f17e7535c8296b071b29f6ff35  ./deploy/server/install.sh
