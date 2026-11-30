@@ -1,7 +1,7 @@
 <!-- markdownlint-disable MD033 -->
 <div align="center">
 
-# dumpbox
+<h1 align="center"><img src="assets/dumpbox-icon.svg" alt="dumpbox logo" width="48" height="48" align="absmiddle"> dumpbox</h1>
 
 ### ☁️ Your private cloud. Your files. Your rules.
 
