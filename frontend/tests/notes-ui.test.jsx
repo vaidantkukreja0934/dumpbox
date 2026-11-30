@@ -203,15 +203,28 @@ describe("organisation",()=>{
   await waitFor(()=>expect(document.querySelectorAll(".nt-row").length).toBe(1),{timeout:3000});
   fireEvent.click(screen.getByLabelText("Clear search"));
   await waitFor(()=>expect(document.querySelectorAll(".nt-row").length).toBe(2));
-  // trash via menu then restore from Trash view
-  fireEvent.click(screen.getAllByLabelText("Note actions")[1]);
-  fireEvent.click(await screen.findByText("Move to Trash"));
+  // trash via menu then restore from Trash view. Target the note by name,
+  // not by row position: the filtered fetch is debounced, so the "Trash"
+  // header can appear while the list still holds the previous view's rows,
+  // whose menu offers "Move to Trash" instead of "Restore". Trashed notes
+  // render with draggable=false, so we can wait for the real trashed row.
+  const physicsRow=await waitFor(()=>{
+   const row=[...document.querySelectorAll(".nt-row")].find(r=>r.textContent.includes("Physics"));
+   expect(row).toBeTruthy();
+   return row;
+  });
+  fireEvent.click(within(physicsRow).getByLabelText("Note actions"));
+  fireEvent.click(await screen.findByRole("menuitem",{name:"Move to Trash"}));
   await waitFor(async()=>expect((await call("GET","/notes?view=trash")).body.total).toBe(1));
   fireEvent.click(screen.getByText("Trash",{selector:".nt-nav .grow"}));
   await screen.findByRole("heading",{name:"Trash"}); // wait for the filter change, not the old view's remaining row
-  await waitFor(()=>expect(document.querySelectorAll(".nt-row").length).toBe(1));
-  fireEvent.click(screen.getAllByLabelText("Note actions")[0]);
-  fireEvent.click(await screen.findByText("Restore"));
+  const trashedRow=await waitFor(()=>{
+   const row=[...document.querySelectorAll(".nt-row")].find(r=>r.textContent.includes("Physics")&&r.getAttribute("draggable")==="false");
+   expect(row).toBeTruthy();
+   return row;
+  }); // wait for the trashed note itself, not just the view
+  fireEvent.click(within(trashedRow).getByLabelText("Note actions"));
+  fireEvent.click(await screen.findByRole("menuitem",{name:"Restore"}));
   await waitFor(async()=>expect((await call("GET","/notes?view=trash")).body.total).toBe(0));
  });
 
