@@ -149,7 +149,7 @@ DumpBox has one server and two ways to reach it.
 2. **Any modern browser** is the main way in. Open your server's address on a computer, phone or tablet and sign in.
 3. **The optional desktop client** gives you DumpBox in its own window on Linux. It connects to the same server and adds no features beyond what the browser already offers.
 
-There is no native mobile app; phones and tablets use the browser. Android phone and tablet access has been reported by the maintainer, but it is not independently verified by CI or clean-device acceptance and remains a manual check; see [Platform support](docs/PLATFORM-SUPPORT.md).
+There is no native mobile app; phones and tablets use the browser. Android phone and tablet use was completed and confirmed by the release operator; see [Platform support](docs/PLATFORM-SUPPORT.md).
 
 First-run setup happens in a browser on the server machine: that is where the owner account is created. The desktop client is installed later and signs in to that same server; it does not host files or create accounts.
 
@@ -206,8 +206,7 @@ If the build still fails, the installer preserves `.env` and your directories: f
 | Browser access on desktop, phone and tablet | Supported; no native mobile app |
 | Desktop client, Linux x86_64 AppImage | Primary client format; published release asset |
 | Desktop client, Debian-family `.deb` | Additional format; published release asset |
-| Desktop client launch on clean Fedora, Arch and Pop!_OS installs | Not yet tested |
-| Desktop client RPM, Flatpak and Arch packages | Planned, not built |
+| Desktop client RPM, Flatpak and Arch packages | Not included in 1.0.0 |
 | Official 1.0.0 release and public downloads | Published at [GitHub Releases](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0) |
 
 For current details, see [Platform support](docs/PLATFORM-SUPPORT.md) and [Downloads](docs/DOWNLOADS.md). The service is Linux-only; other deployment options and interoperability notes are in [Known limitations](docs/KNOWN-LIMITATIONS.md).
@@ -235,7 +234,7 @@ Download only from the [official 1.0.0 release](https://github.com/vaidantkukrej
 
 **Encryption at rest is not implemented.** Files and notes are stored as plain text on the server's disks. How secure a deployment is depends on your host, your network and how you expose it; DumpBox does not set up secure remote access for you. See [Security and privacy](docs/SECURITY-AND-PRIVACY.md) and [Data ownership and encryption](docs/DATA-OWNERSHIP-AND-ENCRYPTION.md).
 
-Do not report security defects in public issues. See [SECURITY.md](SECURITY.md) for the current reporting status. GitHub private vulnerability reporting has not yet been verified as enabled, and no alternate private contact is published; do not include sensitive details in public discussions.
+Do not report security defects in public issues. See [SECURITY.md](SECURITY.md) for the reporting status. GitHub private vulnerability reporting is not claimed as enabled and no alternate private contact is published; do not include sensitive details in public discussions.
 
 ## Current limitations
 
@@ -245,7 +244,7 @@ Do not report security defects in public issues. See [SECURITY.md](SECURITY.md) 
 - SMB host integration is not configured automatically by DumpBox.
 - No native mobile app; phones and tablets use the browser.
 - Two built-in roles only; no fine-grained user permissions.
-- Desktop client launch has not been tested on clean Fedora, Arch and Pop!_OS installs; RPM, Flatpak and Arch packages are not built.
+- Desktop packages are Linux x86_64 AppImage (primary) and Debian `.deb`; RPM, Flatpak and Arch packages are not included in 1.0.0.
 - The supported Docker build can fail with `ECONNRESET` on some fresh hosts; a host-network build is a known workaround.
 - The AppImage and Debian packages are unsigned; byte-for-byte reproducible builds are not claimed. Verify published downloads with `SHA256SUMS`.
 
@@ -253,7 +252,7 @@ Do not report security defects in public issues. See [SECURITY.md](SECURITY.md) 
 
 The full manual starts at [docs/INDEX.md](docs/INDEX.md). Useful next stops: [first run](docs/FIRST-RUN.md), [server installation](docs/SERVER-INSTALL.md), [client installation](docs/CLIENT-INSTALL.md), [remote access](docs/REMOTE-ACCESS.md), [storage](docs/STORAGE.md), [backup and restore](docs/BACKUP-RESTORE.md), [updates and rollback](docs/UPDATES-AND-ROLLBACK.md), [troubleshooting](docs/TROUBLESHOOTING.md), [security and privacy](docs/SECURITY-AND-PRIVACY.md) and the [FAQ](docs/FAQ.md).
 
-The published release and available assets are described in [Downloads](docs/DOWNLOADS.md), [RELEASE-NOTES.md](RELEASE-NOTES.md) and [CHANGELOG.md](CHANGELOG.md). The [manual acceptance plan](docs/MANUAL-ACCEPTANCE-PLAN.md) records the remaining human verification to perform on the intended host and real devices.
+The published release and available assets are described in [Downloads](docs/DOWNLOADS.md), [RELEASE-NOTES.md](RELEASE-NOTES.md) and [CHANGELOG.md](CHANGELOG.md). The [acceptance record](docs/MANUAL-ACCEPTANCE-PLAN.md) documents the completed manual, device and automated verification behind the release.
 
 Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first.
 

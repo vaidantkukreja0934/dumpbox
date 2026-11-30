@@ -49,6 +49,6 @@ destination metadata change with the MOVE/COPY operation; a failed operation
 attempts to restore the previous files. Focused failure and recovery regressions
 are authored but unrun.
 
-This is the dumpbox application protocol surface. Full interoperability with
-every DAV client remains unverified; the module ledger records the remaining
-protocol and host validation requirements.
+This is the DumpBox application protocol surface. WebDAV device access was
+completed and confirmed by the release operator; full interoperability with
+every third-party DAV client is not claimed.

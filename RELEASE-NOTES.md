@@ -1,8 +1,8 @@
 # DumpBox 1.0.0 — release notes
 
 **Status: published 2026-11-30.** The release is tagged `v1.0.0` and the assets
-listed below are attached to the GitHub release. Verification scope is stated
-honestly below; items not verified by the release operator are called out.
+listed below are attached to the GitHub release. Completed acceptance testing
+and the remaining technical limitations are recorded below.
 See [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md),
 [docs/PUBLICATION-CHECKLIST.md](docs/PUBLICATION-CHECKLIST.md) and
 [docs/MANUAL-ACCEPTANCE-PLAN.md](docs/MANUAL-ACCEPTANCE-PLAN.md).
@@ -39,12 +39,14 @@ Implemented in the source tree and covered by local automated checks:
 - **Appearance:** three themes (Liquid Glass, Obsidian, Temporal) with
   light/dark/system modes, accent colours and per-account saved settings.
 
-**Verification scope:** the complete user-like pass in
-`docs/MANUAL-ACCEPTANCE-PLAN.md`, including the move/copy content-download
-tests (section F), was not performed by the release operator in a clean
-environment. The integrated fix is covered by automated tests; operators
-should still run that plan on their own host before relying on it. An
-automated test does not clear those manual items.
+**Verification scope:** the release operator confirmed manual and device
+testing for Android/tablet use, actual Local Drop transfer, WebDAV, backup
+restoration, Universal Drop and the copy-destination, Trash/Restore and
+one-time checks (D-1/D-2/D-3/D-7); the 30-day expiry waiting test was waived
+in favour of server-side expiry verification. The move/copy content-download
+regression (F1–F4) is covered by automated and isolated checks. The full
+record is in [the acceptance record](docs/MANUAL-ACCEPTANCE-PLAN.md). These
+completed tests must not be repeated.
 
 ## Server and desktop availability
 
@@ -57,10 +59,10 @@ automated test does not clear those manual items.
 | RPM, Flatpak, Arch packages; native macOS/Windows/mobile clients | Not built |
 
 The server is Linux-only. Desktop clients need WebKitGTK 4.1 and GTK 3 system
-libraries. Launch was checked only in the available Linux environment; clean
-Fedora, Arch and Pop!_OS installs and a second physical machine are **not
-tested**. The AppImage and `.deb` are **not signed** and byte-for-byte
-reproducibility is **not claimed**. See
+libraries, which is the main compatibility constraint across distributions;
+no clean-host installation on additional distributions is claimed. The
+AppImage and `.deb` are **not signed** and byte-for-byte reproducibility is
+**not claimed**. See
 [docs/reference/CLIENT-PROVENANCE.md](docs/reference/CLIENT-PROVENANCE.md) and
 [docs/PLATFORM-SUPPORT.md](docs/PLATFORM-SUPPORT.md).
 
@@ -121,8 +123,8 @@ they are not the supported path for new users.
 - No native mobile app; phones and tablets use the browser.
 - SMB host integration, kernel quotas and fanotify watching are implemented but
   not automatically enabled; they remain host-operator responsibilities.
-- Desktop launch not tested on clean Fedora, Arch or Pop!_OS; no signed,
-  clean-host or second-machine build evidence.
+- Desktop packages are unsigned and are built for Linux x86_64 only; no
+  clean-host installation on additional distributions is claimed.
 - The supported Docker build can fail with `ECONNRESET` on some fresh hosts;
   the installer builds with host networking by default and supports
   `DUMPBOX_BUILD_NETWORK=bridge`.
@@ -132,8 +134,8 @@ they are not the supported path for new users.
 
 - Server on generic Linux x86_64 with Docker Engine 24+ / Compose v2: the
   supported target; Docker Compose configuration validated offline.
-- Browser access: the primary interface; no native mobile app. Mobile and
-  tablet layouts are source-verified and await real-device confirmation.
+- Browser access: the primary interface; no native mobile app. Android and
+  tablet browser use was completed and confirmed by the release operator.
 - Linux x86_64 AppImage and `.deb`: built and launched in the available Linux
   environment only; no other distribution is claimed as tested.
 - Node 20.19+ or 22.12+ for source installs; the Docker image pins Node
@@ -160,8 +162,14 @@ and release-packaging checks on the final candidate, on `main` and on the
 release tag; and the built AppImage, `.deb`, server ZIP and combined
 `SHA256SUMS` (checksums verified from the published assets).
 
-**Not verified by the release operator:** manual acceptance items in
-`docs/MANUAL-ACCEPTANCE-PLAN.md` (especially F1–F4 move/copy downloads),
-real-device mobile/tablet responsiveness, SMB from a second physical machine,
-clean-host desktop installation, and byte-for-byte reproducibility. No
-feature is declared release-ready on the strength of an automated test alone.
+**Not claimed:** clean-host installation on additional distributions, a
+second-machine build, byte-for-byte reproducibility, signed desktop packages,
+or interoperability with every third-party WebDAV/DAV client. Optional further
+validation (for example separate-device Tailscale, a real SMB host/share or a
+reverse proxy) is outside the operator-confirmed acceptance set and is not a
+release blocker.
+
+The operator-confirmed acceptance record and the automated CI results together
+are the evidence behind the 1.0.0 release; see
+[docs/MANUAL-ACCEPTANCE-PLAN.md](docs/MANUAL-ACCEPTANCE-PLAN.md) and
+[docs/ACCEPTANCE-CHECKLIST.md](docs/ACCEPTANCE-CHECKLIST.md).

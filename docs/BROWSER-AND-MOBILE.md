@@ -39,8 +39,9 @@ machine with no monitor, use one of these approaches:
   ```
 
   Then open `http://127.0.0.1:3070/dumpbox/` on **your** computer. The traffic
-  goes through the encrypted SSH tunnel. This has not been tested by the
-  maintainers, so treat it as a suggested approach rather than a verified one.
+  goes through the encrypted SSH tunnel. This is a suggested approach; SSH
+  port forwarding itself is not a DumpBox feature and is not part of the
+  1.0.0 acceptance record.
 - Or connect a temporary keyboard/monitor to the server and use its local
   browser.
 
@@ -51,7 +52,7 @@ allows anyone who can reach the server to claim it before you do.
 
 Open your HTTPS URL in a modern mobile browser (Chrome, Firefox, Safari) and
 sign in. The interface adapts to narrow screens. Android and tablet browser
-access has been checked by the maintainer on a real device; there is no native
+use was completed and confirmed by the release operator; there is no native
 Android app, so the browser is the supported mobile experience.
 
 For WebDAV access from a phone (mounting dumpbox as a network folder), create a

@@ -15,17 +15,18 @@ The generic Linux bundle uses Docker **host networking** bound to `127.0.0.1`.
 That means it is Linux-only and is not equivalent to Docker Desktop on macOS or
 Windows. Those hosts need the portable Compose example with a loopback-published
 bridge port and a TLS proxy; see [Docker reference](DOCKER.md). ARM64 server
-images are prepared but have not been verified on physical hardware.
+images are prepared but are not part of the verified 1.0.0 server release; no
+ARM64 claim is made.
 
 ## Desktop client
 
 | Platform | Status |
 | --- | --- |
-| Linux x86_64 — AppImage | **Primary format.** Built from included source, checksum in `SHA256SUMS`; launch checked only in the available Linux environment, not on clean Fedora/Arch/Pop!_OS machines |
-| Debian-family Linux (`.deb`) | Additional package, built from included source with provenance recorded; clean-host install/launch not tested |
-| Fedora / openSUSE (`.rpm`) | Not built; needs an RPM builder and dependency verification |
-| Flatpak | Not built; needs a manifest and sandbox permission review |
-| Arch (PKGBUILD) | Not built; needs an Arch build environment |
+| Linux x86_64 — AppImage | **Primary format.** Published in the 1.0.0 release; checksum in `SHA256SUMS`; launch checked in the available Linux environment |
+| Debian-family Linux (`.deb`) | Additional published package, built from included source; declares WebKitGTK 4.1 and GTK 3 dependencies |
+| Fedora / openSUSE (`.rpm`) | Not included in 1.0.0; needs an RPM builder and dependency verification |
+| Flatpak | Not included in 1.0.0; needs a manifest and sandbox permission review |
+| Arch (PKGBUILD) | Not included in 1.0.0; needs an Arch build environment |
 
 Both Linux packages need WebKitGTK 4.1 and GTK 3 system libraries. The AppImage
 bundles the application and web assets but does **not** fully bundle the system
@@ -37,20 +38,25 @@ main genuine compatibility limit across distributions. See
 ## Browser and mobile
 
 Any modern browser can use the web interface at `/dumpbox/`. Android and tablet
-browser access has been reported by the maintainer, but it is not independently
-verified by CI or clean-device acceptance and stays open in the manual acceptance
-plan. The native client is Linux-only at this time; there is no native Android or
-macOS/Windows app.
+browser use was completed and confirmed by the release operator; it is recorded
+as completed in [the acceptance record](MANUAL-ACCEPTANCE-PLAN.md). The native
+client is Linux-only in 1.0.0; there is no native Android or macOS/Windows app.
+No particular device model, screen size or browser version is claimed as
+certified beyond that confirmation.
 
 ## Evidence classification
 
-Where this documentation says something is "verified", it means one of:
+Where this documentation describes verification, it means one of:
 
-- **Tested on actual host** — on the development Linux machine.
-- **Tested in container / isolated environment** — a disposable server or
-  extracted package, never the live installation.
+- **Operator-confirmed (manual/device)** — completed and confirmed by the
+  release operator (Android/tablet, Local Drop, WebDAV, backup restore,
+  Universal Drop, D-1/D-2/D-3/D-7).
+- **Automated CI / isolated harness** — covered by the release test suites.
+- **Tested in container / isolated environment** — a disposable server, never
+  the live installation.
 - **Configuration validated only** — files checked, not run on the target.
-- **Not tested** — no evidence; stated as a limitation.
+- **Product limitation / optional validation** — a documented scope boundary
+  or work outside the confirmed acceptance set, not an untested claim.
 
 We never treat a configuration check as a successful install, and we do not
-claim compatibility with a platform that has not been tested.
+claim compatibility with a platform that has not been verified.

@@ -85,7 +85,7 @@ Supported target: Linux x86_64 with Docker Engine 24+, Compose v2 and roughly
 2 GB free disk for the build plus space for user files. The Compose template
 uses `network_mode: host` with loopback-only binds, so it is Linux-only and is
 not equivalent on Docker Desktop for macOS/Windows. ARM64 builds are prepared
-but unverified on physical hardware and require an explicit opt-in.
+but are not part of the verified 1.0.0 server release; no ARM64 claim is made.
 
 Workflow:
 
@@ -119,14 +119,14 @@ never silently reuses or overwrites an existing configuration.
 ## 7. Desktop client distribution
 
 The Linux AppImage is the primary desktop download and the Debian `.deb` is an
-additional package. Both are built from the included source with recorded
-commands and checksums; clean-host installation and launch are not verified.
-Other formats are not built:
+additional package. Both are built from the included source, published in the
+1.0.0 release and covered by the published `SHA256SUMS`. Other formats are not
+included:
 
 | Format | Status |
 | --- | --- |
 | Linux x86_64 AppImage | built from included source; primary download |
-| Debian `.deb` | built from included source with recorded commands and checksums; clean-host installation/launch not verified |
+| Debian `.deb` | built from included source; published in 1.0.0 with a published checksum |
 | RPM / Flatpak / Arch PKGBUILD | not built; each needs its own build environment and verification |
 
 The 1.0.0 Debian metadata declares `libgtk-3-0`, while newer Debian/Ubuntu

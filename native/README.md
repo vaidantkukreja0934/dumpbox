@@ -31,8 +31,8 @@ cargo check --locked --manifest-path native/src-tauri/Cargo.toml
 
 To build a local debug application, install the Tauri CLI and run
 `cargo tauri build` from `native/src-tauri`. CI defines format, transport-test
-and compile checks; a passing CI run must be confirmed for the source revision
-before publication.
+and compile checks; for 1.0.0 a passing CI run was confirmed on the tagged
+source revision.
 
 ## Release package status
 

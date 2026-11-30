@@ -34,7 +34,7 @@ as pre-1.0.0 engineering history; no automatic update channel exists.
   config-missing, config-not-applied, account-missing, operational (journal
   applied) and operational-external (host deployed outside dumpbox, e.g.
   `scripts/prod-smb-apply.js` — no longer falsely “Needs setup”). Passdb
-  unverified states are reported honestly (“not verified”, with reason), never
+  verification boundaries are reported honestly (with the evidence category), never
   guessed. The Admin Console renders the backend-reported label, tone, detail
   and next action.
 - The internal `@smb` storage namespace no longer leaks into the user

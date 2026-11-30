@@ -21,7 +21,8 @@ section of the same web application). It is organized into six sections:
   each service explains what it does and how devices connect. SMB shows a
   staged readiness checklist (configuration saved → Samba installed →
   accounts added → share definitions applied → service running →
-  end-to-end check) and never claims an unverified host step is done.
+  end-to-end check; host-side setup is a separate operator responsibility) and
+  never claims a host step is done before the operator configures it.
 - **Activity** — background jobs (with cancel) and the security/audit event
   log (with “Load older events” pagination).
 - **Maintenance** — service state with start/stop/restart controls when the
@@ -90,7 +91,7 @@ installed, **SMB users configured in dumpbox**, **Samba host accounts
 provisioned**, share definitions applied, service running, and an
 end-to-end check on a real device. Host provisioning never runs from the
 console — the generated provisioning instructions are shown for review, and
-anything not yet verified by a host step is labelled “Awaiting host setup”
+anything that needs a host step is labelled “Awaiting host setup”
 rather than “Done”. A real-device connectivity check is never marked done
 without an actual test result.
 

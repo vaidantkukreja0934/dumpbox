@@ -31,8 +31,9 @@ Every file should report `OK`. Do not install a file that fails verification.
 ## Known limitations
 
 - No encryption at rest; TLS protects transport only.
-- RPM, Flatpak and Arch packages are not built. The AppImage and .deb are built
-  from the included source; clean-host installation is not verified.
+- RPM, Flatpak and Arch packages are not included in the release. The AppImage
+  and `.deb` are built from the included source and verified by `SHA256SUMS`;
+  no clean-host installation on additional distributions is claimed.
 - See [Known limitations](../../docs/KNOWN-LIMITATIONS.md) for the full list.
 
 ## Upgrading

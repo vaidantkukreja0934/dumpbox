@@ -51,7 +51,7 @@ guests using a password-protected link.
 - Several built-in appearance themes (including Liquid Glass, Obsidian and
   Temporal) in light and dark variants.
 - The browser interface works on desktop, tablet and phone widths.
-- Android and tablet browser access has been reported by the maintainer, but it is not independently verified by CI and remains a manual acceptance item.
+- Android and tablet browser use was completed and confirmed by the release operator; see [Platform support](PLATFORM-SUPPORT.md).
 
 ## Not included yet
 

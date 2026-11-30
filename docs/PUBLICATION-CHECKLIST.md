@@ -30,20 +30,31 @@ release record, not a pre-publication checklist. The release is public at
 - [x] MIT licence confirmed by the GitHub repository API; third-party notices
       and licence texts are included in the source and desktop packages.
 
-## Verification boundaries and follow-up
+## Completed acceptance evidence
 
-The following were **not** performed by the release operator. They are
-post-publication operator checks, not claims of completed testing:
+The release operator confirmed manual and device testing on 2026-11-27:
+Android/tablet use, actual Local Drop transfer, WebDAV, backup restoration,
+Universal Drop and checks D-1/D-2/D-3/D-7. The 30-day expiry waiting test was
+waived by the operator in favour of server-side expiry verification. These are
+recorded in [MANUAL-ACCEPTANCE-PLAN.md](MANUAL-ACCEPTANCE-PLAN.md) and
+[ACCEPTANCE-CHECKLIST.md](ACCEPTANCE-CHECKLIST.md) and must not be repeated.
 
-- [ ] Complete the user-like manual acceptance plan in
-      [MANUAL-ACCEPTANCE-PLAN.md](MANUAL-ACCEPTANCE-PLAN.md), including its
-      move/copy and download cases, on the intended host.
-- [ ] Verify installation and launch on a clean host and a second physical
-      machine; test additional Linux distributions before claiming support.
-- [ ] Confirm mobile and tablet behaviour on actual devices.
+- [x] Operator-confirmed manual/device testing recorded as completed.
+- [x] Automated CI, security and release checks passed on the tagged source.
+- [x] Source manifest, checksums and privacy gates passed.
+
+## Verification boundaries and optional follow-up
+
+These are optional post-publication validation, not unfinished acceptance
+testing and not evidence that the completed tests did not happen:
+
+- [ ] Clean-host installation and launch on additional Linux distributions.
+- [ ] Separate-device Tailscale, a real SMB host/share and a reverse proxy.
+- [ ] Locked-keyring signout, keyboard/screen-reader and iPad/iPhone-specific
+      cases beyond the confirmed tablet testing.
 - [ ] Verify issue and pull-request templates render as intended.
 - [ ] Enable and test GitHub private vulnerability reporting if the owner
-      wants to use that channel; `SECURITY.md` does not claim it is enabled.
+      wants that channel; `SECURITY.md` does not claim it is enabled.
 - [ ] Continue monitoring the issue tracker and security reports after release.
 
 ## Known release limitations

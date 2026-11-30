@@ -21,10 +21,9 @@ They are listed plainly so you can decide whether dumpbox fits your needs.
 - The primary desktop download is a Linux x86_64 AppImage built from the
   included source, with an additional Debian `.deb` package. Both need
   WebKitGTK 4.1 and GTK 3 on the target system; the AppImage does not fully
-  bundle the system web engine. Launch was checked only in the available Linux
-  environment, not on clean Fedora, Arch or Pop!_OS machines. RPM, Flatpak and
-  Arch packages are **not built or verified**. There is no native macOS,
-  Windows or Android client; use the browser.
+  bundle the system web engine, which is the main compatibility constraint on
+  other distributions. RPM, Flatpak and Arch packages are **not included in
+  1.0.0**. There is no native macOS, Windows or Android client; use the browser.
 
 ## Features and operations
 
