@@ -42,10 +42,6 @@ Use it to organise files, share with people, receive uploads, keep notes and man
 
 Upload files and folders, browse previews, search, sort, move and copy items. Grid and list views, quick media filters, ZIP downloads and a recoverable Trash make everyday file management straightforward.
 
-<p align="center">
-  <img src="assets/screenshots/files-workspace.png" alt="dumpbox Files workspace" width="820">
-</p>
-
 ### Share files on your terms
 
 Create links for files and folders in your library. Add a password, set an expiry, limit downloads, make a link one-time use or revoke it whenever you need to.
@@ -60,7 +56,8 @@ Create links for files and folders in your library. Add a password, set an expir
 - **Drop Rooms** are temporary spaces where guests can upload using a room link or code. Room files are stored on your server and removed when the room expires.
 
 <p align="center">
-  <img src="assets/screenshots/universal-drop.png" alt="dumpbox Universal Drop receiving session" width="820">
+  <img src="assets/screenshots/universal-drop.png" alt="dumpbox Universal Drop receiving session" width="820"><br>
+  <sub>The screenshot illustrates the interface; it is not evidence that a public receiving endpoint is configured.</sub>
 </p>
 
 ### Move files between browsers
@@ -131,7 +128,7 @@ dumpbox is self-hosted: your files, database and backups stay on the storage you
 
 A few important things to know before installing:
 
-- **No encryption at rest.** Files, notes, database contents and backups are plaintext on disk. Use host or full-disk encryption if you need it.
+- **No encryption at rest.** Files, notes, database contents, staged uploads and backups are plaintext on disk. Use host or full-disk encryption if you need it.
 - **You configure remote access.** Use HTTPS through a reverse proxy or a VPN, keep the server private, and never publish raw HTTP.
 - **LocalDrop uses WebRTC.** File data travels browser to browser; the client uses a public STUN service for address discovery.
 - **No automatic updater.** Updates are installed manually.
