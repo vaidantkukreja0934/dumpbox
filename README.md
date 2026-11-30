@@ -204,11 +204,11 @@ If the build still fails, the installer preserves `.env` and your directories: f
 | --- | --- |
 | Server on generic Linux x86_64 (Docker Engine 24+, Compose v2) | Supported |
 | Browser access on desktop, phone and tablet | Supported; no native mobile app |
-| Desktop client, Linux x86_64 AppImage | Primary client format; prepared locally, not yet publicly released |
-| Desktop client, Debian-family `.deb` | Additional format; prepared locally, not yet publicly released |
+| Desktop client, Linux x86_64 AppImage | Primary client format; published release asset |
+| Desktop client, Debian-family `.deb` | Additional format; published release asset |
 | Desktop client launch on clean Fedora, Arch and Pop!_OS installs | Not yet tested |
 | Desktop client RPM, Flatpak and Arch packages | Planned, not built |
-| Official 1.0.0 release and public downloads | Not yet published |
+| Official 1.0.0 release and public downloads | Published at [GitHub Releases](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0) |
 
 For current details, see [Platform support](docs/PLATFORM-SUPPORT.md) and [Downloads](docs/DOWNLOADS.md). The service is Linux-only; other deployment options and interoperability notes are in [Known limitations](docs/KNOWN-LIMITATIONS.md).
 
@@ -247,13 +247,13 @@ Do not report security defects in public issues. See [SECURITY.md](SECURITY.md) 
 - Two built-in roles only; no fine-grained user permissions.
 - Desktop client launch has not been tested on clean Fedora, Arch and Pop!_OS installs; RPM, Flatpak and Arch packages are not built.
 - The supported Docker build can fail with `ECONNRESET` on some fresh hosts; a host-network build is a known workaround.
-- The official 1.0.0 release is not published, so there are no public downloads yet.
+- The AppImage and Debian packages are unsigned; byte-for-byte reproducible builds are not claimed. Verify published downloads with `SHA256SUMS`.
 
 ## Documentation, downloads, contributing and licence
 
 The full manual starts at [docs/INDEX.md](docs/INDEX.md). Useful next stops: [first run](docs/FIRST-RUN.md), [server installation](docs/SERVER-INSTALL.md), [client installation](docs/CLIENT-INSTALL.md), [remote access](docs/REMOTE-ACCESS.md), [storage](docs/STORAGE.md), [backup and restore](docs/BACKUP-RESTORE.md), [updates and rollback](docs/UPDATES-AND-ROLLBACK.md), [troubleshooting](docs/TROUBLESHOOTING.md), [security and privacy](docs/SECURITY-AND-PRIVACY.md) and the [FAQ](docs/FAQ.md).
 
-Release status and expected assets are described in [Downloads](docs/DOWNLOADS.md), [RELEASE-NOTES.md](RELEASE-NOTES.md) and [CHANGELOG.md](CHANGELOG.md). Draft [release notes](RELEASE-NOTES.md) and the [manual acceptance plan](docs/MANUAL-ACCEPTANCE-PLAN.md) record what is confirmed locally and what still needs human verification on a device or network.
+The published release and available assets are described in [Downloads](docs/DOWNLOADS.md), [RELEASE-NOTES.md](RELEASE-NOTES.md) and [CHANGELOG.md](CHANGELOG.md). The [manual acceptance plan](docs/MANUAL-ACCEPTANCE-PLAN.md) records the remaining human verification to perform on the intended host and real devices.
 
 Contributions are welcome; please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first.
 
