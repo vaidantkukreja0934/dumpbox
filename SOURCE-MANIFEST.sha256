@@ -8,7 +8,7 @@ e71bea835ed1158881306294d96968f125b0b0c5eff66cd94df559336bd0b210  ./.github/ISSU
 7d829001ea49f8f669934d2b6e54a6cc1c59f1f93922495c53f30528e4d39311  ./.github/PULL_REQUEST_TEMPLATE.md
 c5a488bb162bd91844996d6eafb5e9db481fffddba16efd39d0502fc8dc7a0ef  ./.github/releases/release-notes-template.md
 9710f32c75bae4a92b91144015c19a4480b714f4eb8ffa2fb0084c22e729b670  ./.github/workflows/ci.yml
-0a89d9ff771d45490a676f292ae84ad4d67c18a1ef46381df08c350d35028aee  ./.github/workflows/release.yml
+f84c18cd6ff8c67351ae58c05447f813228e78e2b7868d04ae7b62bf18e3049d  ./.github/workflows/release.yml
 dcd7bada9f86951689fce9819f6a8fd34fceb76992a419cbde95fe397a43b5ea  ./.github/workflows/security.yml
 2de92d80e4dd539430eb2e4e2099ccec8b18eb5be31f7ed08b6ead953892cf10  ./.gitignore
 ae7ad3e16a50cb0e1bb3289b1d19240fb45af6cabedaa5a884014056a7ab21e2  ./.gitleaks.toml

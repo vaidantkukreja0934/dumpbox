@@ -163,7 +163,10 @@ jobs:
           test -n "$DESKTOP_FILE"
           desktop-file-validate "$DESKTOP_FILE"
           dpkg-deb -I "$DEB"
-          dpkg-deb -c "$DEB" | grep -q '/usr/bin/dumpbox'
+          dpkg-deb -c "$DEB" | grep -qE '[[:space:]]usr/bin/dumpbox$' || {
+            echo "ERROR: /usr/bin/dumpbox executable missing from Debian payload" >&2
+            exit 1
+          }
           for notice in copyright MPL-2.0.txt THIRD-PARTY-NOTICES.md THIRD-PARTY-LICENSE-TEXTS.md; do
             dpkg-deb -c "$DEB" | grep -q "/$notice$" || {
               echo "ERROR: $notice missing from Debian payload" >&2
