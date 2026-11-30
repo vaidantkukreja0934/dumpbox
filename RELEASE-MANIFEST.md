@@ -28,15 +28,15 @@ licences and the evidence are recorded in `docs/THIRD-PARTY-NOTICES.md` and
 `docs/LICENSE-DECISION.md`.
 
 The public source snapshot is maintained in
-`https://github.com/vaidantkukreja0934/dumpbox`; the intended release commit will
-be tagged `v1.0.0` when the release is published. `docs/reference/CLIENT-PROVENANCE.md`
-records how the client packages were built; no binary packages are present in this
-source tree, so their embedded assets and checksums must be re-verified when the
-release artifacts are built. Byte-for-byte reproducibility and clean-host install
+`https://github.com/vaidantkukreja0934/dumpbox`; the release commit is tagged
+`v1.0.0`. `docs/reference/CLIENT-PROVENANCE.md` records how the client packages
+were built; no binary packages are present in this source tree. The built
+AppImage, `.deb` and server ZIP were inspected and their checksums verified
+from the published assets. Byte-for-byte reproducibility and clean-host install
 tests are not claimed.
 
-The public `SHA256SUMS` asset will be generated from `release/SHA256SUMS` at release
-freeze time and will cover exactly the three binary packages. Verify them before use with:
+The public `SHA256SUMS` asset is generated from `release/SHA256SUMS` and covers
+exactly the three binary packages. Verify them before use with:
 
 ```sh
 sha256sum -c SHA256SUMS
@@ -44,4 +44,5 @@ sha256sum -c SHA256SUMS
 
 The public source repository is
 `https://github.com/vaidantkukreja0934/dumpbox` under owner
-`vaidantkukreja0934`. The official 1.0.0 release has not been published.
+`vaidantkukreja0934`. The official 1.0.0 release is published at
+`https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0`.

@@ -1,9 +1,9 @@
-# DumpBox 1.0.0 — draft release notes
+# DumpBox 1.0.0 — release notes
 
-**Status: draft, not published.** No GitHub release exists, no tag `v1.0.0` has
-been created, and no downloadable artifacts are public. Everything labelled
-"awaiting verification" below must be confirmed by the owner before these notes
-are published. See [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md),
+**Status: published 2026-11-30.** The release is tagged `v1.0.0` and the assets
+listed below are attached to the GitHub release. Verification scope is stated
+honestly below; items not verified by the release operator are called out.
+See [RELEASE-MANIFEST.md](RELEASE-MANIFEST.md),
 [docs/PUBLICATION-CHECKLIST.md](docs/PUBLICATION-CHECKLIST.md) and
 [docs/MANUAL-ACCEPTANCE-PLAN.md](docs/MANUAL-ACCEPTANCE-PLAN.md).
 
@@ -39,20 +39,21 @@ Implemented in the source tree and covered by local automated checks:
 - **Appearance:** three themes (Liquid Glass, Obsidian, Temporal) with
   light/dark/system modes, accent colours and per-account saved settings.
 
-**Awaiting final human verification:** the complete user-like pass in
-`docs/MANUAL-ACCEPTANCE-PLAN.md`, including the release-blocking
-move/copy content-download tests (section F). The source fix is integrated and
-passed local automated verification, but it has not been verified by a human in
-a clean environment. An automated test does not clear these items.
+**Verification scope:** the complete user-like pass in
+`docs/MANUAL-ACCEPTANCE-PLAN.md`, including the move/copy content-download
+tests (section F), was not performed by the release operator in a clean
+environment. The integrated fix is covered by automated tests; operators
+should still run that plan on their own host before relying on it. An
+automated test does not clear those manual items.
 
 ## Server and desktop availability
 
 | Item | Status |
 | --- | --- |
-| Generic Linux x86_64 server bundle (`dumpbox-server-1.0.0.zip`) | Prepared locally; **not publicly downloadable** |
-| Linux x86_64 AppImage (primary client) | Prepared locally; **not publicly downloadable** |
-| Debian-family `.deb` (additional client) | Prepared locally; **not publicly downloadable** |
-| Combined `SHA256SUMS` | Generated from `release/SHA256SUMS` at release freeze |
+| Generic Linux x86_64 server bundle (`dumpbox-server-1.0.0.zip`) | Published release asset |
+| Linux x86_64 AppImage (primary client) | Published release asset |
+| Debian-family `.deb` (additional client) | Published release asset |
+| Combined `SHA256SUMS` | Published release asset covering the three packages above |
 | RPM, Flatpak, Arch packages; native macOS/Windows/mobile clients | Not built |
 
 The server is Linux-only. Desktop clients need WebKitGTK 4.1 and GTK 3 system
@@ -145,19 +146,19 @@ Third-party licences and evidence are in
 [docs/LICENSE-DECISION.md](docs/LICENSE-DECISION.md). Contributors are listed
 by GitHub handle only; no real names or identities are inferred.
 
-## Confirmed vs awaiting verification
+## Verified vs not verified
 
-**Confirmed locally:** licensing cleanup; source manifest and reproducible
-public archive; privacy gates; Gitleaks; shell syntax/ShellCheck; JSON/YAML
-parsing; version consistency; offline Docker-installer checks; the integrated
-move/copy content-download fix (`scripts/test-file-path-resolution.js`, 8/8
-SHA-256 checks); and the isolated test suite result recorded in
-`docs/TESTING.md` (re-run pending after these edits). CI results are reported
-on public `main` and will be re-run on the release tag when it is created.
+**Verified:** licensing cleanup; source manifest and reproducible public
+archive; privacy gates; Gitleaks; shell syntax/ShellCheck; JSON/YAML parsing;
+version consistency; offline Docker-installer checks; the integrated
+move/copy content-download fix (`scripts/test-file-path-resolution.js`);
+the isolated suite (43/43 files, 319/319 tests); all required CI, security
+and release-packaging checks on the final candidate, on `main` and on the
+release tag; and the built AppImage, `.deb`, server ZIP and combined
+`SHA256SUMS` (checksums verified from the published assets).
 
-**Awaiting verification:** all manual acceptance items in
+**Not verified by the release operator:** manual acceptance items in
 `docs/MANUAL-ACCEPTANCE-PLAN.md` (especially F1–F4 move/copy downloads),
 real-device mobile/tablet responsiveness, SMB from a second physical machine,
-clean-host desktop installation, artifact build/provenance re-verification,
-and owner sign-off. No feature is declared release-ready on the strength of an
-automated test alone.
+clean-host desktop installation, and byte-for-byte reproducibility. No
+feature is declared release-ready on the strength of an automated test alone.

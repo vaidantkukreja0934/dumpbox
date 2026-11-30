@@ -1,9 +1,8 @@
 # Changelog
 
-## [1.0.0] — Pending publication
+## [1.0.0] — 2026-11-30
 
-Prepared 2026-11-29 as the first public release. Publication has not occurred;
-set the release date when the release is published. The entries below define
+First public release, published 2026-11-30 as tag `v1.0.0`. The entries below define
 the 1.0.0 release boundary and describe changes included in the prepared source
 tree and packages. Historical development notes after this entry are retained
 as pre-1.0.0 engineering history; no automatic update channel exists.
