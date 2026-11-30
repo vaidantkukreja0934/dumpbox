@@ -290,7 +290,7 @@ f74e5a2e3dfb6226ca78969dd061ccd5c6279751e86ef34e189f423d430720ac  ./frontend/tes
 967299b72c1fd875b3b7f2019b0d8e2ff612b127a7e30c986667f0d0b98cbf44  ./frontend/tests/native-server-url.test.jsx
 d804fce7de811c527fd0a0fe148b7892eb0604bd8aca7e4e814a06d6f391c261  ./frontend/tests/network-sharing.test.jsx
 b7e0f4ab8615f497f5892dff2830fee580fa7edccb540cdb3be8216041e47cd9  ./frontend/tests/notes-dump.test.jsx
-8e4b0962ba88b85e7abe8b9456a8e13d87813e64adb933fb8e00d1c141f8a502  ./frontend/tests/notes-ui.test.jsx
+cd3f681a627cf12027cf3a289af8361176d72b9b68fd4eeb13f81688b4ae9875  ./frontend/tests/notes-ui.test.jsx
 a8696219f38893adab7cc355b361ee4d54d658282c1c337d801165386e6a90f6  ./frontend/tests/ownership-modules.test.jsx
 0f50516c2a5bace2e08e44c73f824b03eb5c0d264912f3f06dd4365a2c50e097  ./frontend/tests/phase7-remediation.test.jsx
 ecc682cc086d81718a73c52ad8d2a41b223ebe0e2741bf42d3f2b86bf72e97db  ./frontend/tests/public-note.test.jsx
