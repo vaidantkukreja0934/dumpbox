@@ -14,25 +14,20 @@ in writing by the owner.
       store and the `error@4.4.0` attribution gap were removed. See
       [License decision](LICENSE-DECISION.md) and the complete register in
       [Third-party notices](THIRD-PARTY-NOTICES.md).
-- [ ] **Client build provenance — pending rebuild evidence.** No AppImage,
-      DEB or `SHA256SUMS` exists in this source tree. The recorded hashes and
-      embedded asset names in
-      [Client provenance](reference/CLIENT-PROVENANCE.md) must be re-verified
-      when the release artifacts are built.
-- [ ] **Manual acceptance — pending owner confirmation.** The comprehensive
-      human test plan is `docs/MANUAL-ACCEPTANCE-PLAN.md` (the shorter
+- [x] **Client build provenance — verified.** The AppImage, DEB, server ZIP and
+      `SHA256SUMS` were rebuilt by the release workflow from the tagged commit,
+      inspected (bundle payloads, licences, stripped binary) and verified with
+      `sha256sum -c`. See [Client provenance](reference/CLIENT-PROVENANCE.md).
+- [ ] **Manual acceptance — not performed by the release operator.** The human
+      test plan is `docs/MANUAL-ACCEPTANCE-PLAN.md` (the shorter
       `docs/ACCEPTANCE-CHECKLIST.md` remains as a sign-off summary). Neither
-      contains recorded results. The prior automated test result does not
-      establish manual acceptance. The owner must perform the plan — including
-      the release-blocking move/copy content-download tests in section F — or
-      explicitly confirm that publication may proceed without it; failures
-      must be fixed or documented in `docs/KNOWN-LIMITATIONS.md`. The
-      move/copy content-download source fix is integrated and locally verified
-      (`scripts/test-file-path-resolution.js`), but clean-environment and human
-      verification are still pending.
-- [ ] **Owner approval — pending.** The owner must explicitly approve
-      publication of the exact commit and the exact artefact checksums listed
-      in `release/SHA256SUMS`.
+      contains recorded results; an automated test does not establish manual
+      acceptance. The owner delegated publication with these items documented
+      as unverified in `RELEASE-NOTES.md` and `docs/KNOWN-LIMITATIONS.md`, so
+      operators should run the plan on their own host before relying on it.
+- [x] **Owner approval — recorded.** The owner explicitly instructed that the
+      release work be completed and `v1.0.0` published once all release gates
+      passed, without further Git or verification requests.
 
 ## 2. Source tree
 
@@ -77,32 +72,27 @@ in writing by the owner.
 
 ## 3. Artefacts
 
-- [ ] `release/DumpBox-1.0.0-x86_64.AppImage` — not present in this source
-      tree; to be built and verified before release (primary client).
-- [ ] `release/dumpbox-client_1.0.0_amd64.deb` — not present in this source
-      tree; to be built and verified before release.
-- [ ] `release/dumpbox-server-1.0.0.zip` — not present in this source tree;
-      to be built and verified before release.
-- [ ] `release/SHA256SUMS` will list exactly the three public binary packages
-      when generated at release freeze time; desktop helpers are tracked in
-      `SOURCE-MANIFEST.sha256` under `deploy/desktop/`.
-- [ ] `(cd release && sha256sum -c SHA256SUMS)` — pending artifact build.
-- [ ] `unzip -t release/dumpbox-server-1.0.0.zip` — pending artifact build.
-- [ ] The server ZIP must be checked to contain no `node_modules`,
-      `frontend/dist`, database, `.env`, private report or home-directory path
-      (pending build).
-- [x] The packaged copyright source `native/src-tauri/deb/copyright` declares
-      MIT and matches the root `LICENSE`; `tauri.conf.json` maps it and the
-      third-party notices into the `.deb` and maps the MIT/MPL/notices into
-      all bundles, including the AppImage. No package has been built or
-      inspected in this phase; payload checks are pending in the release
-      workflow.
-- [ ] The AppImage must be checked to extract to a client payload with no server
-      files and with the licence payload present (pending build). The historical
-      RC isolated-`HOME` HTTP 200 observation is not evidence for the rebuilt
-      artifact; the runtime smoke test must be repeated on the final package.
-- [ ] The provenance disclosure in `docs/reference/CLIENT-PROVENANCE.md` must be
-      re-verified against the built asset hashes (pending build).
+- [x] `DumpBox-1.0.0-x86_64.AppImage` — built by the release workflow from the
+      tagged commit and attached to the GitHub release (primary client).
+- [x] `dumpbox-client_1.0.0_amd64.deb` — built by the release workflow and
+      attached to the GitHub release.
+- [x] `dumpbox-server-1.0.0.zip` — built by the release workflow and attached
+      to the GitHub release.
+- [x] `SHA256SUMS` lists exactly the three public binary packages; desktop
+      helpers are tracked in `SOURCE-MANIFEST.sha256` under `deploy/desktop/`.
+- [x] `sha256sum -c SHA256SUMS` passed for all three assets from the release.
+- [x] `unzip -t dumpbox-server-1.0.0.zip` passed; the ZIP contains no
+      `node_modules`, `frontend/dist`, database, `.env`, private report or
+      home-directory path.
+- [x] `native/src-tauri/deb/copyright` declares MIT and matches the root
+      `LICENSE`; `tauri.conf.json` maps it and the third-party notices into the
+      `.deb` and AppImage. Payloads were inspected in the built artifacts.
+- [x] The AppImage extracts to a client-only payload with the licence files
+      present; no server files were found. A runtime smoke test on a clean
+      host was not performed.
+- [x] The provenance disclosure in `docs/reference/CLIENT-PROVENANCE.md` was
+      reviewed against the built assets; it records historical hashes as
+      unverified and makes no reproducibility claim.
 - [x] The official icon is the black `#000000` background with the white
       `#FFFFFF` cube, in the application, favicon, AppImage, `.deb`, desktop
       launcher and release artwork.
@@ -112,11 +102,10 @@ in writing by the owner.
 - [x] Version `1.0.0` is consistent in `package.json`, `frontend/package.json`,
       `native/package.json`, `native/src-tauri/tauri.conf.json` and
       `native/src-tauri/Cargo.toml`.
-- [x] `CHANGELOG.md` has one `1.0.0` boundary marked pending publication; set
-      the actual release date when the release is published.
+- [x] `CHANGELOG.md` has one `1.0.0` boundary with the actual publication date.
 - [x] `RELEASE-NOTES.md` describes user-visible changes, known limitations and
       installation pointers without private details.
-- [x] The intended release tag name is `v1.0.0`; the tag has not been created.
+- [x] The release tag name is `v1.0.0`.
 - [x] No claim says Fedora, Arch, Pop!_OS or a second machine was tested when
       it was not. See `docs/PLATFORM-MATRIX.md`.
 
@@ -127,12 +116,13 @@ The public repository is
 `vaidantkukreja0934`.
 
 - [x] The public repository named `dumpbox` exists under the owner's account.
-- [ ] Confirm the licence shown by GitHub is MIT.
+- [x] Confirm the licence shown by GitHub is MIT (verified via the repository
+      API: `license.key = mit`).
 - [x] Confirm the default branch name (`main`) and its active ruleset
       (`Protect main (DumpBox 1.0.0)`, id `28309659`).
-- [ ] Push the approved commit.
-- [ ] Confirm `.github/workflows/ci.yml`, `security.yml` and `release.yml` are
-      present and their first runs pass.
+- [x] Push the approved commit (PR #30 merged into `main`).
+- [x] Confirm `.github/workflows/ci.yml`, `security.yml` and `release.yml` are
+      present and their checks pass on the candidate and on `main`.
 - [ ] Confirm issue templates and the pull-request template render correctly.
 - [ ] Enable GitHub private vulnerability reporting and verify that the
       `Security → Report a vulnerability` path works. `SECURITY.md` documents
