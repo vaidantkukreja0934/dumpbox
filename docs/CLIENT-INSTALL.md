@@ -6,13 +6,13 @@ require Docker, and does not change your server.
 
 ## Primary format: AppImage (Linux, x86_64)
 
-`DumpBox-1.0.0-x86_64.AppImage` is the recommended desktop download. It is a
+`DumpBox-1.1.0-x86_64.AppImage` is the recommended desktop download. It is a
 single file you can run on most Linux distributions — Linux Mint, Ubuntu,
 Pop!_OS, Fedora, openSUSE and others — without installing it. It is built from
 the included Tauri/native client source; see
 [Client provenance](reference/CLIENT-PROVENANCE.md).
 
-1. Download `DumpBox-1.0.0-x86_64.AppImage` and verify it against
+1. Download `DumpBox-1.1.0-x86_64.AppImage` and verify it against
    `SHA256SUMS` on the same computer:
 
    ```sh
@@ -22,8 +22,8 @@ the included Tauri/native client source; see
 2. Make it executable and run it:
 
    ```sh
-   chmod +x DumpBox-1.0.0-x86_64.AppImage
-   ./DumpBox-1.0.0-x86_64.AppImage
+   chmod +x DumpBox-1.1.0-x86_64.AppImage
+   ./DumpBox-1.1.0-x86_64.AppImage
    ```
 
    You can also double-click it in your file manager if your desktop permits
@@ -36,7 +36,7 @@ the included Tauri/native client source; see
    checkout, run:
 
    ```sh
-   ./deploy/desktop/integrate-desktop.sh /absolute/path/to/DumpBox-1.0.0-x86_64.AppImage
+   ./deploy/desktop/integrate-desktop.sh /absolute/path/to/DumpBox-1.1.0-x86_64.AppImage
    ```
 
    DumpBox should then appear in your desktop's application menu. Integration
@@ -88,7 +88,7 @@ the included source. It is an **additional** package for people who prefer a
 system-integrated install; the AppImage is the primary deliverable.
 
 ```sh
-sudo apt install ./dumpbox-client_1.0.0_amd64.deb
+sudo apt install ./dumpbox-client_1.1.0_amd64.deb
 ```
 
 Using `./` makes apt resolve local dependencies. It declares WebKitGTK 4.1 and
@@ -101,7 +101,7 @@ package evidence.
 
 ## Formats not built
 
-RPM, Flatpak and Arch packages are **not included in 1.0.0**. Do not install a
+RPM, Flatpak and Arch packages are **not included in 1.1.0**. Do not install a
 DumpBox RPM, Flatpak or Arch package from an unverified source. See
 [Downloads](DOWNLOADS.md) and [Platform support](PLATFORM-SUPPORT.md).
 

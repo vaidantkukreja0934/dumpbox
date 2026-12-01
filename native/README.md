@@ -36,8 +36,8 @@ source revision.
 
 ## Release package status
 
-The primary desktop download is `DumpBox-1.0.0-x86_64.AppImage`, built from this
-source; the additional `dumpbox-client_1.0.0_amd64.deb` was rebuilt from this
+The primary desktop download is `DumpBox-1.1.0-x86_64.AppImage`, built from this
+source; the additional `dumpbox-client_1.1.0_amd64.deb` was rebuilt from this
 source as well. Both have recorded build commands and checksums in
 [`docs/reference/CLIENT-PROVENANCE.md`](../docs/reference/CLIENT-PROVENANCE.md).
 Launch was checked only in the available Linux environment, not on clean

@@ -9,7 +9,7 @@ name: ${COMPOSE_PROJECT_NAME:-dumpbox-server}
 
 services:
   server:
-    image: ${DUMPBOX_SERVER_IMAGE:-dumpbox/server:1.0.0}
+    image: ${DUMPBOX_SERVER_IMAGE:-dumpbox/server:1.1.0}
     build:
       context: .
       dockerfile: Dockerfile
@@ -48,7 +48,7 @@ services:
 
   public-drop:
     profiles: ["public"]
-    image: ${DUMPBOX_SERVER_IMAGE:-dumpbox/server:1.0.0}
+    image: ${DUMPBOX_SERVER_IMAGE:-dumpbox/server:1.1.0}
     container_name: ${COMPOSE_PROJECT_NAME:-dumpbox-server}-public-drop
     restart: unless-stopped
     init: true
@@ -66,7 +66,7 @@ services:
 
   receiver:
     profiles: ["receiver"]
-    image: ${DUMPBOX_SERVER_IMAGE:-dumpbox/server:1.0.0}
+    image: ${DUMPBOX_SERVER_IMAGE:-dumpbox/server:1.1.0}
     container_name: ${COMPOSE_PROJECT_NAME:-dumpbox-server}-receiver
     restart: unless-stopped
     init: true

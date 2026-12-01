@@ -1,6 +1,6 @@
 # dumpbox server distribution and client compatibility
 
-This document describes the supported deployment architecture for dumpbox 1.0.0.
+This document describes the supported deployment architecture for dumpbox 1.1.0.
 
 ## 1. Product separation (mandatory)
 
@@ -85,14 +85,14 @@ Supported target: Linux x86_64 with Docker Engine 24+, Compose v2 and roughly
 2 GB free disk for the build plus space for user files. The Compose template
 uses `network_mode: host` with loopback-only binds, so it is Linux-only and is
 not equivalent on Docker Desktop for macOS/Windows. ARM64 builds are prepared
-but are not part of the verified 1.0.0 server release; no ARM64 claim is made.
+but are not part of the verified 1.1.0 server release; no ARM64 claim is made.
 
 Workflow:
 
 ```sh
-mkdir dumpbox-server-1.0.0
-unzip dumpbox-server-1.0.0.zip -d dumpbox-server-1.0.0
-cd dumpbox-server-1.0.0
+mkdir dumpbox-server-1.1.0
+unzip dumpbox-server-1.1.0.zip -d dumpbox-server-1.1.0
+cd dumpbox-server-1.1.0
 ./install.sh
 ```
 
@@ -120,16 +120,16 @@ never silently reuses or overwrites an existing configuration.
 
 The Linux AppImage is the primary desktop download and the Debian `.deb` is an
 additional package. Both are built from the included source, published in the
-1.0.0 release and covered by the published `SHA256SUMS`. Other formats are not
+1.1.0 release and covered by the published `SHA256SUMS`. Other formats are not
 included:
 
 | Format | Status |
 | --- | --- |
 | Linux x86_64 AppImage | built from included source; primary download |
-| Debian `.deb` | built from included source; published in 1.0.0 with a published checksum |
+| Debian `.deb` | built from included source; published in 1.1.0 with a published checksum |
 | RPM / Flatpak / Arch PKGBUILD | not built; each needs its own build environment and verification |
 
-The 1.0.0 Debian metadata declares `libgtk-3-0`, while newer Debian/Ubuntu
+The 1.1.0 Debian metadata declares `libgtk-3-0`, while newer Debian/Ubuntu
 releases ship `libgtk-3-0t64`. This must be verified by dependency resolution in
 an isolated environment; compatibility-sensitive package identity is not
 changed without evidence.

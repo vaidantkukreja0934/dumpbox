@@ -14,9 +14,13 @@ trap 'rm -f -- "$tmp"' EXIT
     ! -path './SOURCE-MANIFEST.sha256' \
     ! -path './SOURCE-MANIFEST.digest' \
     ! -path './SHA256SUMS' \
-    ! -path './dumpbox-server-1.0.0.zip' \
-    ! -path './dumpbox-client_1.0.0_amd64.deb' \
-    ! -path './release/*' -print0 | sort -z | xargs -0 -r sha256sum
+    ! -path './dumpbox-server-1.1.0.zip' \
+    ! -path './dumpbox-client_1.1.0_amd64.deb' \
+    ! -path './release/*' \
+    ! -path '*/node_modules/*' \
+    ! -path '*/dist/*' \
+    ! -path '*/app-dist/*' \
+    ! -path '*/target/*' -print0 | sort -z | xargs -0 -r sha256sum
 ) > "$tmp"
 mv -- "$tmp" "$MANIFEST"
 trap - EXIT

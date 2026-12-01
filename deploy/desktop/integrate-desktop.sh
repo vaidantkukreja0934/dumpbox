@@ -1,11 +1,11 @@
 #!/bin/sh
 # Register the DumpBox AppImage in the Linux application menu (idempotent).
-# Usage: ./deploy/desktop/integrate-desktop.sh /absolute/path/to/DumpBox-1.0.0-x86_64.AppImage
+# Usage: ./deploy/desktop/integrate-desktop.sh /absolute/path/to/DumpBox-1.1.0-x86_64.AppImage
 set -eu
 
 APP="${1:-}"
 if [ -z "$APP" ]; then
-  echo "Usage: $0 /path/to/DumpBox-1.0.0-x86_64.AppImage" >&2
+  echo "Usage: $0 /path/to/DumpBox-1.1.0-x86_64.AppImage" >&2
   exit 2
 fi
 case "$APP" in

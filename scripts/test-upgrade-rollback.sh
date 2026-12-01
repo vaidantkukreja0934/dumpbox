@@ -139,6 +139,8 @@ check "rollback health was checked again" \
   test "$(grep -c '^inspect ' "$DOCKER_CALLS")" -ge 2
 check "previous image was never deleted" \
   bash -c "! grep -q '^image rm' '$DOCKER_CALLS'"
+check "failed upgrade restores the legacy .env image tag" \
+  grep -q '^DUMPBOX_SERVER_IMAGE=dumpbox/server:1.0.0$' "$BUNDLE/.env"
 
 # ------------------------------------------------------ case 2: healthy upgrade
 : > "$DOCKER_CALLS"; : > "$COMPOSE_CALLS"; : > "$RESTORE_CALLS"; : > "$BACKUP_CALLS"
@@ -151,6 +153,19 @@ check "healthy upgrade does not overwrite the active image" \
 check "healthy upgrade does not restore data" test ! -s "$RESTORE_CALLS"
 check "healthy upgrade does not force-recreate the container" \
   bash -c "! grep -q -- '--force-recreate' '$COMPOSE_CALLS'"
+check "healthy upgrade migrates the legacy .env image tag to the new release tag" \
+  grep -q '^DUMPBOX_SERVER_IMAGE=dumpbox/server:1.1.0$' "$BUNDLE/.env"
+
+# -------------------------------------- case 4: custom pinned image stays pinned
+: > "$DOCKER_CALLS"; : > "$COMPOSE_CALLS"; : > "$RESTORE_CALLS"; : > "$BACKUP_CALLS"
+sed -i 's|^DUMPBOX_SERVER_IMAGE=.*|DUMPBOX_SERVER_IMAGE=dumpbox/server:mycustom|' "$BUNDLE/.env"
+run_upgrade healthy
+check "custom pinned image upgrade exits zero" test "$UPGRADE_RC" -eq 0
+check "custom pinned image is preserved in .env" \
+  grep -q '^DUMPBOX_SERVER_IMAGE=dumpbox/server:mycustom$' "$BUNDLE/.env"
+check "custom pinned image is retained as the previous image" \
+  grep -q '^tag dumpbox/server:mycustom dumpbox/server:previous$' "$DOCKER_CALLS"
+sed -i 's|^DUMPBOX_SERVER_IMAGE=.*|DUMPBOX_SERVER_IMAGE=dumpbox/server:1.0.0|' "$BUNDLE/.env"
 
 # ------------------------------- case 3: rollback with a failing data restore
 : > "$DOCKER_CALLS"; : > "$COMPOSE_CALLS"; : > "$RESTORE_CALLS"
