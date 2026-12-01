@@ -22,7 +22,9 @@ const {
   SMB_USERNAME_RE
 } = require('./smb-config');
 
-const SMB_DAEMONS = ['/usr/sbin/smbd', '/usr/local/sbin/smbd', '/usr/bin/smbd'];
+const SMB_DAEMONS = process.env.DUMPBOX_HOST_ROOT
+  ? [process.env.DUMPBOX_HOST_ROOT + '/usr/sbin/smbd', process.env.DUMPBOX_HOST_ROOT + '/usr/local/sbin/smbd', process.env.DUMPBOX_HOST_ROOT + '/usr/bin/smbd']
+  : ['/usr/sbin/smbd', '/usr/local/sbin/smbd', '/usr/bin/smbd'];
 const TESTPARM_BINARIES = ['/usr/sbin/testparm', '/usr/bin/testparm', '/usr/local/sbin/testparm'];
 
 function settings() {
@@ -222,7 +224,7 @@ function resolveSharedFolderShares(db, activeRoot) {
 function buildConfText(db, activeRoot, overrides = {}) {
   const cfg = settings();
   const shares = smbSharesForUsers(db, activeRoot);
-  const passwdPath = process.env.DUMPBOX_TEST_PASSWD_PATH || '/etc/passwd';
+  const passwdPath = process.env.DUMPBOX_TEST_PASSWD_PATH || require('./smb-enable').hostPath('/etc/passwd');
   const resolveRun = require('./smb-account').resolveSambaRunAccount;
 
   // Resolve the forced Unix account per SMB user. Each share is rooted at
@@ -418,7 +420,7 @@ function health({ db, activeRoot } = {}) {
   push('passdb', 'Samba password database', Array.isArray(passdb.available) ? 'ok' : 'skip',
     Array.isArray(passdb.available) ? `${passdb.available.length} host account(s)` : `Not verified (${passdb.reason || 'requires elevated privileges'})`);
 
-  const passwdPath = process.env.DUMPBOX_TEST_PASSWD_PATH || '/etc/passwd';
+  const passwdPath = process.env.DUMPBOX_TEST_PASSWD_PATH || require('./smb-enable').hostPath('/etc/passwd');
   const firstShare = smbSharesForUsers(db, activeRoot)[0];
   const run = firstShare
     ? require('./smb-account').resolveSambaRunAccount({ configuredUsername: firstShare.username, userId: firstShare.userId, activeRoot, passwdPath })

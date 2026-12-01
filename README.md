@@ -214,6 +214,17 @@ The [documentation index](docs/INDEX.md) contains the complete guides.
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before getting involved.
 
+## 🖼️ Preview and format support
+
+The web interface provides in-app previews: images (JPEG, PNG, GIF, WebP, BMP,
+TIFF, SVG, HEIC/HEIF, AVIF, ICO), PDFs (built-in PDF.js viewer with page
+navigation, zoom, fit-width and download — rendered inside DumpBox, no external
+service), video (MP4, WebM, MOV and more where the browser has a codec) and audio
+(MP3, WAV, FLAC, OGG, Opus, M4A, AAC and more). Other formats (documents,
+archives, unknown binaries) are offered as downloads. PDFs open in-app for both
+private files and public share links; uploaded PDFs and images are detected from
+their actual file content even when clients report `application/octet-stream`.
+
 ## 📄 Licence
 
 dumpbox is open source under the [MIT License](LICENSE). Third-party dependencies retain their own licences; see [Third-party notices](docs/THIRD-PARTY-NOTICES.md).

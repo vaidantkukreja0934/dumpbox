@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased] — local fixes after v1.0.0
+
+- **PDF preview:** PDFs now open inside DumpBox using a locally bundled PDF.js viewer (page navigation, zoom, fit-width, download, streamed via the authenticated preview endpoint). The previous sandboxed `<iframe>` caused browsers to hand PDFs to an external viewer; that path is gone for in-app and public-share PDF previews. PDF.js and its worker are lazy-loaded, so startup cost is unchanged. No external service receives file data.
+- **Nested folders:** category tabs (Photos, Videos, Audio, Docs) now search the current folder and all its descendants via a shared `folderInSubtree()` helper. Opening a file that is not in the currently displayed list no longer fails silently. Verified with spaces and special characters in folder names and at two nesting levels.
+- **MIME detection:** uploads carrying `application/octet-stream` are identified from file signatures (including HEIC mislabelled as `.jpg`); MIME is inferred consistently for multipart uploads, WebDAV PUT and local imports. Preview/download responses use the corrected MIME type. Missing files in existing records were backfilled once (metadata-only) without touching physical files.
+- **Regression tests:** `scripts/test-mime-infer.js`, `scripts/test-pdf-preview.sh` (incl. public-share preview and revocation), `frontend/tests/pdfviewer.test.jsx`, `frontend/tests/foldertabs.test.jsx`, `frontend/tests/kindof.test.jsx`.
+
 ## [1.0.0] — 2026-11-30
 
 First public release, published 2026-11-30 as tag `v1.0.0`. The entries below define

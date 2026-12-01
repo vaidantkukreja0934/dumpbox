@@ -19,9 +19,14 @@ const api = async (route, options = {}) => {
   return data;
 };
 
-const endpointFor = () => window.__DUMPBOX_NATIVE__
-  ? nativeServerPublicUrl('webdav')
-  : `${location.origin}${prefix}/webdav`;
+// Canonical WebDAV collection URL always ends with "/" (GVFS/Nemo treat the
+// trailing-slash form as the collection root).
+const endpointFor = () => {
+  const raw = window.__DUMPBOX_NATIVE__
+    ? nativeServerPublicUrl('webdav')
+    : `${location.origin}${prefix}/webdav`;
+  return raw.replace(/\/?$/, '/');
+};
 
 const fmtDate = value => {
   if (!value) return '';
@@ -179,7 +184,7 @@ export default function WebdavPanel({ s, working, updateFeatures, setDialog }) {
       <dl className="sa-facts sa-dav-facts">
         <div><dt>Server</dt><dd className="mono">{(() => { try { return new URL(endpoint).hostname; } catch { return endpoint; } })()}</dd></div>
         <div><dt>Port</dt><dd className="mono">{(() => { try { const url = new URL(endpoint); return url.port || (url.protocol === 'https:' ? '443' : '80'); } catch { return '—'; } })()}</dd></div>
-        <div><dt>Folder</dt><dd className="mono">{(() => { try { return new URL(endpoint).pathname; } catch { return '/webdav'; } })()}</dd></div>
+        <div><dt>Folder</dt><dd className="mono">{(() => { try { return new URL(endpoint).pathname; } catch { return '/webdav/'; } })()}</dd></div>
         <div><dt>Security</dt><dd>{endpoint.startsWith('https:') || endpoint.startsWith('davs:') ? 'Encrypted (HTTPS)' : 'Plain HTTP'}</dd></div>
       </dl>
       <div className="sa-dav-clients">
@@ -188,7 +193,7 @@ export default function WebdavPanel({ s, working, updateFeatures, setDialog }) {
             <li>Open <b>Files</b> → <b>File</b> → <b>Connect to Server…</b></li>
             <li>Server: <code>{(() => { try { return new URL(endpoint).hostname; } catch { return 'your server'; } })()}</code></li>
             <li>Port: <code>{(() => { try { const url = new URL(endpoint); return url.port || (url.protocol === 'https:' ? '443' : '80'); } catch { return '8444'; } })()}</code> · Type: <b>Secure WebDAV (HTTPS)</b></li>
-            <li>Folder: <code>{(() => { try { return new URL(endpoint).pathname; } catch { return '/webdav'; } })()}</code></li>
+            <li>Folder: <code>{(() => { try { return new URL(endpoint).pathname; } catch { return '/webdav/'; } })()}</code></li>
             <li>Username: your dumpbox username · Password: the <b>device password</b> created above.</li>
           </ol>
           <p className="sa-muted">Choose “Forget password immediately” only if you do not want Nemo to remember it.</p>

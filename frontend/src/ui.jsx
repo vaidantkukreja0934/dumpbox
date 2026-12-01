@@ -4,7 +4,10 @@ import{Image as ImageI,Film,Music,FileText,Archive,File as FileI,Play,X,CheckCir
 export const ACCENTS={blue:['#5a9bd5','#06121d','Blue'],cyan:['#3cc3d6','#03181b','Cyan'],green:['#45c48a','#03170c','Green'],lime:['#a3d65c','#121a03','Lime'],amber:['#f2b53f','#221600','Amber'],orange:['#f28a4a','#240f02','Orange'],rose:['#f0628b','#2a0712','Rose'],violet:['#9b86f3','#120a33','Violet'],slate:['#d6d8de','#0b0b0c','Slate']};
 export const fmt=n=>{if(!n)return"0 B";const u=["B","KB","MB","GB","TB"];let i=0,x=n;while(x>=1024&&i<4){x/=1024;i++}return x.toFixed(x>=10||i===0?0:1)+" "+u[i]};
 export const kindOf=f=>{const m=f.mime||"",n=(f.original_name||"").toLowerCase();
- if(m.startsWith("image/"))return"image";if(m.startsWith("video/"))return"video";if(m.startsWith("audio/"))return"audio";if(m==="application/pdf")return"pdf";
+ if(m.startsWith("image/")||/\.(jpe?g|png|gif|webp|bmp|svg|tiff?|heic|heif|avif|ico)$/.test(n))return"image";
+ if(m.startsWith("video/")||/\.(mp4|mkv|webm|mov|avi|wmv|flv|m4v|ogv|ts|3gp)$/.test(n))return"video";
+ if(m.startsWith("audio/")||/\.(mp3|wav|flac|ogg|oga|opus|m4a|aac|wma|aiff?|midi?)$/.test(n))return"audio";
+ if(m==="application/pdf")return"pdf";
  if(/\.(zip|rar|7z|tar|gz|bz2|xz)$/.test(n)||/zip|compressed|tar|rar/.test(m))return"archive";
  if(m.includes("document")||m.includes("msword")||m.includes("officedocument")||m.startsWith("text/")||/\.(docx?|txt|md|odt|rtf|xlsx?|pptx?|csv)$/.test(n))return"doc";return"file"};
 export const KIND_LABEL={image:"Image",video:"Video",audio:"Audio",pdf:"PDF document",doc:"Document",archive:"Archive",file:"File"};
@@ -12,6 +15,13 @@ const ICONS={image:ImageI,video:Film,audio:Music,pdf:FileText,doc:FileText,archi
 export const KIcon=({k,...p})=>{const I=ICONS[k]||FileI;return <I {...p}/>};
 export const ext=n=>((n||"").match(/\.([^.]+)$/)?.[1]||"").slice(0,4).toUpperCase();
 export const dt=(s,long)=>{if(!s)return"";const d=new Date(s);return long?d.toLocaleString([],{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):d.toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"})};
+
+// Does `folder` live at or under the current folder `cur` (recursive category
+// tabs)? Empty cur = root, which contains every folder.
+export const folderInSubtree=(folder,cur)=>{
+ const f=folder||"",c=cur||"";
+ return !c?true:f===c||f.startsWith(c+"/");
+};
 
 export async function api(url,o={}){
  const opt={credentials:"same-origin",...o};

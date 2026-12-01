@@ -18,7 +18,7 @@ import "./polish.css";
 import{applyAppearance,APPEARANCE_DEFAULTS,migrateAppearancePreferences,cleanCustomFonts}from"./appearance.js";
 import{loadCustomFonts,addFontFile}from"./fonts.js";
 import{fetchAppearance,saveAppearance,fetchFonts,cacheServerFonts}from"./appearance-sync.js";
-import{ACCENTS,fmt,kindOf,KIND_LABEL,KIcon,dt,api,Thumb,Avatar,Modal,Confirm,Toasts}from"./ui.jsx";
+import{ACCENTS,fmt,kindOf,KIND_LABEL,KIcon,dt,api,Thumb,Avatar,Modal,Confirm,Toasts,folderInSubtree}from"./ui.jsx";
 import{Profile,Settings}from"./panels.jsx";
 import{createDeviceQueue}from"./device-queue.js";
 import NativeConnection from"./NativeConnection.jsx";
@@ -26,6 +26,7 @@ import{nativeServerPublicUrl}from"./native-server-url.js";
 import{safeDecodeSegment}from"./url-safety.js";
 import{downloadsReducer,DOWNLOADS}from"./native-downloads.js";
 const Notes=React.lazy(()=>import("./notes/Notes.jsx"));
+const PdfViewer=React.lazy(()=>import("./PdfViewer.jsx"));
 import PublicNote from"./notes/PublicNote.jsx";
 import{QRCodeSVG,QRCodeCanvas}from"qrcode.react";
 
@@ -124,7 +125,7 @@ function Viewer({list,i,setI,close,act}){
    {i>0&&<button className="vnav l" aria-label="Previous file" onClick={()=>setI(i-1)}><ChevronLeft/></button>}
    {k==="image"&&<img key={f.id} src={src} alt=""/>}{k==="video"&&<video key={f.id} src={src} controls autoPlay playsInline/>}
    {k==="audio"&&<div className="vaudio"><KIcon k="audio"/><audio key={f.id} src={src} controls autoPlay/></div>}
-   {k==="pdf"&&<iframe key={f.id} src={src} title={f.original_name} sandbox="" referrerPolicy="no-referrer"/>}
+   {k==="pdf"&&<Suspense fallback={<div className="vaudio"><p className="muted">Loading PDF…</p></div>}><PdfViewer key={f.id} src={src} name={f.original_name} onDownload={()=>act("download",f)}/></Suspense>}
    {!["image","video","audio","pdf"].includes(k)&&<div className="vaudio"><KIcon k={k}/><p className="muted">No preview available for this file type.</p><button className="btn primary" onClick={()=>act("download",f)}><Download/>Download</button></div>}
    {i<list.length-1&&<button className="vnav r" aria-label="Next file" onClick={()=>setI(i+1)}><ChevronRight/></button>}</div></div>;
 }
@@ -831,7 +832,7 @@ function PublicShare({token}){
     <div className="public-preview">
      {share.mime?.startsWith("image/")
       ?<img src={"/dumpbox/api/public/share/"+encodeURIComponent(token)+"/preview"} alt="" referrerPolicy="no-referrer"/>
-      :<iframe src={"/dumpbox/api/public/share/"+encodeURIComponent(token)+"/preview"} title="Preview" sandbox="" referrerPolicy="no-referrer"/>
+      :<Suspense fallback={<p className="muted">Loading PDF…</p>}><PdfViewer src={"/dumpbox/api/public/share/"+encodeURIComponent(token)+"/preview"} name={share.name} onDownload={download}/></Suspense>
      }
     </div>
    }
@@ -2736,7 +2737,7 @@ async function createFolder(){
   try{
    if(a==="open"){
     const i=list.findIndex(x=>x.id===f.id);
-    if(i>=0)setViewer(i);
+    setViewer(i>=0?{list,i}:{list:[f],i:0});
    }else if(a==="download"){
     if(window.__DUMPBOX_NATIVE__){
      const id=`dbx-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
@@ -2872,9 +2873,16 @@ async function createFolder(){
   return (active||[]).filter(f=>(f.folder||"")===(currentFolder||""));
  },[active,trash,currentFolder,tab]);
 
+ // Category tabs (photos/videos/audio/docs) search recursively through the
+ // current folder subtree; "all"/DUMP keep exact-folder children.
+ const categoryFiles=useMemo(()=>{
+  if(tab==="trash"||tab==="all"||tab==="dump")return currentFiles;
+  return (active||[]).filter(f=>folderInSubtree(f.folder,currentFolder));
+ },[active,currentFolder,tab,currentFiles]);
+
  const list=useMemo(()=>{
   if(!src)return[];
-  const base=tab==="trash"?trash:(globalSearch?active:currentFiles);
+  const base=tab==="trash"?trash:(globalSearch?active:(tab==="all"||tab==="dump"?currentFiles:categoryFiles));
   const s=q.trim().toLowerCase();
 
   const fl=base.filter(f=>{
@@ -2899,7 +2907,7 @@ async function createFolder(){
    type:(a,b)=>(a.mime||"").localeCompare(b.mime||"")||a.original_name.localeCompare(b.original_name,undefined,{numeric:true,sensitivity:"base"})
   };
   return[...fl].sort(c[prefs.sort]||c.new);
- },[src,active,currentFiles,q,tab,prefs.sort,globalSearch]);
+ },[src,active,categoryFiles,q,tab,prefs.sort,globalSearch]);
 
  const visibleFolders=useMemo(()=>{
   const s=q.trim().toLowerCase();
@@ -3530,7 +3538,7 @@ const Row=f=>{
  /> }
 
   {share&&<ShareModal item={share} onClose={()=>setShare(null)} toast={toast}/>}
-  {typeof viewer==="number"&&list[viewer]&&<Viewer list={list} i={viewer} setI={setViewer} close={()=>setViewer(null)} act={act}/>}
+  {viewer&&viewer.list[viewer.i]&&<Viewer list={viewer.list} i={viewer.i} setI={n=>setViewer(v=>v?{...v,i:n}:v)} close={()=>setViewer(null)} act={act}/>}
 
   {rename&&<Modal onClose={()=>setRename(null)} cls="sm">
    <h2>Rename file</h2>

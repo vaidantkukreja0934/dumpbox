@@ -288,7 +288,7 @@ module.exports = function adminSettingsDomain({ app, admin, db, audit = null, AC
         runningUploadMaxGb,
         uploadLimitPending: Number(settings.uploadMaxGb || 20) !== Number(runningUploadMaxGb)
       },
-      smb: require('./smb-controller').status({ db, activeRoot: STORAGE }),
+      smb: require('./smb-controller').status({ db, activeRoot: ACTIVE }),
       totals: { activeRooms: rooms, activeWebdavCredentials: webdavCredentials, activeUploadLinks: uploads, activeUniversalDropSessions: universalDropSessions },
       volumes: volumes(),
       storageMove: storageMove ? { id: storageMove.id, state: storageMove.state, progress: storageMove.progress, copiedBytes: storageMove.copiedBytes, totalBytes: storageMove.totalBytes, destination: storageMove.destination, stagingPath: storageMove.stagingPath || null, error: storageMove.error, auditError: storageMove.auditError, restartRequired: storageMove.restartRequired } : null,

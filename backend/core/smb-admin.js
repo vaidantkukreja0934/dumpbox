@@ -28,7 +28,7 @@ function resolveRunUser(db, activeRoot) {
     configuredUsername: configured ? configured.username : '',
     userId,
     activeRoot,
-    passwdPath: process.env.DUMPBOX_TEST_PASSWD_PATH || '/etc/passwd',
+    passwdPath: process.env.DUMPBOX_TEST_PASSWD_PATH || require('./smb-enable').hostPath('/etc/passwd'),
     override: process.env.DUMPBOX_SMB_RUN_USER || '',
   });
 }
@@ -240,6 +240,51 @@ module.exports = function registerSmbAdmin({ app, admin, auth, db, audit, ACTIVE
       res.set('Cache-Control', 'no-store').json({ ok: true, smb: smb.status({ db, activeRoot: ACTIVE }) });
     } catch (error) {
       res.status(error.status || 500).json({ error: 'Could not save the SMB credential' });
+    }
+  });
+
+  app.post(['/api/admin/smb/users/:username/password', '/api/v1/admin/smb/users/:username/password'], admin, (req, res) => {
+    try {
+      const username = String(req.params.username || '').trim();
+      if (!smb.SMB_USERNAME_RE.test(username)) {
+        return res.status(400).json({ error: 'Invalid username', code: 'INVALID_USERNAME' });
+      }
+      const cfg = smb.settings();
+      const configured = (cfg.users || []).find(user => user && user.username === username);
+      if (!configured) {
+        return res.status(404).json({ error: `${username} is not a configured SMB user`, code: 'SMB_USER_NOT_CONFIGURED' });
+      }
+      const row = db.prepare('SELECT id FROM users WHERE username=? AND enabled=1').get(username);
+      if (!row) {
+        return res.status(404).json({ error: 'No such enabled DumpBox account', code: 'NO_SUCH_ACCOUNT' });
+      }
+      const body = req.body || {};
+      const password = String(body.password || '');
+      if (password.length < 8 || password.length > 200) {
+        return res.status(400).json({ error: 'SMB password must be between 8 and 200 characters', code: 'INVALID_PASSWORD' });
+      }
+      if (!provisioner.allowHostOps) {
+        return res.status(409).json({ error: 'Host SMB provisioning is disabled (set DUMPBOX_ALLOW_HOST_SMB=1).', code: 'HOST_SMB_DISABLED' });
+      }
+      const acct = smbEnable.accountCheck([username])[0];
+      const unixUsername = (acct && acct.unixUsername) || username;
+      const currentPassword = typeof body.currentPassword === 'string' ? body.currentPassword : '';
+      if (currentPassword && !provisioner.verifyAuth(unixUsername, currentPassword)) {
+        return res.status(400).json({ error: 'The current SMB password is incorrect.', code: 'INVALID_CURRENT_PASSWORD' });
+      }
+      const result = provisioner.changePassword(unixUsername, password);
+      if (!result.ok) {
+        recordAudit(req, 'admin.smb.password.change', 'smb_user', username, 'failed');
+        return res.status(409).json({ error: result.detail, code: 'SMB_PASSWORD_CHANGE_FAILED' });
+      }
+      const oldRejected = currentPassword ? !provisioner.verifyAuth(unixUsername, currentPassword) : null;
+      recordAudit(req, 'admin.smb.password.change', 'smb_user', username, result.verified ? 'success' : (oldRejected === false ? 'warning' : 'unverified'));
+      const payload = { ok: true, state: result.state, verified: result.verified === true, username };
+      if (result.verified !== true) payload.warning = result.detail;
+      if (oldRejected === false) payload.warning = 'The new password works, but the previous password still authenticates — check the Samba passdb.';
+      res.set('Cache-Control', 'no-store').json(payload);
+    } catch (error) {
+      res.status(error.status || 500).json({ error: 'Could not change the SMB password' });
     }
   });
 

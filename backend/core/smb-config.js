@@ -365,38 +365,6 @@ function buildPerUserSmbConf({ sharePath, shareNameBase, interfaces, runUser, se
       ] : [],
       ''
     );
-
-    // A second, identically-scoped share name gives clients a clean session
-    // when an OS has cached an older definition of the primary share.
-    const alias = `dumpbox-files-${username}`.slice(0, 32);
-    if (!usedNames.has(alias.toLowerCase()) && /^[A-Za-z0-9_ -]{1,32}$/.test(alias)) {
-      usedNames.add(alias.toLowerCase());
-      lines.push(
-        '[' + alias + ']',
-        '   path = ' + target,
-        '   comment = ' + username + ' (DumpBox FILES & DUMP)',
-        '   browseable = yes',
-        '   read only = no',
-        '   guest ok = no',
-        '   valid users = ' + username,
-        '   force user = ' + forceUser,
-        '   force group = ' + forceUser,
-        '   create mask = 0600',
-        '   directory mask = 0700',
-        '   force create mode = 0600',
-        '   force directory mode = 0700',
-        '   hide dot files = yes',
-        ...perUserVfs.length ? ['   vfs objects = ' + perUserVfs.join(' ')] : [],
-        ...perUserVfs.includes('recycle') ? [
-          '   recycle:repository = ' + path.join(sharePath, `.recycle-${segment}`),
-          '   recycle:keeptree = yes',
-          '   recycle:directory_mode = 0700',
-          '   recycle:file_mode = 0600',
-          '   recycle:versions = no',
-        ] : [],
-        ''
-      );
-    }
   }
 
   // Extra named shares inside the owner's tree. They are explicit admin
@@ -483,14 +451,19 @@ function buildPerUserSmbConf({ sharePath, shareNameBase, interfaces, runUser, se
  */
 function vfsChain() {
   const fs = require('node:fs');
+  // In a container the host's Samba modules live under DUMPBOX_HOST_ROOT, so a
+  // container-local probe would silently drop them from the generated config.
+  const hostRoot = String(process.env.DUMPBOX_HOST_ROOT || '').replace(/\/+$/, '');
   const available = name => {
     const probe = process.env[`DUMPBOX_TEST_VFS_${name.toUpperCase()}_PATH`];
     if (probe) return fs.existsSync(probe);
-    const candidates = [
-      `/usr/lib/x86_64-linux-gnu/samba/vfs/${name}.so`,
-      `/usr/lib64/samba/vfs/${name}.so`,
-      `/usr/lib/samba/vfs/${name}.so`,
+    const dirs = [
+      'usr/lib/x86_64-linux-gnu/samba/vfs',
+      'usr/lib64/samba/vfs',
+      'usr/lib/samba/vfs',
     ];
+    const candidates = dirs.map(dir => `/${dir}/${name}.so`);
+    if (hostRoot) candidates.push(...dirs.map(dir => `${hostRoot}/${dir}/${name}.so`));
     return candidates.some(candidate => fs.existsSync(candidate));
   };
   return ['streams_xattr', 'recycle'].filter(available);

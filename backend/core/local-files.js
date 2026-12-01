@@ -3,6 +3,7 @@ const path = require('path');
 const { folderExistsForUser, ensureFolderTreeForUser } = require('./db');
 const { createManagedFileStore } = require('./managed-file-store');
 const { assertUserQuota, reserveUserQuota, consumeQuotaReservation, releaseQuotaReservation } = require('./quota');
+const { inferFileMimeSync } = require('./mime-infer');
 const { parseLocalImportMaxGb, parseLocalRootSpecs } = require('./local-files-config');
 
 module.exports = function localFilesDomain({
@@ -30,7 +31,6 @@ const httpErr=(status,message)=>Object.assign(new Error(message),{status});
 const LOCAL_MAX_BYTES=parseLocalImportMaxGb()*1024*1024*1024;
 const LOCAL_LIST_LIMIT=1000;
 const LOCAL_DESCRIPTOR_PATHS=process.platform==='linux'&&fs.existsSync('/proc/self/fd');
-const LOCAL_MIME={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.gif':'image/gif','.webp':'image/webp','.svg':'image/svg+xml','.pdf':'application/pdf','.txt':'text/plain','.md':'text/markdown','.csv':'text/csv','.json':'application/json','.zip':'application/zip','.mp4':'video/mp4','.mkv':'video/x-matroska','.webm':'video/webm','.mov':'video/quicktime','.mp3':'audio/mpeg','.wav':'audio/wav','.flac':'audio/flac','.ogg':'audio/ogg','.doc':'application/msword','.docx':'application/vnd.openxmlformats-officedocument.wordprocessingml.document','.xls':'application/vnd.ms-excel','.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','.ppt':'application/vnd.ms-powerpoint','.pptx':'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
 const LOCAL_ROOTS=(()=>{
  const defaults=path.join(ROOT,'local-files');
  try{fs.mkdirSync(defaults,{recursive:true})}catch(e){}
@@ -190,7 +190,7 @@ app.post('/api/local-files/import',admin,async(req,res)=>{
   const written=fs.statSync(dest).size;
   if(written!==st.size)throw httpErr(409,'The file changed while importing. Try again.');
   const now=new Date().toISOString();
-  const mime=LOCAL_MIME[ext.toLowerCase()]||'application/octet-stream';
+  const mime=inferFileMimeSync(dest,{declaredMime:null,name});
   const createRecord=db.transaction(()=>{
    const insert=()=>db.prepare('INSERT INTO files(original_name,stored_name,size,mime,created_at,folder,user_id,storage_root) VALUES(?,?,?,?,?,?,?,?)').run(name,stored,written,mime,now,folder,uid,'subtree');
    const info=reservationId?consumeQuotaReservation(db,reservationId,uid,insert):(assertUserQuota(db,uid,written),insert());
