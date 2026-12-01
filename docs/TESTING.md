@@ -135,6 +135,44 @@ the native webview copy.
 
 See [Build and release](BUILD-AND-RELEASE.md) for the full packaging sequence.
 
+### v1.1.0 verification evidence
+
+The v1.1.0 release was built from the tagged `v1.1.0` source. The verification
+actually executed for that release:
+
+- **MIME inference:** `scripts/test-mime-infer.js` — 29/29 checks passed
+  (magic signatures, HEIC-as-`.jpg`, declared-generic fallbacks, extension
+  fallback).
+- **Frontend regression tests:** `kindof`, `foldertabs` and `pdfviewer`
+  Vitest suites — 18/18 passed.
+- **PDF preview (backend):** `scripts/test-pdf-preview.sh` — private and
+  public-share preview headers (Content-Type `application/pdf`,
+  Content-Disposition `inline`), unauthenticated 401, byte-range 206, nested
+  folder listing — passed.
+- **SMB suites:** `scripts/test-smb-config.js`, `test-smb-config-vfs.js`,
+  `test-smb-rule-equiv.js`, `test-smb-install.js` — passed under the
+  one-share-per-account contract.
+- **Data migration:** `scripts/test-data-migration.js` — 34/34 passed (writable
+  owner subtree).
+- **OpenAPI and v1 route coverage:** `scripts/test-openapi-v1.js` and
+  `scripts/test-v1-route-coverage.js` — passed (including the SMB
+  user-password route declaration).
+- **Upgrade rehearsal (isolated):** `scripts/test-upgrade-rollback.sh` plus a
+  manual v1.0.0 → v1.1.0 fixture rehearsal (image-tag migration, data
+  preservation, rollback restore) — passed; details in `RELEASE-NOTES.md`.
+- **Packaging:** server ZIP `unzip -t` + internal `SHA256SUMS` verified;
+  `.deb` metadata checked with `dpkg-deb -I`; AppImage built and launched in
+  the available Linux environment; combined release `SHA256SUMS` verified.
+- **CI:** all workflow checks passed on PR #40, on `main` after merge, and on
+  tag `v1.1.0` (frontend build + unit, backend, Rust + Tauri, packaging,
+  dependency/secret audits, licence inventory).
+- **Privacy/secret scans:** `scripts/privacy-scan.sh` and repository secret
+  scans — passed.
+
+These are v1.1.0 results. Earlier v1.0.0 evidence remains in the section above
+and in the acceptance records; do not attribute v1.0.0 results to v1.1.0 or
+vice versa.
+
 ## Security tooling
 
 These are expected for a public release and were run for 1.0.0:

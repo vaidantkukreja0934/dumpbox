@@ -1,5 +1,8 @@
 # System requirements and supported platforms
 
+This page describes the currently published release (v1.1.0). Historical
+v1.0.0 evidence is kept where relevant and labelled as such.
+
 ## Server
 
 | Requirement | Detail |
@@ -15,18 +18,18 @@ The generic Linux bundle uses Docker **host networking** bound to `127.0.0.1`.
 That means it is Linux-only and is not equivalent to Docker Desktop on macOS or
 Windows. Those hosts need the portable Compose example with a loopback-published
 bridge port and a TLS proxy; see [Docker reference](DOCKER.md). ARM64 server
-images are prepared but are not part of the verified 1.0.0 server release; no
+images are prepared but are not part of the verified 1.1.0 server release; no
 ARM64 claim is made.
 
 ## Desktop client
 
 | Platform | Status |
 | --- | --- |
-| Linux x86_64 — AppImage | **Primary format.** Published in the 1.0.0 release; checksum in `SHA256SUMS`; launch checked in the available Linux environment |
+| Linux x86_64 — AppImage | **Primary format.** Published in the 1.1.0 release; checksum in `SHA256SUMS`; launch checked in the available Linux environment |
 | Debian-family Linux (`.deb`) | Additional published package, built from included source; declares WebKitGTK 4.1 and GTK 3 dependencies |
-| Fedora / openSUSE (`.rpm`) | Not included in 1.0.0; needs an RPM builder and dependency verification |
-| Flatpak | Not included in 1.0.0; needs a manifest and sandbox permission review |
-| Arch (PKGBUILD) | Not included in 1.0.0; needs an Arch build environment |
+| Fedora / openSUSE (`.rpm`) | Not included in 1.1.0; needs an RPM builder and dependency verification |
+| Flatpak | Not included in 1.1.0; needs a manifest and sandbox permission review |
+| Arch (PKGBUILD) | Not included in 1.1.0; needs an Arch build environment |
 
 Both Linux packages need WebKitGTK 4.1 and GTK 3 system libraries. The AppImage
 bundles the application and web assets but does **not** fully bundle the system
@@ -38,11 +41,11 @@ main genuine compatibility limit across distributions. See
 ## Browser and mobile
 
 Any modern browser can use the web interface at `/dumpbox/`. Android and tablet
-browser use was completed and confirmed by the release operator; it is recorded
-as completed in [the acceptance record](MANUAL-ACCEPTANCE-PLAN.md). The native
-client is Linux-only in 1.0.0; there is no native Android or macOS/Windows app.
-No particular device model, screen size or browser version is claimed as
-certified beyond that confirmation.
+browser use was completed and confirmed by the release operator for the
+v1.0.0 release; it is recorded as completed in [the acceptance record](MANUAL-ACCEPTANCE-PLAN.md).
+The native client is Linux-only in 1.1.0; there is no native Android or
+macOS/Windows app. No particular device model, screen size or browser version
+is claimed as certified beyond that confirmation.
 
 ## Evidence classification
 

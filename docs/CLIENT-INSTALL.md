@@ -41,10 +41,10 @@ the included Tauri/native client source; see
 
    DumpBox should then appear in your desktop's application menu. Integration
    was observed on an earlier release candidate with Linux Mint 22.3/Cinnamon;
-   it has not been verified for the final 1.0.0 artifact or on other desktops.
-   You can launch it there even after you close the terminal. Running the script
-   again safely replaces the launcher; it never creates duplicates. To remove
-   just the menu entry later:
+   it has not been re-verified for the current 1.1.0 artifact or on other
+   desktops. You can launch it there even after you close the terminal. Running
+   the script again safely replaces the launcher; it never creates duplicates.
+   To remove just the menu entry later:
 
    ```sh
    ./deploy/desktop/unintegrate-desktop.sh
@@ -83,7 +83,7 @@ the included Tauri/native client source; see
 
 ## Additional format: Debian package (`.deb`)
 
-A Debian-family package, `dumpbox-client_1.0.0_amd64.deb`, is also built from
+A Debian-family package, `dumpbox-client_1.1.0_amd64.deb`, is also built from
 the included source. It is an **additional** package for people who prefer a
 system-integrated install; the AppImage is the primary deliverable.
 

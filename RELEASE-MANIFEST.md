@@ -1,8 +1,11 @@
 # DumpBox release manifest
 
-## 1.1.0 — intended public assets
+## 1.1.0 — published assets
 
-**Version:** 1.1.0. The release is identified by the Git tag `v1.1.0`.
+**Version:** 1.1.0. The release is identified by the Git tag `v1.1.0` and
+published on GitHub Releases. The three binary packages below were built from
+the tagged source, verified (integrity, version, checksums) and uploaded as
+release assets; `SHA256SUMS` contains their exact SHA-256 digests.
 
 | Name | Contents / status |
 |---|---|
@@ -14,6 +17,14 @@
 | `SOURCE-MANIFEST.digest` | SHA-256 digest of `SOURCE-MANIFEST.sha256` |
 
 Upgrade note: v1.0.0 installations upgrade in place via `./upgrade.sh`; the script migrates the legacy default image tag to v1.1.0 automatically and keeps the previous image for rollback.
+
+Published `SHA256SUMS` (exact digests of the uploaded assets):
+
+```text
+b67180b7e0f6397fc89505fe0c25ec46760344d7a3fbb61f9262523cd40a54b8  DumpBox-1.1.0-x86_64.AppImage
+5544f03f1c37df75c529745b23f973f6cf9bd4d6fcfda4cc2ccaf880040e0de7  dumpbox-client_1.1.0_amd64.deb
+948b53839d3fd23f16b9b555eb2374c81368912a5dd0b483c6b34a2557448161  dumpbox-server-1.1.0.zip
+```
 
 ## 1.0.0 release manifest (published 2026-11-30)
 

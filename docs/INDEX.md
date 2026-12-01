@@ -64,6 +64,8 @@ separate documentation website; every page is a Markdown file in this folder.
 | Set up a development environment | [Development setup](DEVELOPMENT.md) |
 | Run the automated tests | [Testing](TESTING.md) |
 | Build packages and prepare a release | [Build and release](BUILD-AND-RELEASE.md) |
+| Release notes and release manifest | [Release notes](../RELEASE-NOTES.md), [release manifest](../RELEASE-MANIFEST.md) |
+| Desktop client build provenance | [Client provenance](reference/CLIENT-PROVENANCE.md) |
 | Acceptance record and test catalogue | [Manual acceptance record](MANUAL-ACCEPTANCE-PLAN.md), [checklist summary](ACCEPTANCE-CHECKLIST.md) |
 | UI/UX review notes | [Source review and manual-only items](UI-REVIEW-NOTES.md) |
 | Publish a release (owner only) | [Publication checklist](PUBLICATION-CHECKLIST.md) |

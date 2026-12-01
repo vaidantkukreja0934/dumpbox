@@ -5,6 +5,10 @@
 This document records the final 1.0.0 publication state. It is a historical
 release record, not a pre-publication checklist. The release is public at
 [GitHub Releases](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0).
+The v1.1.0 publication (tag `v1.1.0`, release
+[DumpBox 1.1.0](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.0))
+followed the same checklist; its state is recorded in `RELEASE-MANIFEST.md`
+and in the release's `SHA256SUMS`.
 
 ## Publication record
 
