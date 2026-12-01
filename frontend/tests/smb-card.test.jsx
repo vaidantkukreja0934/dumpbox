@@ -290,3 +290,74 @@ describe('SmbCard', () => {
     });
   });
 });
+describe('SmbCard password change', () => {
+  const sWithAlice = { ...baseS, smb: { ...baseS.smb, users: { configured: [{ username: 'alice' }] } } };
+  const changeFetch = (overrides = {}) => vi.fn((url, init) => {
+    const u = String(url);
+    if (u.includes('/admin/smb/users/') && init?.method === 'POST') {
+      const body = overrides.post || { ok: true, verified: true };
+      const status = overrides.status != null ? overrides.status : 200;
+      return Promise.resolve({ ok: status < 400, status, json: async () => body, text: async () => JSON.stringify(body) });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: async () => defaultPlan, text: async () => JSON.stringify(defaultPlan) });
+  });
+
+  it('offers a change-password action per configured SMB user', async () => {
+    global.fetch = changeFetch();
+    render(<SmbCard s={sWithAlice} working={false} guard={guard} reloadCore={() => {}} toast={() => {}}/>);
+    expect(screen.getByRole('button', { name: 'Change SMB password for alice' })).toBeTruthy();
+  });
+
+  it('validates new/confirm inputs before submitting', async () => {
+    global.fetch = changeFetch();
+    render(<SmbCard s={sWithAlice} working={false} guard={guard} reloadCore={() => {}} toast={() => {}}/>);
+    fireEvent.click(screen.getByRole('button', { name: 'Change SMB password for alice' }));
+    const pw = screen.getByLabelText('New SMB password for alice');
+    const cf = screen.getByLabelText('Confirm new SMB password for alice');
+    const submit = screen.getByRole('button', { name: /Change password/i });
+    expect(submit.disabled).toBe(true);
+    fireEvent.change(pw, { target: { value: 'LongPass1' } });
+    expect(submit.disabled).toBe(true); // confirm missing
+    fireEvent.change(cf, { target: { value: 'OtherPass1' } });
+    expect(submit.disabled).toBe(true); // mismatch
+    fireEvent.change(cf, { target: { value: 'LongPass1' } });
+    expect(submit.disabled).toBe(false);
+  });
+
+  it('posts only the new password and confirms success after reload', async () => {
+    const reloadCore = vi.fn();
+    const push = vi.fn();
+    global.fetch = changeFetch();
+    render(<SmbCard s={sWithAlice} working={false} guard={guard} reloadCore={reloadCore} push={push}/>);
+    fireEvent.click(screen.getByRole('button', { name: 'Change SMB password for alice' }));
+    fireEvent.change(screen.getByLabelText('New SMB password for alice'), { target: { value: 'NewSmbPass1' } });
+    fireEvent.change(screen.getByLabelText('Confirm new SMB password for alice'), { target: { value: 'NewSmbPass1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Change password/i }));
+    await waitFor(() => expect(reloadCore).toHaveBeenCalled());
+    const post = global.fetch.mock.calls.find(([url, init]) => String(url).includes('/admin/smb/users/alice/password') && init?.method === 'POST');
+    expect(post).toBeTruthy();
+    expect(JSON.parse(post[1].body)).toEqual({ password: 'NewSmbPass1' });
+    expect(push).toHaveBeenCalledWith(expect.stringContaining('alice'));
+    expect(screen.queryByLabelText('New SMB password for alice')).toBeNull(); // form closed
+  });
+
+  it('toggles visibility of the new password fields', async () => {
+    global.fetch = changeFetch();
+    render(<SmbCard s={sWithAlice} working={false} guard={guard} reloadCore={() => {}} toast={() => {}}/>);
+    fireEvent.click(screen.getByRole('button', { name: 'Change SMB password for alice' }));
+    expect(screen.getByLabelText('New SMB password for alice').type).toBe('password');
+    fireEvent.click(screen.getByRole('button', { name: 'Show new password for alice' }));
+    expect(screen.getByLabelText('New SMB password for alice').type).toBe('text');
+  });
+
+  it('shows an inline error when the backend rejects the change', async () => {
+    global.fetch = changeFetch({ post: { error: { code: 'INVALID_REQUEST', message: 'The current SMB password is incorrect.' } }, status: 400 });
+    render(<SmbCard s={sWithAlice} working={false} guard={guard} reloadCore={() => {}} toast={() => {}}/>);
+    fireEvent.click(screen.getByRole('button', { name: 'Change SMB password for alice' }));
+    fireEvent.change(screen.getByLabelText('New SMB password for alice'), { target: { value: 'NewSmbPass1' } });
+    fireEvent.change(screen.getByLabelText('Confirm new SMB password for alice'), { target: { value: 'NewSmbPass1' } });
+    fireEvent.click(screen.getByRole('button', { name: /Change password/i }));
+    await waitFor(() => expect(screen.getByText('The current SMB password is incorrect.')).toBeTruthy());
+    expect(screen.getByLabelText('New SMB password for alice')).toBeTruthy(); // form stays open
+  });
+});

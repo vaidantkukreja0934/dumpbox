@@ -48,7 +48,7 @@ const app=express();const maintenance=require('./core/server-maintenance');const
 app.set('trust proxy', require('./core/trusted-proxy').parseTrustedProxies());
 const roomStorage=require('./core/storage-engine').createStorageEngine({roomsRoot:ROOMS});
 // DUMPBOX_V2
-const VERSION='1.0.0';
+const VERSION='1.1.0';
 // Tailscale serves DumpBox under /dumpbox while the app itself uses root-relative routes.
 app.use((req,res,next)=>{
   if(req.url==="/dumpbox") req.url="/";

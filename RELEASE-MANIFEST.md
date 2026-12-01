@@ -1,3 +1,22 @@
+# DumpBox release manifest
+
+## 1.1.0 — intended public assets
+
+**Version:** 1.1.0. The release is identified by the Git tag `v1.1.0`.
+
+| Name | Contents / status |
+|---|---|
+| `dumpbox-server-1.1.0.zip` | Generic Linux server bundle; generated from `deploy/server/build-server-zip.sh` |
+| `DumpBox-1.1.0-x86_64.AppImage` | Primary Linux desktop client, built from the candidate native/Tauri source |
+| `dumpbox-client_1.1.0_amd64.deb` | Additional Debian-family desktop package, rebuilt from the candidate source |
+| `SHA256SUMS` | Combined SHA-256 checksums for exactly the three binary packages above |
+| `SOURCE-MANIFEST.sha256` | SHA-256 inventory of the public source tree |
+| `SOURCE-MANIFEST.digest` | SHA-256 digest of `SOURCE-MANIFEST.sha256` |
+
+Upgrade note: v1.0.0 installations upgrade in place via `./upgrade.sh`; the script migrates the legacy default image tag to v1.1.0 automatically and keeps the previous image for rollback.
+
+## 1.0.0 release manifest (published 2026-11-30)
+
 # DumpBox 1.0.0 release manifest
 
 **Version:** 1.0.0. The public release is identified by the Git tag `v1.0.0`.

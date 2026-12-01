@@ -357,7 +357,7 @@ class StorageReconciler {
             let dirOwner = ownerId;
             if (dirRel === '' && isOwnerSegment(entry.name)) {
               dirOwner = ownerIdFromSegment(entry.name);
-              ensureUserSubtree(this.activeRoot, dirOwner, { lockRoots: true });
+              ensureUserSubtree(this.activeRoot, dirOwner);
               walk(entry.name, path.join(absolute, entry.name), dirOwner, entry.name);
               continue;
             }

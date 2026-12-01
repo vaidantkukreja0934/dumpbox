@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, Archive, ArrowDownToLine, Ban, Check, ChevronRight, ClipboardList, Copy, Database, FileText, FolderCog, FolderOpen, HardDrive, KeyRound, ListChecks,
+  Activity, Archive, ArrowDownToLine, Ban, Check, ChevronRight, ClipboardList, Copy, Database, Eye, EyeOff, FileText, FolderCog, FolderOpen, HardDrive, KeyRound, ListChecks,
   Network, Pencil, Play, Plus, Power, RefreshCw, RotateCcw, Search, Server, ShieldCheck, Square, Trash2, Upload, UserCheck, UserCog, UserPlus, Users, Wifi, XCircle, Globe,
 } from 'lucide-react';
 import {
@@ -1235,6 +1235,26 @@ function SmbCard({ s, working, guard, setDialog, push, reloadCore }) {
     await api('/admin/smb/users/' + encodeURIComponent(username), { method: 'DELETE' });
     await reloadCore();
   }, 'SMB user removed').catch(() => {});
+  const [pwForms, setPwForms] = useState({});
+  const updatePwForm = (username, key, value) => setPwForms(prev => ({ ...prev, [username]: { ...prev[username], [key]: value, error: '' } }));
+  const togglePwShow = (username, key) => setPwForms(prev => ({ ...prev, [username]: { ...prev[username], [key]: !prev[username]?.[key] } }));
+  const togglePwForm = username => setPwForms(prev => ({ ...prev, [username]: { open: !prev[username]?.open, pw: '', cf: '', showPw: false, showCf: false, error: '' } }));
+  const changePassword = username => guard(async () => {
+    const f = pwForms[username] || {};
+    if (!f.pw || f.pw.length < 8 || f.pw !== f.cf) {
+      setPwForms(prev => ({ ...prev, [username]: { ...prev[username], error: 'The new password must be at least 8 characters and match the confirmation.' } }));
+      return;
+    }
+    try {
+      await api('/admin/smb/users/' + encodeURIComponent(username) + '/password', { method: 'POST', json: { password: f.pw } });
+    } catch (error) {
+      setPwForms(prev => ({ ...prev, [username]: { ...prev[username], busy: false, error: error.message || 'Could not change the SMB password.' } }));
+      return;
+    }
+    push?.(`SMB password updated for ${username}`);
+    setPwForms(prev => ({ ...prev, [username]: { open: false, pw: '', cf: '', showPw: false, showCf: false, busy: false, error: '' } }));
+    await reloadCore();
+  }, 'SMB password changed').catch(() => {});
   const runEnable = () => {
     setEnableBusy(true);
     setEnableErr('');
@@ -1470,10 +1490,30 @@ function SmbCard({ s, working, guard, setDialog, push, reloadCore }) {
           } else if (a && a.exists) {
             label = 'Root account rejected';
           }
+          const f = pwForms[u.username] || {};
           return <li key={u.username} className="sa-row">
             <div className="sa-row-main"><b>{u.username}</b><span className="sa-muted">Configured</span></div>
             <Pill tone={tone}>{label}</Pill>
+            <button type="button" className="sa-iconbtn" aria-label={`Change SMB password for ${u.username}`} onClick={() => togglePwForm(u.username)}><KeyRound size={16}/></button>
             <button type="button" className="sa-iconbtn is-danger" aria-label={`Remove ${u.username}`} onClick={() => removeUser(u.username)}><Trash2 size={16}/></button>
+            {f.open && (
+              <div className="sa-form-two is-add-user" style={{ gridColumn: '1 / -1' }}>
+                <Field label="New SMB password" hint="Separate from the dumpbox login password." error={f.error ? 'At least 8 characters and confirmed.' : ''}>
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <input aria-label={`New SMB password for ${u.username}`} type={f.showPw ? 'text' : 'password'} value={f.pw || ''} onChange={e => updatePwForm(u.username, 'pw', e.target.value)}/>
+                    <button type="button" className="sa-iconbtn" aria-label={f.showPw ? `Hide new password for ${u.username}` : `Show new password for ${u.username}`} onClick={() => togglePwShow(u.username, 'showPw')}>{f.showPw ? <EyeOff size={16}/> : <Eye size={16}/>}</button>
+                  </div>
+                </Field>
+                <Field label="Confirm new SMB password" error={f.cf && f.cf !== f.pw ? 'Passwords do not match.' : ''}>
+                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                    <input aria-label={`Confirm new SMB password for ${u.username}`} type={f.showCf ? 'text' : 'password'} value={f.cf || ''} onChange={e => updatePwForm(u.username, 'cf', e.target.value)}/>
+                    <button type="button" className="sa-iconbtn" aria-label={f.showCf ? `Hide confirmation for ${u.username}` : `Show confirmation for ${u.username}`} onClick={() => togglePwShow(u.username, 'showCf')}>{f.showCf ? <EyeOff size={16}/> : <Eye size={16}/>}</button>
+                  </div>
+                </Field>
+                <div className="sa-actions"><Button icon={KeyRound} variant="primary" disabled={working || !(f.pw && f.pw.length >= 8 && f.pw === f.cf)} onClick={() => changePassword(u.username)}>Change password</Button></div>
+                {f.error && <p className="sa-muted sa-fine">{f.error}</p>}
+              </div>
+            )}
           </li>;
         })}</ul>}
       <div className="sa-form-two is-add-user">

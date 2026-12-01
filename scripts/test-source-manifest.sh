@@ -5,7 +5,7 @@ TROOT=$(mktemp -d "${TMPDIR:-/tmp}/dumpbox-manifest-test.XXXXXX")
 trap 'rm -rf -- "$TROOT"' EXIT
 mkdir -p "$TROOT/tree/sub"
 printf 'source file\n' > "$TROOT/tree/sub/file.txt"
-printf 'first release asset\n' > "$TROOT/tree/dumpbox-server-1.0.0.zip"
+printf 'first release asset\n' > "$TROOT/tree/dumpbox-server-1.1.0.zip"
 bash "$ROOT/scripts/generate-source-manifest.sh" "$TROOT/tree" > "$TROOT/generate.log"
 (
   cd "$TROOT/tree"

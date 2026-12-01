@@ -10,13 +10,13 @@
 Store, organise, access and share your files from anywhere you choose — with your data staying on storage you control.
 
 <p>
-  <a href="https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/vaidantkukreja0934/dumpbox?label=release&color=blue" alt="Latest release"></a>
+  <a href="https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/vaidantkukreja0934/dumpbox?label=release&color=blue" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/vaidantkukreja0934/dumpbox?label=license" alt="MIT License"></a>
   <a href="https://github.com/vaidantkukreja0934/dumpbox/stargazers"><img src="https://img.shields.io/github/stars/vaidantkukreja0934/dumpbox?style=flat&label=stars" alt="GitHub stars"></a>
 </p>
 
 <p>
-  <a href="https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0">⬇️ Download dumpbox</a>
+  <a href="https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.0">⬇️ Download dumpbox</a>
   &nbsp; · &nbsp;
   <a href="docs/INDEX.md">📚 Read the guides</a>
   &nbsp; · &nbsp;
@@ -154,7 +154,7 @@ One server holds your data. Your browser and desktop app connect to that same se
 
 ## 🚀 Get started
 
-The supported 1.0.0 server installation is a guided Docker Compose bundle for **Linux x86_64**.
+The supported 1.1.0 server installation is a guided Docker Compose bundle for **Linux x86_64**.
 
 **You'll need:**
 - Linux x86_64
@@ -164,8 +164,8 @@ The supported 1.0.0 server installation is a guided Docker Compose bundle for **
 
 **Install in a few steps:**
 
-1. Open the [dumpbox 1.0.0 release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.0.0).
-2. Download `dumpbox-server-1.0.0.zip` and `SHA256SUMS`.
+1. Open the [dumpbox 1.1.0 release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.0).
+2. Download `dumpbox-server-1.1.0.zip` and `SHA256SUMS`.
 3. Follow the [server installation guide](docs/SERVER-INSTALL.md) to verify the download and run the guided installer.
 4. Open the local address printed by the installer in a browser on the server machine and create your owner account.
 
@@ -175,7 +175,7 @@ The optional Linux desktop app is published as an AppImage and a Debian `.deb` p
 
 ## 📦 Downloads & platform support
 
-| Package | dumpbox 1.0.0 |
+| Package | dumpbox 1.1.0 |
 | --- | --- |
 | Linux x86_64 server bundle | ✅ Published |
 | Linux x86_64 desktop AppImage | ✅ Published |
@@ -213,6 +213,17 @@ The [documentation index](docs/INDEX.md) contains the complete guides.
 ## 🤝 Contribute
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md) before getting involved.
+
+## 🖼️ Preview and format support
+
+The web interface provides in-app previews: images (JPEG, PNG, GIF, WebP, BMP,
+TIFF, SVG, HEIC/HEIF, AVIF, ICO), PDFs (built-in PDF.js viewer with page
+navigation, zoom, fit-width and download — rendered inside DumpBox, no external
+service), video (MP4, WebM, MOV and more where the browser has a codec) and audio
+(MP3, WAV, FLAC, OGG, Opus, M4A, AAC and more). Other formats (documents,
+archives, unknown binaries) are offered as downloads. PDFs open in-app for both
+private files and public share links; uploaded PDFs and images are detected from
+their actual file content even when clients report `application/octet-stream`.
 
 ## 📄 Licence
 

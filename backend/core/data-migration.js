@@ -911,7 +911,7 @@ class DataMigrationEngine {
 
   _applyItem(job, item) {
     const dstPath = path.join(this.activeRoot, item.dstRel);
-    ownership.ensureUserSubtree(this.activeRoot, item.user, { lockRoots: true });
+    ownership.ensureUserSubtree(this.activeRoot, item.user);
     fs.mkdirSync(path.dirname(dstPath), { recursive: true });
 
     if (item.state === 'staged') {

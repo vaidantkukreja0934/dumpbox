@@ -20,7 +20,7 @@ done
 DATA_DIR=$(sed -n 's/^DUMPBOX_DATA_DIR=//p' "$ENV_FILE" | head -1)
 STORAGE_DIR=$(sed -n 's/^DUMPBOX_STORAGE_DIR=//p' "$ENV_FILE" | head -1)
 IMAGE=$(sed -n 's/^DUMPBOX_SERVER_IMAGE=//p' "$ENV_FILE" | head -1)
-IMAGE=${IMAGE:-dumpbox/server:1.0.0}
+IMAGE=${IMAGE:-dumpbox/server:1.1.0}
 
 echo "Stopping and removing dumpbox server containers (including public-drop and receiver)..."
 # Explicitly enable every optional profile so `down` cannot leave a profile-only

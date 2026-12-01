@@ -123,9 +123,10 @@ test('1 multi-user + nested/empty dirs + cutover', () => {
       const st = fs.statSync(dest);
       assert.ok(st.isFile());
       const ownerDir = path.join(f.activeRoot, `u${row.user_id}`);
-      // 0500 on the owner subtree is the SMB virtual-root guard (no write on
-      // the parent, so DUMP/FILES cannot be renamed or removed by SMB).
-      assert.equal(fs.statSync(ownerDir).mode & 0o777, 0o500, 'owner subtree locked 0500 by SMB root guard');
+      // The owner subtree root stays writable: SMB clients derive a share's
+      // maximal access from the share root, so a read-only root would be
+      // reported as a read-only share (iPadOS Files then mounts it read-only).
+      assert.equal(fs.statSync(ownerDir).mode & 0o777, 0o700, 'owner subtree stays writable 0700');
       assert.equal(shaOf(fs.readFileSync(dest)), row.sha);
       const ino = f.engine.inodes.getInodeByFileId(row.id);
       assert.ok(ino, 'inode bound');

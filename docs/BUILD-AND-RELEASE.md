@@ -1,6 +1,6 @@
 # Build and release
 
-This page describes how the DumpBox 1.0.0 artefacts are produced. It is a
+This page describes how the DumpBox 1.1.0 artefacts are produced. It is a
 maintainer guide, not a user installation guide.
 
 > Nothing in this document publishes anything. Building creates local files
@@ -14,11 +14,11 @@ maintainer guide, not a user installation guide.
 | --- | --- |
 | Repository | `dumpbox` |
 | Product | DumpBox |
-| Version | `1.0.0` |
-| Git tag | `v1.0.0` |
-| Server archive | `dumpbox-server-1.0.0.zip` |
-| Debian package | `dumpbox-client_1.0.0_amd64.deb` |
-| AppImage | `DumpBox-1.0.0-x86_64.AppImage` |
+| Version | `1.1.0` |
+| Git tag | `v1.1.0` |
+| Server archive | `dumpbox-server-1.1.0.zip` |
+| Debian package | `dumpbox-client_1.1.0_amd64.deb` |
+| AppImage | `DumpBox-1.1.0-x86_64.AppImage` |
 | Checksums | `release/SHA256SUMS` |
 | Release notes | `RELEASE-NOTES.md` |
 
@@ -74,7 +74,7 @@ bash deploy/server/build-server-zip.sh
 ```
 
 The script copies only explicit source paths into a staging directory and
-writes `release/dumpbox-server-1.0.0.zip`. It refuses to overwrite an existing
+writes `release/dumpbox-server-1.1.0.zip`. It refuses to overwrite an existing
 ZIP or `release/SHA256SUMS`, so remove the old files deliberately if you are
 rebuilding. The combined `SHA256SUMS` is generated later at release freeze time
 (Section 4).
@@ -116,9 +116,9 @@ copy the two files to `release/` using the exact public names above:
 
 ```sh
 cp native/src-tauri/target/release/bundle/appimage/*.AppImage \
-   release/DumpBox-1.0.0-x86_64.AppImage
+   release/DumpBox-1.1.0-x86_64.AppImage
 cp native/src-tauri/target/release/bundle/deb/*.deb \
-   release/dumpbox-client_1.0.0_amd64.deb
+   release/dumpbox-client_1.1.0_amd64.deb
 ```
 
 The AppImage is the primary client download. The `.deb` is an additional
@@ -147,9 +147,9 @@ To regenerate after replacing an artefact:
 
 ```sh
 cd release
-sha256sum DumpBox-1.0.0-x86_64.AppImage \
-          dumpbox-client_1.0.0_amd64.deb \
-          dumpbox-server-1.0.0.zip > SHA256SUMS
+sha256sum DumpBox-1.1.0-x86_64.AppImage \
+          dumpbox-client_1.1.0_amd64.deb \
+          dumpbox-server-1.1.0.zip > SHA256SUMS
 sha256sum -c SHA256SUMS
 ```
 
@@ -196,17 +196,17 @@ bash scripts/test-isolated.sh
 bash scripts/test-privacy-gates.sh
 bash scripts/test-source-manifest.sh
 (cd release && sha256sum -c SHA256SUMS)
-unzip -t release/dumpbox-server-1.0.0.zip
+unzip -t release/dumpbox-server-1.1.0.zip
 ```
 
 Also inspect, do not just trust the tests:
 
-- `unzip -l release/dumpbox-server-1.0.0.zip` — no `.env`, database, private
+- `unzip -l release/dumpbox-server-1.1.0.zip` — no `.env`, database, private
   report, `node_modules` or home-directory paths.
-- `dpkg-deb -I release/dumpbox-client_1.0.0_amd64.deb` and
+- `dpkg-deb -I release/dumpbox-client_1.1.0_amd64.deb` and
   `dpkg-deb -c ...` — correct package name, version, architecture, icon,
   desktop entry and licence files.
-- `./release/DumpBox-1.0.0-x86_64.AppImage --appimage-extract` — the payload
+- `./release/DumpBox-1.1.0-x86_64.AppImage --appimage-extract` — the payload
   contains the client and the webview asset, and no server files.
 
 ## Reproducibility
@@ -215,7 +215,7 @@ The build is lockfile-pinned but **not byte-for-byte reproducible**. Tauri and
 AppImage tooling embed timestamps and build paths. A second build on another
 machine can produce different bytes with the same behaviour.
 
-What is verified for 1.0.0:
+What is verified for 1.1.0:
 
 - `package-lock.json`, `frontend/package-lock.json`,
   `native/package-lock.json` and `native/src-tauri/Cargo.lock` are committed.

@@ -6,17 +6,39 @@ ENV_FILE="$DIR/.env"
 COMPOSE_FILE="$DIR/docker-compose.yml"
 [ -f "$ENV_FILE" ] || { echo "ERROR: run install.sh first." >&2; exit 1; }
 
+DEFAULT_IMAGE=dumpbox/server:1.1.0
+LEGACY_IMAGE=dumpbox/server:1.0.0
 PROJECT=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$ENV_FILE" | head -1)
 PROJECT=${PROJECT:-dumpbox-server}
 IMAGE=$(sed -n 's/^DUMPBOX_SERVER_IMAGE=//p' "$ENV_FILE" | head -1)
-IMAGE=${IMAGE:-dumpbox/server:1.0.0}
-case "$IMAGE" in
+# The image currently deployed (its name supplies the rollback tag).
+ACTIVE=${IMAGE:-${DEFAULT_IMAGE%:*}}
+case "$ACTIVE" in
   *:*) : ;;
-  *) echo "ERROR: DUMPBOX_SERVER_IMAGE must include a tag so the previous image can be retained: $IMAGE" >&2; exit 1 ;;
+  *) echo "ERROR: DUMPBOX_SERVER_IMAGE must include a tag so the previous image can be retained: $ACTIVE" >&2; exit 1 ;;
 esac
-PREVIOUS_IMAGE="${IMAGE%:*}:previous"
+PREVIOUS_IMAGE="${ACTIVE%:*}:previous"
+# Upgrade target: installations that never pinned an image, or that still carry
+# the v1.0.0 default tag, move to the new release tag. A custom pinned image is
+# honoured unchanged.
+TARGET=$IMAGE
+MIGRATE_TAG=0
+if [ -z "$IMAGE" ] || [ "$IMAGE" = "$LEGACY_IMAGE" ]; then
+  TARGET=$DEFAULT_IMAGE
+  MIGRATE_TAG=1
+fi
 
 compose() { docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "$@"; }
+
+set_env_value() {
+  # Replace or append KEY=VALUE in .env; only the target line changes.
+  key=$1 value=$2
+  if grep -q "^${key}=" "$ENV_FILE"; then
+    sed -i "s|^${key}=.*|${key}=${value}|" "$ENV_FILE"
+  else
+    printf '%s=%s\n' "$key" "$value" >> "$ENV_FILE"
+  fi
+}
 
 wait_healthy() {
   label=$1
@@ -36,7 +58,7 @@ wait_healthy() {
 
 diagnose() {
   echo "--- upgrade failure diagnostics ---" >&2
-  echo "Active image: $IMAGE   Previous image: $PREVIOUS_IMAGE" >&2
+  echo "Active image: $ACTIVE   Target image: $TARGET   Previous image: $PREVIOUS_IMAGE" >&2
   docker inspect --format '{{.State.Health.Status}}' "${PROJECT}-server" 2>/dev/null || echo "container state unavailable" >&2
   compose logs --tail 50 server >&2 2>/dev/null || echo "container logs unavailable" >&2
   echo "--- end diagnostics ---" >&2
@@ -50,14 +72,20 @@ ARCHIVE=$(find "$BACKUP_DIR" -maxdepth 1 -name 'dumpbox-server-backup-*.tar.gz' 
 
 echo "Step 2/4: preserving the currently deployed image for rollback..."
 HAD_PREVIOUS=0
-if docker image inspect "$IMAGE" >/dev/null 2>&1; then
-  docker tag "$IMAGE" "$PREVIOUS_IMAGE"
+if docker image inspect "$ACTIVE" >/dev/null 2>&1; then
+  docker tag "$ACTIVE" "$PREVIOUS_IMAGE"
   HAD_PREVIOUS=1
 else
   echo "WARNING: no currently deployed image was found; image-based rollback will be unavailable." >&2
 fi
 
-echo "Step 3/4: rebuilding the pinned image with the current source..."
+echo "Step 3/4: deploying the $TARGET image with the current source..."
+# A legacy v1.0.0 default tag is migrated to the new release tag before the
+# Compose build so the new image is tagged as the release it represents. If the
+# upgrade fails, the original tag is restored below.
+if [ "$MIGRATE_TAG" -eq 1 ]; then
+  set_env_value DUMPBOX_SERVER_IMAGE "$TARGET"
+fi
 upgrade_failed=0
 if ! compose build server || ! compose up -d server; then
   echo "ERROR: the new image could not be built or started." >&2
@@ -79,7 +107,7 @@ rollback_failed=0
 # it stays as the only recoverable copy even if the rest of the rollback fails.
 if [ "$HAD_PREVIOUS" -eq 1 ]; then
   if docker image inspect "$PREVIOUS_IMAGE" >/dev/null 2>&1; then
-    docker tag "$PREVIOUS_IMAGE" "$IMAGE" || rollback_failed=1
+    docker tag "$PREVIOUS_IMAGE" "$ACTIVE" || rollback_failed=1
   else
     echo "ERROR: previous image $PREVIOUS_IMAGE is missing; cannot restore the active image." >&2
     rollback_failed=1
@@ -87,6 +115,15 @@ if [ "$HAD_PREVIOUS" -eq 1 ]; then
 else
   echo "ERROR: no prior image was available to restore." >&2
   rollback_failed=1
+fi
+
+# Restore the original image tag in .env when this upgrade was migrating tags.
+if [ "$MIGRATE_TAG" -eq 1 ]; then
+  if [ -n "$IMAGE" ]; then
+    set_env_value DUMPBOX_SERVER_IMAGE "$IMAGE"
+  else
+    sed -i '/^DUMPBOX_SERVER_IMAGE=/d' "$ENV_FILE"
+  fi
 fi
 
 if ! "$DIR/restore.sh" --archive "$ARCHIVE" --replace; then

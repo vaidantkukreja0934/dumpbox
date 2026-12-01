@@ -15,7 +15,7 @@ The upgrade script:
 
 1. makes a backup first;
 2. tags the previous container image so it can be restored;
-3. rebuilds and deploys the new version;
+3. rebuilds and deploys the new version (a v1.0.0 installation is moved to the v1.1.0 image tag automatically; a pinned custom image is left unchanged);
 4. waits for a health check;
 5. **automatically restores from the backup if health fails**.
 
@@ -30,7 +30,7 @@ There is no automatic updater and no update channel. Download the newer `.deb`
 and install it over the existing package:
 
 ```sh
-sudo apt install ./dumpbox-client_1.0.0_amd64.deb
+sudo apt install ./dumpbox-client_1.1.0_amd64.deb
 ```
 
 Your server address and login are stored in your user settings, not in the

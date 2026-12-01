@@ -84,7 +84,7 @@ if [ "$RESUME" -eq 0 ]; then
     STORAGE_DIR=${DUMPBOX_STORAGE_DIR:-$HOME/dumpbox-server-storage}
   fi
 
-  IMAGE=${DUMPBOX_SERVER_IMAGE:-dumpbox/server:1.0.0}
+  IMAGE=${DUMPBOX_SERVER_IMAGE:-dumpbox/server:1.1.0}
   HTTP_PORT=${DUMPBOX_HTTP_PORT:-3070}
   COOKIE_SECURE=${DUMPBOX_COOKIE_SECURE:-0}
   if [ "$COOKIE_SECURE" != 0 ] && [ "$COOKIE_SECURE" != 1 ]; then

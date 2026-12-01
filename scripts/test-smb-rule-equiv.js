@@ -55,10 +55,9 @@ assert.equal(one.error, undefined);
 assert.ok(one.text.includes('[dumpbox-alice]'), 'share block for alice');
 assert.ok(one.text.includes('path = ' + path.join(ACTIVE, 'u1')), 'alice share path = ACTIVE/u1');
 assert.ok(/valid users = alice\b/.test(one.text), 'valid users = alice only');
-const primaryBlock = one.text.split('[dumpbox-files-alice]')[0];
+const primaryBlock = one.text;
 assert.equal((primaryBlock.match(/valid users =/g) || []).length, 1, 'exactly one valid-users line in primary share');
-assert.ok(one.text.includes('[dumpbox-files-alice]'), 'fresh alias share present');
-assert.ok(/\[dumpbox-files-alice\][^[]*valid users = alice\b/.test(one.text), 'alias share keeps the same valid user');
+assert.doesNotMatch(one.text, /\[dumpbox-files-/, 'no legacy alias shares are generated');
 assert.ok(!one.text.includes('bob'), 'bob not referenced');
 
 // --- 2. two users never cross --------------------------------------------

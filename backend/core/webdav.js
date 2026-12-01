@@ -21,9 +21,10 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
   const { createManagedFileStore } = require('./managed-file-store');
   const { sendManagedFile, activeContentCspForMime } = require('./managed-file-http');
   const { createFileLifecycle } = require('./file-lifecycle');
-  const { ensurePhysicalFolderTree, pruneEmptyMirrorDirs } = require('./storage-ownership');
+  const { ensurePhysicalFolderTree, pruneEmptyMirrorDirs, removePhysicalFolderTree } = require('./storage-ownership');
   const vr = require('./virtual-roots');
   const { assertUserQuota, reserveUserQuota, consumeQuotaReservation, releaseQuotaReservation } = require('./quota');
+  const { inferFileMimeSync } = require('./mime-infer');
   const managedFiles = createManagedFileStore({ activeRoot: ACTIVE, trashRoot: TRASH });
   const fileLifecycle = createFileLifecycle({ db, managedFiles, activeRoot: ACTIVE, trashRoot: TRASH, audit, dumpFolder: dbModule.DUMP_FOLDER });
   if (typeof lockTokenKey !== 'string' || lockTokenKey.length < 32) {
@@ -498,9 +499,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
     const source = db.prepare('SELECT id,path FROM folders WHERE user_id=? AND path=?').get(userId, sourcePath);
     if (!source) return false;
     if (sourcePath === destinationPath) return true;
-    if (!destinationPath || destinationPath.startsWith(sourcePath + '/') ||
-        sourcePath === dbModule.DUMP_FOLDER || sourcePath.startsWith(dbModule.DUMP_FOLDER + '/') ||
-        destinationPath === dbModule.DUMP_FOLDER || destinationPath.startsWith(dbModule.DUMP_FOLDER + '/')) {
+    if (!destinationPath || destinationPath.startsWith(sourcePath + '/')) {
       throw Object.assign(new Error('Invalid WebDAV folder move destination'), { status: 409 });
     }
     const parent = destinationPath.includes('/') ? destinationPath.slice(0, destinationPath.lastIndexOf('/')) : '';
@@ -558,9 +557,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
   function copyFolderTree(sourcePath, destinationPath, userId, depthZero = false, tokens = [], replacement = null, req = null, overwriteTarget = null) {
     const source = db.prepare('SELECT id,path FROM folders WHERE user_id=? AND path=?').get(userId, sourcePath);
     if (!source) return false;
-    if (!destinationPath || destinationPath.startsWith(sourcePath + '/') ||
-        sourcePath === dbModule.DUMP_FOLDER || sourcePath.startsWith(dbModule.DUMP_FOLDER + '/') ||
-        destinationPath === dbModule.DUMP_FOLDER || destinationPath.startsWith(dbModule.DUMP_FOLDER + '/')) {
+    if (!destinationPath || destinationPath.startsWith(sourcePath + '/')) {
       throw Object.assign(new Error('Invalid WebDAV folder copy destination'), { status: 409 });
     }
     const parent = destinationPath.includes('/') ? destinationPath.slice(0, destinationPath.lastIndexOf('/')) : '';
@@ -762,8 +759,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
       if (!exists) {
         const parent = folder.includes('/') ? folder.slice(0, folder.lastIndexOf('/')) : '';
         const name = folder.split('/').pop();
-        if (!name || name === dbModule.DUMP_FOLDER || parent === dbModule.DUMP_FOLDER ||
-            parent.startsWith(dbModule.DUMP_FOLDER + '/') || !findFolder(parent, userId)) {
+        if (!name || !findFolder(parent, userId)) {
           throw Object.assign(new Error('Lock-null resource parent does not exist'), { status: 409 });
         }
       }
@@ -850,7 +846,9 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
   }
 
   function deleteCollection(folder, folderRow, userId, req, tokens) {
-    if (!folder || folder === dbModule.DUMP_FOLDER || folder.startsWith(`${dbModule.DUMP_FOLDER}/`)) {
+    // Only the virtual root (@dump) itself is protected; its descendants are
+    // normal user-manageable collections and go through the Trash lifecycle.
+    if (!folder || folder === dbModule.DUMP_FOLDER) {
       throw Object.assign(new Error('This collection cannot be deleted through WebDAV'), { status: 403 });
     }
     if (typeof audit?.record !== 'function') {
@@ -934,7 +932,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
       }).immediate();
       // The ZIP/DB tree no longer knows this folder; remove its physical
       // mirror so the reconciler does not re-create the deleted row.
-      pruneEmptyMirrorDirs(ACTIVE, userId, folder);
+      removePhysicalFolderTree(ACTIVE, userId, folder);
       req.webdavAuditHandled = true;
     } catch (error) {
       for (const fileId of movedToTrash.reverse()) {
@@ -1053,6 +1051,14 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
     });
 
     r.all('/{*path}', async (req, res) => {
+      // Canonical collection URL: redirect plain GET/HEAD on the bare
+      // "/webdav" mount (no trailing slash) to the trailing-slash form so
+      // clients keep one canonical root. WebDAV methods keep working on both
+      // forms; only simple browser-style requests get the redirect.
+      if (req.path === '/' && req.originalUrl && /\/webdav$/.test(req.originalUrl) &&
+          (req.method === 'GET' || req.method === 'HEAD')) {
+        return res.redirect(308, req.originalUrl.replace(/webdav$/, 'webdav/'));
+      }
       let folder;
       let publicFolder;
       try {
@@ -1195,8 +1201,9 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
 
         if (method === 'PUT') {
           markAudit(req, 'webdav.put', 'file', row?.id ?? null);
-          if (!name || name === dbModule.DUMP_FOLDER ||
-              parent.startsWith(dbModule.DUMP_FOLDER + '/')) {
+          // The @dump virtual root is protected by the root guard; descendants
+          // (including direct files under DUMP) are user-manageable.
+          if (!name) {
             return res.status(409).end();
           }
 
@@ -1265,7 +1272,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
                   managedFiles.ensureRowParent(newRow);
                   return managedFiles.ownerPath(newRow, 'active');
                 })();
-            const mime = req.headers['content-type'] || 'application/octet-stream';
+            const mime = inferFileMimeSync(temp, { declaredMime: req.headers['content-type'], name });
 
             if (existing) {
               if (!fs.existsSync(destination)) {
@@ -1364,8 +1371,9 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
         }
 
         if (method === 'MKCOL') {
-          if (!folder || folder === dbModule.DUMP_FOLDER ||
-              folder.startsWith(dbModule.DUMP_FOLDER + '/')) {
+          // The virtual root itself is already rejected by the mutating-method
+          // root guard above; its descendants are normal user collections.
+          if (!folder) {
             return res.status(409).end();
           }
           if (!findFolder(parent, uid)) return res.status(409).end();
@@ -1439,7 +1447,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
           if (isDirectory) {
             const sourceFolderRow = db.prepare('SELECT id FROM folders WHERE user_id=? AND path=?').get(uid, folder);
             markAudit(req, `webdav.${method.toLowerCase()}`, 'folder', sourceFolderRow?.id ?? null);
-            if (!folder || folder === dbModule.DUMP_FOLDER || folder.startsWith(dbModule.DUMP_FOLDER + '/')) return res.status(409).end();
+            if (!folder) return res.status(409).end();
             if (method === 'COPY' && !['infinity', '0', undefined].includes(req.headers.depth)) return res.status(400).end();
             const destinationHeader = req.headers.destination;
             if (!destinationHeader) return res.status(400).end();
@@ -1450,11 +1458,11 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
             let destinationPath;
             try { destinationPath = destinationPathFromUrl(destinationUrl); }
             catch { return res.status(400).end(); }
+            destinationPath = vr.toLogical(destinationPath);
             if (vr.isRootPath(destinationPath)) return res.status(403).end();
             const destinationName = destinationPath.split('/').pop();
             const destinationParent = destinationPath.includes('/') ? destinationPath.slice(0, destinationPath.lastIndexOf('/')) : '';
-            if (!destinationName || destinationName === dbModule.DUMP_FOLDER || !findFolder(destinationParent, uid) ||
-                destinationParent === dbModule.DUMP_FOLDER || destinationParent.startsWith(dbModule.DUMP_FOLDER + '/')) return res.status(409).end();
+            if (!destinationName || !findFolder(destinationParent, uid)) return res.status(409).end();
             assertUnlocked(uid, [destinationPath], lockTokens);
             if (destinationPath === folder) return res.status(method === 'MOVE' ? 204 : 403).end();
             if (destinationPath.startsWith(folder + '/') || folder.startsWith(destinationPath + '/')) return res.status(409).end();
@@ -1509,17 +1517,14 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
           let destPath;
           try { destPath = destinationPathFromUrl(destinationUrl); }
           catch { return res.status(400).end(); }
+          destPath = vr.toLogical(destPath);
           if (vr.isRootPath(destPath)) return res.status(403).end();
 
           const destName = destPath.split('/').pop();
           const destFolder = destPath.includes('/')
             ? destPath.slice(0, destPath.lastIndexOf('/')) : '';
 
-          if (!destName || destName === dbModule.DUMP_FOLDER ||
-              !findFolder(destFolder, uid)) return res.status(409).end();
-          if (destFolder.startsWith(dbModule.DUMP_FOLDER + '/')) {
-            return res.status(409).end();
-          }
+          if (!destName || !findFolder(destFolder, uid)) return res.status(409).end();
           assertUnlocked(uid, method === 'MOVE' ? [folder, destPath] : [destPath], lockTokens);
           if (findFolder(destPath, uid)) return res.status(409).end();
 

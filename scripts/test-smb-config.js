@@ -121,15 +121,10 @@ assert.ok(shared.text.includes('recycle:repository = /tmp/dumpbox-storage/.recyc
   assert.equal(appleShared.error, undefined);
   const text = appleShared.text;
   assert.ok(text.includes('vfs objects = streams_xattr recycle'), `Apple streams_xattr + recycle chain emitted; got: ${text.split('\n').filter(line => line.includes('vfs objects')).join(' | ')}`);
-  assert.ok(text.includes('[dumpbox-files-alice]'), 'fresh client share name for alice');
-  assert.ok(text.includes('[dumpbox-files-bob]'), 'fresh client share name for bob');
-  const lines = text.split('\n');
-  const aliasStart = lines.indexOf('[dumpbox-files-alice]');
-  const next = lines.findIndex((line, i) => i > aliasStart && /^\[/.test(line));
-  const aliasBlock = lines.slice(aliasStart, next === -1 ? undefined : next).join('\n');
-  assert.ok(aliasBlock.includes('path = /tmp/dumpbox-storage/u1'), 'alias share maps to the same u1 root');
-  assert.ok(aliasBlock.includes('read only = no'), 'alias share is writable');
-  assert.ok(aliasBlock.includes('valid users = alice'), 'alias share keeps authentication');
+  // One share per account: no legacy alias shares are generated.
+  assert.ok(text.includes('[dumpbox-alice]'), 'primary client share for alice');
+  assert.ok(text.includes('[dumpbox-bob]'), 'primary client share for bob');
+  assert.doesNotMatch(text, /\[dumpbox-files-/, 'no alias shares are generated');
   fs.unlinkSync(streamsProbe);
   delete process.env.DUMPBOX_TEST_VFS_STREAMS_XATTR_PATH;
 }

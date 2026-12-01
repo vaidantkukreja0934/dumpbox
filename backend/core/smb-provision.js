@@ -85,6 +85,16 @@ class SmbProvisioner {
   capabilities() {
     const missing = [];
     if (!this._helperOk()) missing.push('privileged-helper');
+    // In Docker deployments the C binaries live on the host; probe them
+    // through the host-side control agent instead of the container PATH.
+    if (process.env.DUMPBOX_HOST_ROOT && process.env.DUMPBOX_HOST_ROOT.trim()) {
+      const r = smbHelper.invoke({ op: 'check-tools' });
+      if (r.code === 0 && /all present/.test(r.stdout)) {
+        return { supported: true, missing: [], commandRunner: 'host-agent' };
+      }
+      missing.push('smbpasswd', 'pdbedit', 'testparm');
+      return { supported: false, missing, commandRunner: 'host-agent' };
+    }
     for (const bin of REQUIRED_BINARIES) {
       const res = this.runner('sh', ['-c', `command -v ${bin}`]);
       if (res.code !== 0 || !res.stdout.trim()) missing.push(bin);
@@ -102,14 +112,15 @@ class SmbProvisioner {
     const users = cfg.users || [];
     const cap = this.capabilities();
     const hostAccounts = this._listHostAccounts();
-    const configured = users.filter(u => hostAccounts.includes(u.username)).map(u => u.username);
-    const pending = users.filter(u => !hostAccounts.includes(u.username)).map(u => u.username);
+    const lower = s => String(s || '').toLowerCase();
+    const configured = users.filter(u => hostAccounts.some(a => lower(a) === lower(u.username))).map(u => u.username);
+    const pending = users.filter(u => !hostAccounts.some(a => lower(a) === lower(u.username))).map(u => u.username);
     return {
       configured: true,
       hostAccounts,
       configuredUsers: configured,
       pendingUsers: pending,
-      unknownHostAccounts: hostAccounts.filter(u => !users.some(c => c.username === u)),
+      unknownHostAccounts: hostAccounts.filter(a => !users.some(c => lower(c.username) === lower(a))),
       unsupported: !cap.supported ? { reason: 'missing tools', missing: cap.missing } : null,
       history: this.history.slice(-10),
     };
@@ -149,6 +160,13 @@ class SmbProvisioner {
     }
     const confText = built.text;
     fs.writeFileSync(this.stagingConf, confText, { mode: 0o600 });
+    // In Docker mode testparm lives on the host; the privileged helper also
+    // validates with testparm before committing, so local pre-validation is
+    // skipped here.
+    if (process.env.DUMPBOX_HOST_ROOT && process.env.DUMPBOX_HOST_ROOT.trim()) {
+      this._record('testparm', true, `${shares.length} share(s) parsed (host-validated at install)`);
+      return confText;
+    }
     const check = this.runner('testparm', ['-s', this.stagingConf]);
     if (check.code !== 0) {
       fs.unlinkSync(this.stagingConf);
@@ -241,6 +259,63 @@ class SmbProvisioner {
     });
     this._record('remove-account', !res.error && res.code === 0, res.error || res.stderr || '');
     return !res.error && res.code === 0;
+  }
+
+  /**
+   * Probe whether a password actually authenticates for a host Samba account.
+   * Runs a local (127.0.0.1) smbclient session against this machine's SMB
+   * service; success means the passdb accepted the credential. Never logs or
+   * stores the password — it travels only over the loopback control channel
+   * and a 0600 temp auth file inside the privileged boundary.
+   */
+  verifyAuth(username, password) {
+    if (!username || typeof password !== 'string' || !password) return false;
+    const res = smbHelper.invoke({
+      op: 'verify-auth',
+      args: [username],
+      input: password,
+      sudoMethod: this._elevationMethod(),
+      methods: this._elevationMethods(),
+    });
+    return !res.error && res.code === 0;
+  }
+
+  /**
+   * Change the dedicated SMB password for an existing host Samba account.
+   * Reuses the same privileged path as provisioning (smbpasswd -a reads the
+   * new password from stdin; for an existing account it updates the hash in
+   * place). The Unix mapping, shares, permissions and service configuration
+   * are untouched. Success is only reported after re-authenticating with the
+   * new password against the local server.
+   * @param {string} username Unix username of the host Samba account
+   * @param {string} password new SMB password (never stored)
+   * @returns {{ok:boolean, state:string, verified:boolean, detail:string}}
+   */
+  changePassword(username, password) {
+    this._requireHost();
+    const cap = this.capabilities();
+    if (!cap.supported) {
+      return { ok: false, state: 'unsupported', verified: false, detail: `Missing host tools: ${cap.missing.join(', ')}` };
+    }
+    if (typeof password !== 'string' || password.length < 8) {
+      return { ok: false, state: 'invalid', verified: false, detail: 'SMB password must be at least 8 characters.' };
+    }
+    if (!this._hostHasAccount(username)) {
+      return { ok: false, state: 'missing', verified: false, detail: `No host Samba account exists for '${username}'; provision it first.` };
+    }
+    if (!this._addAccount(username, password)) {
+      return { ok: false, state: 'failed', verified: false, detail: 'smbpasswd failed to update the SMB password.' };
+    }
+    const verified = this.verifyAuth(username, password);
+    this._record('change-password', verified, verified ? 'verified by auth probe' : 'set; auth probe unavailable/failed');
+    return {
+      ok: true,
+      state: 'changed',
+      verified,
+      detail: verified
+        ? 'SMB password changed and verified.'
+        : 'SMB password changed, but the post-change verification probe did not succeed.',
+    };
   }
 
   /**

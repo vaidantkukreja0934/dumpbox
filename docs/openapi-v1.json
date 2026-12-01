@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "dumpbox Client API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "Generated from the documented native v1 route inventory. Operation descriptions identify routes that adapt existing compatibility handlers."
   },
   "servers": [
@@ -3183,6 +3183,136 @@
             "BrowserSession": []
           }
         ]
+      }
+    },
+    "/admin/smb/users/{username}/password": {
+      "post": {
+        "operationId": "post_admin_smb_users_username_password",
+        "summary": "POST /api/v1/admin/smb/users/{username}/password",
+        "description": "Changes the SMB password of a configured SMB user (`{password}` required, 8–200 chars; optional `currentPassword` when verification applies): validates username shape and configuration (`400 INVALID_USERNAME`, `404 SMB_USER_NOT_CONFIGURED`/`NO_SUCH_ACCOUNT`, `400 INVALID_PASSWORD`/`INVALID_CURRENT_PASSWORD`), refuses when host provisioning is disabled (`409 HOST_SMB_DISABLED`), applies via the provisioner and reports `ok` with the `verified` state (`409 SMB_PASSWORD_CHANGE_FAILED` on failure); audit `admin.smb.password.change`",
+        "x-request-response-contract": "Changes the SMB password of a configured SMB user (`{password}` required, 8–200 chars; optional `currentPassword` when verification applies): validates username shape and configuration (`400 INVALID_USERNAME`, `404 SMB_USER_NOT_CONFIGURED`/`NO_SUCH_ACCOUNT`, `400 INVALID_PASSWORD`/`INVALID_CURRENT_PASSWORD`), refuses when host provisioning is disabled (`409 HOST_SMB_DISABLED`), applies via the provisioner and reports `ok` with the `verified` state (`409 SMB_PASSWORD_CHANGE_FAILED` on failure); audit `admin.smb.password.change`",
+        "tags": [
+          "admin"
+        ],
+        "x-authentication": "Administrator",
+        "x-source": "docs/API-V1-PLAN.md",
+        "parameters": [
+          {
+            "name": "username",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response; see the operation contract.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonObject"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required or invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The principal lacks permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found or not owned by the caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The operation conflicts with current resource state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A required service, storage provider, audit write or feature is temporarily unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying, when supplied.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BrowserSession": []
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "Changes the SMB password of a configured SMB user (`{password}` required, 8–200 chars; optional `currentPassword` when verification applies): validates username shape and configuration (`400 INVALID_USERNAME`, `404 SMB_USER_NOT_CONFIGURED`/`NO_SUCH_ACCOUNT`, `400 INVALID_PASSWORD`/`INVALID_CURRENT_PASSWORD`), refuses when host provisioning is disabled (`409 HOST_SMB_DISABLED`), applies via the provisioner and reports `ok` with the `verified` state (`409 SMB_PASSWORD_CHANGE_FAILED` on failure); audit `admin.smb.password.change`",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JsonObject"
+              }
+            }
+          }
+        }
       }
     },
     "/admin/storage/capabilities": {

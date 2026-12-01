@@ -24,15 +24,28 @@ const crypto = require('node:crypto');
 const smbHelper = require('./smb-helper');
 const { placeGlobalInclude } = require('./smb-include');
 
-const HOST_SMB_CONF_DIR = '/etc/samba/smb.conf.d';
+const HOST_SMB_CONF_DIR = hostPath('/etc/samba/smb.conf.d');
 const HOST_SMB_CONF = path.join(HOST_SMB_CONF_DIR, 'dumpbox.conf');
-const HOST_SMB_MAIN_CONF = '/etc/samba/smb.conf';
-const HOST_OS_RELEASE = '/etc/os-release';
+const HOST_SMB_MAIN_CONF = hostPath('/etc/samba/smb.conf');
+const HOST_OS_RELEASE = hostPath('/etc/os-release');
 
 const SMB_DAEMONS = ['/usr/sbin/smbd', '/usr/local/sbin/smbd', '/usr/bin/smbd'];
 
 function envPath(name, fallback) {
   return process.env[name] && process.env[name].trim() ? process.env[name].trim() : fallback;
+}
+
+/** Host root prefix for Docker deployments where host filesystem is mounted. */
+function hostRoot() {
+  const v = process.env.DUMPBOX_HOST_ROOT;
+  return v && v.trim() ? v.trim() : '';
+}
+
+/** Resolve a host path, applying hostRoot prefix when in Docker. */
+function hostPath(p) {
+  const root = hostRoot();
+  if (!root) return p;
+  return path.join(root, p.replace(/^\/+/, ''));
 }
 
 /**
@@ -44,12 +57,22 @@ function envPath(name, fallback) {
 function daemonCandidates() {
   const seam = process.env.DUMPBOX_TEST_SMB_DAEMONS;
   if (seam && seam.trim()) return seam.split(',').map(s => s.trim()).filter(Boolean);
+  const root = hostRoot();
+  if (root) {
+    return SMB_DAEMONS.map(p => path.join(root, p.replace(/^\/+/, '')));
+  }
   return SMB_DAEMONS;
 }
 
 function systemctlPresent() {
   if (process.env.DUMPBOX_TEST_SYSTEMCTL_PRESENT !== undefined) {
     return process.env.DUMPBOX_TEST_SYSTEMCTL_PRESENT === '1';
+  }
+  const root = hostRoot();
+  if (root) {
+    // In Docker, check if host systemd is accessible via mounted /run
+    try { require('node:fs').accessSync(path.join(root, 'run/systemd/system')); return true; } catch {}
+    return true; // assume available when host root is mounted
   }
   return firstExisting(['/usr/bin/systemctl', '/bin/systemctl']) !== null;
 }
@@ -137,12 +160,25 @@ function detect() {
   }
 
   // systemd service state
+  const root = hostRoot();
   let systemdAvailable = systemctlPresent();
   let serviceActive = null;
   let serviceState = null;
   let managerUnavailable = false;
   let managerReason = null;
-  if (systemdAvailable && smbd) {
+  if (root) {
+    // In Docker: check if smbd port 445 is listening (host network shared)
+    try {
+      const { execFileSync } = require('node:child_process');
+      execFileSync('bash', ['-c', 'echo > /dev/tcp/127.0.0.1/445'], { timeout: 3000 });
+      serviceActive = true;
+      serviceState = { load: 'loaded', active: 'active', sub: 'running' };
+    } catch {
+      serviceActive = false;
+      serviceState = { load: 'loaded', active: 'inactive', sub: 'dead' };
+    }
+    systemdAvailable = true;
+  } else if (systemdAvailable && smbd) {
     const r = run('systemctl', ['show', 'smbd', '--property=LoadState', '--property=ActiveState', '--property=SubState', '--no-pager']);
     if (r.code === 0) {
       const vals = {};
@@ -167,11 +203,19 @@ function detect() {
   // Samba config state
   const mainConfExists = exists(mainConfPath);
   const includesDirExists = exists(includesDir);
+  // Match the include line as the host sees it: in Docker the fragment path
+  // is host-root-prefixed (e.g. /host/etc/samba/...), but the file on the
+  // host contains the unprefixed path. Compare both forms.
+  const hRoot = hostRoot();
   const includeLine = `include = ${confPath}`;
+  const includeLineNative = hRoot ? `include = ${confPath.slice(hRoot.length)}` : includeLine;
   let includeLinePresent = false;
   if (mainConfExists) {
     const text = readMaybe(mainConfPath) || '';
-    includeLinePresent = text.split('\n').some(line => line.trim().replace(/\s+/g, ' ') === includeLine.replace(/\s+/g, ' '));
+    includeLinePresent = text.split('\n').some(line => {
+      const norm = line.trim().replace(/\s+/g, ' ');
+      return norm === includeLine.replace(/\s+/g, ' ') || norm === includeLineNative.replace(/\s+/g, ' ');
+    });
   }
   const dumpboxConfPresent = exists(confPath);
   let dumpboxConfMtime = null;
@@ -194,6 +238,7 @@ function detect() {
   const euid = process.getuid ? process.getuid() : null;
   const methods = [];
   if (euid === 0) methods.push('direct');
+  if (process.env.DUMPBOX_HOST_ROOT && process.env.DUMPBOX_HOST_ROOT.trim()) methods.push('direct');
   if (firstExisting(['/usr/bin/pkexec', '/bin/pkexec'])) methods.push('pkexec');
   if (firstExisting(['/usr/bin/sudo', '/bin/sudo'])) methods.push('sudo');
 
@@ -233,7 +278,7 @@ function detect() {
  * @returns {Array<{username: string, exists: boolean}>}
  */
 function accountCheck(usernames) {
-  const passwdPath = envPath('DUMPBOX_TEST_PASSWD_PATH', '/etc/passwd');
+  const passwdPath = envPath('DUMPBOX_TEST_PASSWD_PATH', hostPath('/etc/passwd'));
   const byLower = new Map();
   try {
     const text = fs.readFileSync(passwdPath, 'utf8');
@@ -823,8 +868,18 @@ function serviceControl({ action, sudoMethod, det, runFn } = {}) {
     return { ok: false, error: detail };
   }
   if (action === 'reload') return { ok: true, state: 'reloaded' };
-  const stateRes = run('systemctl', ['is-active', 'smbd']);
-  const state = stateRes.code === 0 ? (stateRes.stdout || '').trim() : 'unknown';
+  const root = process.env.DUMPBOX_HOST_ROOT;
+  let state = 'unknown';
+  if (root && root.trim()) {
+    try {
+      const { execFileSync } = require('node:child_process');
+      execFileSync('bash', ['-c', 'echo > /dev/tcp/127.0.0.1/445'], { timeout: 3000 });
+      state = 'active';
+    } catch { state = 'inactive'; }
+  } else {
+    const stateRes = run('systemctl', ['is-active', 'smbd']);
+    state = stateRes.code === 0 ? (stateRes.stdout || '').trim() : 'unknown';
+  }
   if (state !== 'active') {
     return { ok: false, state, error: `Samba service reported '${state || 'unknown'}' after ${action}; expected 'active'.` };
   }
@@ -843,6 +898,7 @@ module.exports = {
   writeJournal,
   parseScriptOut,
   accountCheck,
+  hostPath,
   probePassdb,
   networkSummary,
   deploymentEvidence,

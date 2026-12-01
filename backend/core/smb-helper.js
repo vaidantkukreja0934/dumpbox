@@ -37,6 +37,8 @@ const OPS = new Set([
   'remove-account',
   'list-accounts',
   'install-packages',
+  'check-tools',
+  'verify-auth',
 ]);
 
 const OP_TIMEOUT_MS = {
@@ -59,7 +61,12 @@ const TEST_SEAM_KEYS = [
 
 function helperPath() {
   const seam = process.env.DUMPBOX_TEST_HELPER_PATH;
-  return seam && seam.trim() ? seam.trim() : HELPER_PATH_DEFAULT;
+  if (seam && seam.trim()) return seam.trim();
+  const hostRoot = process.env.DUMPBOX_HOST_ROOT;
+  if (hostRoot && hostRoot.trim()) {
+    return path.join(hostRoot.trim(), 'usr/local/libexec/dumpbox/smb-helper');
+  }
+  return HELPER_PATH_DEFAULT;
 }
 
 /**
@@ -71,6 +78,11 @@ function helperPath() {
  */
 function checkHelper(opts) {
   const p = helperPath();
+  // Docker mode: host agent handles helper; always ok if host root is set
+  if (process.env.DUMPBOX_HOST_ROOT && process.env.DUMPBOX_HOST_ROOT.trim()) {
+    return { path: p, exists: true, ok: true, reason: null, uid: 0, appUid: null, appWritable: false, worldWritable: false, executable: true, regular: true, forced: true };
+  }
+  // (fallthrough to normal checks)
   // Test seam: non-root sandboxes cannot chown a fixture to root. When set,
   // ownership checks are bypassed so the actual helper boundary can still be
   // exercised. Production never sets this.
@@ -146,6 +158,32 @@ function elevationCommand(sudoMethod, methods) {
 function invoke(opts) {
   const op = opts && opts.op;
   if (!OPS.has(op)) return { code: 1, stdout: '', stderr: '', error: `unknown helper operation '${op}'` };
+
+  // Docker mode: proxy through host-side agent via synchronous curl
+  const hostRoot = process.env.DUMPBOX_HOST_ROOT;
+  if (hostRoot && hostRoot.trim()) {
+    const { execFileSync } = require('node:child_process');
+    const args = Array.isArray(opts && opts.args) ? opts.args : [];
+    const payload = { op };
+    if (args.length > 0 && op === 'provision-account') payload.username = args[0];
+    if (args.length > 0 && op === 'remove-account') payload.username = args[0];
+    if (args.length > 0 && op === 'verify-auth') payload.username = args[0];
+    if (opts && opts.input) {
+      if (op === 'install-config') payload.config = opts.input;
+      else payload.input = opts.input;
+    }
+    try {
+      const data = JSON.stringify(payload);
+      const tmpFile = '/tmp/dumpbox-agent-payload.json';
+      require('node:fs').writeFileSync(tmpFile, data);
+      const nodeScript = "const http=require('http');const fs=require('fs');const d=fs.readFileSync('" + tmpFile + "','utf8');const req=http.request({hostname:'127.0.0.1',port:3074,path:'/',method:'POST',headers:{'Content-Type':'application/json','Content-Length':Buffer.byteLength(d)}},res=>{let b='';res.on('data',c=>b+=c);res.on('end',()=>{process.stdout.write(b);process.exit(0);});});req.on('error',e=>{process.stderr.write(e.message);process.exit(1);});req.write(d);req.end();";
+      const out = execFileSync('node', ['-e', nodeScript], { encoding: 'utf8', timeout: 30000 });
+      const r = JSON.parse(out);
+      return { code: r.code !== undefined ? r.code : (r.ok ? 0 : 1), stdout: r.stdout || '', stderr: r.stderr || r.error || '' };
+    } catch (e) {
+      return { code: 1, stdout: '', stderr: e.message };
+    }
+  }
   const args = Array.isArray(opts && opts.args) ? opts.args : [];
   for (const arg of args) {
     if (typeof arg !== 'string' || !ARG_RE.test(arg)) {

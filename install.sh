@@ -1,235 +1,209 @@
-#!/usr/bin/env bash
-set -Eeuo pipefail
+#!/bin/sh
+# dumpbox server - beginner-friendly installer for the GitHub server ZIP.
+# Creates configuration and persistent directories, then builds and starts the
+# server container. It never touches an existing dumpbox installation.
+set -eu
 
-APP_DIR="${DUMPBOX_INSTALL_DIR:-$HOME/dumpbox}"
-ARCHIVE="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/dumpbox-project.tar.gz"
-
-if [[ "$APP_DIR" != /* || "$APP_DIR" == *[[:space:]]* ]]; then
-  echo "ERROR: Install directory must be an absolute path without spaces." >&2
-  exit 1
-fi
-
-if [[ -e "$APP_DIR" ]]; then
-  echo "ERROR: Destination already exists; nothing was changed: $APP_DIR" >&2
-  echo "Choose a new empty destination using DUMPBOX_INSTALL_DIR." >&2
-  exit 1
-fi
-
-SERVICE_DIR="$HOME/.config/systemd/user"
-SERVICE_FILE="$SERVICE_DIR/dumpbox.service"
-if [[ "${DUMPBOX_SKIP_SERVICE:-0}" != "1" && ( -e "$SERVICE_FILE" || -L "$SERVICE_FILE" ) ]]; then
-  echo "ERROR: A dumpbox service file already exists: $SERVICE_FILE" >&2
-  echo "Application files were not changed." >&2
-  exit 1
-fi
-
-if [[ ! -f "$ARCHIVE" ]]; then
-  echo "ERROR: Release archive is missing: $ARCHIVE" >&2
-  echo "Build it first with: bash scripts/build-release.sh" >&2
-  exit 1
-fi
-
-NODE_BIN="$(command -v node || true)"
-NPM_BIN="$(command -v npm || true)"
-node_install_hint() {
-  local id
-  id="$(sed -n 's/^ID=//p' /etc/os-release 2>/dev/null | tr -d '"' || true)"
-  case "$id" in
-    debian|ubuntu|linuxmint|pop)
-      echo "  Debian/Ubuntu/Mint: older releases ship Node <20; use the official NodeSource build and then install nodejs:"
-      echo "    curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -"
-      echo "    sudo apt-get install -y nodejs" ;;
-    fedora)
-      echo "  Fedora: sudo dnf install -y nodejs npm" ;;
-    arch|manjaro)
-      echo "  Arch: sudo pacman -S --needed nodejs npm" ;;
-    opensuse*|suse)
-      echo "  openSUSE: sudo zypper install -y nodejs npm" ;;
-    alpine)
-      echo "  Alpine: sudo apk add nodejs npm" ;;
-    *)
-      echo "  See https://nodejs.org for your distribution's current packages." ;;
-  esac
-}
-if [[ -z "$NODE_BIN" || -z "$NPM_BIN" ]]; then
-  echo "ERROR: Node.js and npm are required. Install a supported Node.js release first." >&2
-  node_install_hint >&2
-  exit 1
-fi
-
-if ! "$NODE_BIN" -e '
-const [major, minor] = process.versions.node.split(".").map(Number);
-process.exit(
-  (major === 20 && minor >= 19) || (major >= 22 && (major > 22 || minor >= 12))
-    ? 0 : 1
-)'; then
-  echo "ERROR: dumpbox requires Node.js 20.19+ or 22.12+." >&2
-  echo "Detected: $("$NODE_BIN" --version)" >&2
-  echo "Install a supported Node.js release from your distribution or:" >&2
-  node_install_hint >&2
-  exit 1
-fi
-
-echo "Installing to: $APP_DIR"
-echo "Node.js: $NODE_BIN ($("$NODE_BIN" --version))"
-
-if ! mkdir -- "$APP_DIR"; then
-  echo "ERROR: Could not claim the install directory; nothing was changed: $APP_DIR" >&2
-  exit 1
-fi
-if ! tar -xzf "$ARCHIVE" -C "$APP_DIR" --strip-components=1; then
-  echo "ERROR: Archive extraction failed. Partial files were preserved for inspection: $APP_DIR" >&2
-  exit 1
-fi
-
-cd "$APP_DIR"
-
-if ! "$NPM_BIN" ci --omit=dev; then
-  echo "ERROR: Backend dependency installation failed. Partial files were preserved for inspection: $APP_DIR" >&2
-  exit 1
-fi
-
-if ! "$NPM_BIN" --prefix frontend ci; then
-  echo "ERROR: Frontend dependency installation failed. Partial files were preserved for inspection: $APP_DIR" >&2
-  exit 1
-fi
-
-if ! "$NPM_BIN" --prefix frontend run build; then
-  echo "ERROR: Frontend build failed. Partial files were preserved for inspection: $APP_DIR" >&2
-  exit 1
-fi
-
-# Authorise first initialisation of this fresh installation. The marker lives in
-# the directories the service will actually use. If you relocate data/storage in
-# the systemd unit, set these same variables when running install.sh.
-DATA_DIR="${DUMPBOX_DATA_DIR:-$APP_DIR/data}"
-STORAGE_DIR="${DUMPBOX_STORAGE_DIR:-$APP_DIR/storage}"
-if ! "$NODE_BIN" scripts/mark-fresh-install.js \
-    --data-dir "$DATA_DIR" --storage-dir "$STORAGE_DIR"; then
-  echo "ERROR: Could not create the first-install marker. Partial files were preserved for inspection: $APP_DIR" >&2
-  exit 1
-fi
-
-# Isolated validation mode: do not create or start a systemd service.
-if [[ "${DUMPBOX_SKIP_SERVICE:-0}" == "1" ]]; then
-  echo "Test installation completed without registering a service."
-  echo "Test directory: $APP_DIR"
-  exit 0
-fi
-
-NODE_BIN="$(readlink -f "$NODE_BIN")"
-
-SESSION_SECRET="$("$NODE_BIN" -e \
-  "process.stdout.write(require('crypto').randomBytes(48).toString('base64url'))")"
-
-# Keep the secret out of the unit (systemd unit contents are world-readable by
-# default and are often pasted into diagnostics). The service reads a 0600
-# environment file instead.
-ENV_FILE="$APP_DIR/.env"
 umask 077
-if ! cat > "$ENV_FILE" <<ENV
-# Generated by install.sh — contains a secret. Do not share or commit.
+INSTALL_DIR=$(CDPATH="" cd -- "$(dirname -- "$0")" && pwd)
+ENV_FILE="$INSTALL_DIR/.env"
+COMPOSE_FILE="$INSTALL_DIR/docker-compose.yml"
+MIN_FREE_BYTES=2147483648
+
+fail() { echo "ERROR: $*" >&2; exit 1; }
+
+need_cmd() {
+  command -v "$1" >/dev/null 2>&1 || fail "Missing required command: $1. Install it and re-run install.sh."
+}
+
+os_name() {
+  if [ -r /etc/os-release ]; then
+    . /etc/os-release 2>/dev/null || true
+    printf '%s' "${PRETTY_NAME:-unknown Linux}"
+  else
+    printf '%s' "$(uname -s)"
+  fi
+}
+
+[ "$(uname -s)" = Linux ] || fail "This installer supports Linux only. Detected: $(uname -s). Use a Linux x86_64 host for the dumpbox server."
+
+ARCH=$(uname -m)
+case "$ARCH" in
+  x86_64|amd64) : ;;
+  aarch64|arm64)
+    [ "${DUMPBOX_ALLOW_UNVERIFIED_ARCH:-0}" = 1 ] || fail "Architecture $ARCH is not yet verified for this release. Re-run with DUMPBOX_ALLOW_UNVERIFIED_ARCH=1 only if you accept that limitation."
+    echo "WARNING: $ARCH builds are not yet verified on physical hardware."
+    ;;
+  *) fail "Unsupported architecture: $ARCH. This release supports x86_64 (amd64)." ;;
+esac
+
+echo "dumpbox server installer"
+echo "Detected OS: $(os_name)"
+echo "Architecture: $ARCH"
+echo "No elevated privileges are requested by this script. If a chosen data directory is not writable, choose another path or fix its ownership yourself before re-running."
+
+for cmd in docker openssl tar gzip sha256sum awk sed curl; do need_cmd "$cmd"; done
+docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 is required (docker compose version failed)."
+docker info >/dev/null 2>&1 || fail "The Docker daemon is not reachable. Start Docker and re-run."
+[ -f "$COMPOSE_FILE" ] || fail "Missing $COMPOSE_FILE. Extract the complete server ZIP before installing."
+
+PROJECT_NAME=${COMPOSE_PROJECT_NAME:-dumpbox-server}
+case "$PROJECT_NAME" in
+  *[!a-zA-Z0-9_-]*) fail "COMPOSE_PROJECT_NAME may contain only letters, digits, underscore and dash." ;;
+esac
+
+# A failed or interrupted earlier attempt leaves a generated .env behind. Reuse
+# it instead of blocking all retries, but never adopt a running installation.
+RESUME=0
+if [ -f "$ENV_FILE" ]; then
+  saved_project=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$ENV_FILE" | head -1)
+  saved_project=${saved_project:-dumpbox-server}
+  case "$saved_project" in
+    *[!a-zA-Z0-9_-]*) fail "Existing configuration has an invalid COMPOSE_PROJECT_NAME: $ENV_FILE" ;;
+  esac
+  if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -Fxq "${saved_project}-server"; then
+    fail "An installed dumpbox server was found (container ${saved_project}-server). Use ./upgrade.sh; this installer never changes an existing installation."
+  fi
+  echo "Resuming interrupted installation with existing configuration: $ENV_FILE"
+  RESUME=1
+fi
+
+if [ "$RESUME" -eq 0 ]; then
+  if [ -t 0 ] && [ -z "${DUMPBOX_DATA_DIR:-}" ]; then
+    printf 'Data directory for database/config [%s]: ' "$HOME/dumpbox-server-data"
+    read -r DATA_DIR
+    DATA_DIR=${DATA_DIR:-$HOME/dumpbox-server-data}
+  else
+    DATA_DIR=${DUMPBOX_DATA_DIR:-$HOME/dumpbox-server-data}
+  fi
+  if [ -t 0 ] && [ -z "${DUMPBOX_STORAGE_DIR:-}" ]; then
+    printf 'Storage directory for user files [%s]: ' "$HOME/dumpbox-server-storage"
+    read -r STORAGE_DIR
+    STORAGE_DIR=${STORAGE_DIR:-$HOME/dumpbox-server-storage}
+  else
+    STORAGE_DIR=${DUMPBOX_STORAGE_DIR:-$HOME/dumpbox-server-storage}
+  fi
+
+  IMAGE=${DUMPBOX_SERVER_IMAGE:-dumpbox/server:1.1.0}
+  HTTP_PORT=${DUMPBOX_HTTP_PORT:-3070}
+  COOKIE_SECURE=${DUMPBOX_COOKIE_SECURE:-0}
+  if [ "$COOKIE_SECURE" != 0 ] && [ "$COOKIE_SECURE" != 1 ]; then
+    fail "DUMPBOX_COOKIE_SECURE must be 0 or 1."
+  fi
+  SESSION_SECRET=$(openssl rand -base64 48)
+
+  cat >"$ENV_FILE" <<EOF
+# dumpbox server configuration. Generated by install.sh - contains a secret.
+COMPOSE_PROJECT_NAME=$PROJECT_NAME
+DUMPBOX_SERVER_IMAGE=$IMAGE
+DUMPBOX_DATA_DIR=$DATA_DIR
+DUMPBOX_STORAGE_DIR=$STORAGE_DIR
+DUMPBOX_UID=$(id -u)
+DUMPBOX_GID=$(id -g)
+DUMPBOX_HTTP_PORT=$HTTP_PORT
+DUMPBOX_PUBLIC_DROP_PORT=${DUMPBOX_PUBLIC_DROP_PORT:-3071}
+DUMPBOX_RECEIVER_PORT=${DUMPBOX_RECEIVER_PORT:-3073}
+DUMPBOX_COOKIE_SECURE=$COOKIE_SECURE
 DUMPBOX_SESSION_SECRET=$SESSION_SECRET
-NODE_ENV=production
-${DUMPBOX_DATA_DIR:+DUMPBOX_DATA_DIR=$DUMPBOX_DATA_DIR}
-${DUMPBOX_STORAGE_DIR:+DUMPBOX_STORAGE_DIR=$DUMPBOX_STORAGE_DIR}
-ENV
-then
-  echo "ERROR: Could not write the protected environment file: $ENV_FILE" >&2
-  exit 1
-fi
-chmod 600 "$ENV_FILE"
-
-mkdir -p "$SERVICE_DIR"
-SERVICE_TMP="$(mktemp "$SERVICE_DIR/.dumpbox.service.XXXXXX")"
-if ! cat > "$SERVICE_TMP" <<UNIT
-[Unit]
-Description=dumpbox Personal File Vault
-After=network-online.target
-
-[Service]
-WorkingDirectory=$APP_DIR
-EnvironmentFile=$ENV_FILE
-ExecStart=$NODE_BIN $APP_DIR/backend/server.js
-Restart=on-failure
-RestartSec=3
-
-[Install]
-WantedBy=default.target
-UNIT
-then
-  rm -f -- "$SERVICE_TMP"
-  echo "ERROR: Could not stage the user service file." >&2
-  exit 1
-fi
-chmod 600 "$SERVICE_TMP"
-if ! ln -- "$SERVICE_TMP" "$SERVICE_FILE"; then
-  rm -f -- "$SERVICE_TMP"
-  echo "ERROR: A service file appeared during installation; it was left untouched: $SERVICE_FILE" >&2
-  exit 1
-fi
-rm -- "$SERVICE_TMP"
-
-if ! systemctl --user daemon-reload; then
-  echo "ERROR: Could not reload the user systemd manager. Inspect $SERVICE_FILE and $APP_DIR." >&2
-  echo "No existing service file was overwritten." >&2
-  exit 1
-fi
-
-if [[ "${DUMPBOX_INSTALL_SKIP_START:-0}" == "1" ]]; then
-  if ! systemctl --user enable dumpbox.service; then
-    echo "ERROR: Could not enable the user service. Inspect $SERVICE_FILE." >&2
-    exit 1
-  fi
-  echo
-  echo "Service unit installed and enabled but NOT started (DUMPBOX_INSTALL_SKIP_START=1)."
-  echo "Start it manually with: systemctl --user start dumpbox.service"
+# Build-time network only; runtime containers keep host networking.
+DUMPBOX_BUILD_NETWORK=${DUMPBOX_BUILD_NETWORK:-host}
+EOF
+  chmod 600 "$ENV_FILE"
 else
-  if ! systemctl --user enable --now dumpbox.service; then
-    echo "ERROR: Service activation failed. Inspect $SERVICE_FILE and $APP_DIR." >&2
-    echo "No existing service file was overwritten." >&2
-    exit 1
-  fi
+  DATA_DIR=$(sed -n 's/^DUMPBOX_DATA_DIR=//p' "$ENV_FILE" | head -1)
+  STORAGE_DIR=$(sed -n 's/^DUMPBOX_STORAGE_DIR=//p' "$ENV_FILE" | head -1)
+  HTTP_PORT=$(sed -n 's/^DUMPBOX_HTTP_PORT=//p' "$ENV_FILE" | head -1)
+  HTTP_PORT=${HTTP_PORT:-3070}
+  PROJECT_NAME=$saved_project
 fi
+
+case "$DATA_DIR" in /*) : ;; *) fail "Data directory must be an absolute path: $DATA_DIR" ;; esac
+case "$STORAGE_DIR" in /*) : ;; *) fail "Storage directory must be an absolute path: $STORAGE_DIR" ;; esac
+[ "$DATA_DIR" != "$STORAGE_DIR" ] || fail "Data and storage directories must be different."
+
+for dir in "$DATA_DIR" "$STORAGE_DIR"; do
+  parent=$(dirname -- "$dir")
+  [ -d "$parent" ] || fail "Parent directory does not exist: $parent"
+  available=$(df -PB1 "$parent" | awk 'NR==2 {print $4}')
+  [ "${available:-0}" -ge "$MIN_FREE_BYTES" ] || fail "At least 2 GB of free space is required for $parent (found ${available:-0} bytes)."
+  mkdir -p -- "$dir"
+  [ -w "$dir" ] || fail "Directory is not writable by this user: $dir. Choose a writable path or fix ownership manually."
+done
+
+BUILD_NETWORK=$(sed -n 's/^DUMPBOX_BUILD_NETWORK=//p' "$ENV_FILE" | head -1)
+BUILD_NETWORK=${BUILD_NETWORK:-host}
+case "$BUILD_NETWORK" in
+  host|bridge|none) : ;;
+  *) fail "DUMPBOX_BUILD_NETWORK must be host, bridge or none (found: $BUILD_NETWORK)." ;;
+esac
+
+echo "Validating compose configuration..."
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" config -q || fail "Compose configuration is invalid; see the error above."
+
+echo "Checking access to the npm registry (needed by the image build)..."
+if curl -fsS --max-time 15 -o /dev/null https://registry.npmjs.org/ 2>/dev/null; then
+  echo "Registry reachable."
+else
+  echo "WARNING: could not reach https://registry.npmjs.org/ from this host." >&2
+  echo "The image build needs it. Check DNS/proxy settings, then re-run install.sh." >&2
+fi
+
+echo "Building the pinned server image (build network: $BUILD_NETWORK)..."
+if ! docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" build server; then
+  echo "ERROR: image build failed; the server was not started." >&2
+  echo "This step downloads npm packages; see the build output above for the cause." >&2
+  echo "Configuration ($ENV_FILE) and your directories were preserved." >&2
+  echo "Fix the cause and re-run install.sh to resume without regenerating the secret." >&2
+  exit 1
+fi
+
+echo "Starting the dumpbox server..."
+docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d server
+
+echo "Waiting for the health check..."
+i=0
+while [ "$i" -lt 40 ]; do
+  state=$(docker inspect --format '{{.State.Health.Status}}' "${PROJECT_NAME}-server" 2>/dev/null || echo starting)
+  case "$state" in
+    healthy) echo "Server is healthy."; break ;;
+    unhealthy) fail "Server health check failed. Run: ./doctor.sh" ;;
+  esac
+  i=$((i + 1))
+  sleep 2
+done
+[ "$i" -lt 40 ] || fail "Server did not become healthy in time. Run: ./doctor.sh"
 
 if [[ "${DUMPBOX_INSTALL_SMB:-0}" == "1" ]]; then
   echo
   echo "== Configuring SMB (requires administrator authorisation) =="
-  SETUP="$APP_DIR/scripts/setup-smb.sh"
+  SETUP="$INSTALL_DIR/scripts/setup-smb.sh"
   if [[ ! -f "$SETUP" ]]; then
     echo "ERROR: SMB setup script missing from package: $SETUP" >&2
     exit 1
   fi
   if command -v pkexec >/dev/null 2>&1; then
-    pkexec env "DUMPBOX_NODE_BIN=$NODE_BIN" bash "$SETUP" \
+    pkexec env bash "$SETUP" \
       || { echo "ERROR: SMB setup failed; dumpbox itself is installed and running." >&2; exit 1; }
   elif command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; then
-    sudo -n env "DUMPBOX_NODE_BIN=$NODE_BIN" bash "$SETUP" \
+    sudo -n env bash "$SETUP" \
       || { echo "ERROR: SMB setup failed; dumpbox itself is installed and running." >&2; exit 1; }
   else
     echo "ERROR: no non-interactive elevation available. Enable SMB after installation with:" >&2
-    echo "  sudo env DUMPBOX_NODE_BIN=$NODE_BIN bash $SETUP" >&2
+    echo "  sudo bash $SETUP" >&2
     exit 1
   fi
   echo "SMB shares were generated from existing dumpbox accounts. Set each SMB password in the admin UI."
 else
   echo
-  echo "SMB is optional. To enable it later: sudo bash '$APP_DIR/scripts/setup-smb.sh'"
-fi
-
-if [[ "${DUMPBOX_INSTALL_LINGER:-0}" == "1" ]]; then
-  if loginctl enable-linger "$USER"; then
-    echo "Linger enabled: the dumpbox service will start on boot without a login."
-  else
-    echo "WARNING: could not enable linger with loginctl; the service will start at login." >&2
-  fi
-else
-  echo "Note: the dumpbox user service starts at login. For unattended reboots run:"
-  echo "  loginctl enable-linger \"$USER\""
+  echo "SMB is optional. To enable it later: sudo bash '$INSTALL_DIR/scripts/setup-smb.sh'"
 fi
 
 echo
-echo "dumpbox installed successfully."
-echo "Address: http://127.0.0.1:3070"
-echo "Application: $APP_DIR"
-echo "Storage defaults to the configured application storage directory."
+echo "Installation complete."
+echo "Open the guided first-run setup at: http://127.0.0.1:${HTTP_PORT}/dumpbox/"
+echo "Step 1: choose a username and a strong password on the 'Create your account' screen."
+echo "Step 2: upload a file and confirm it appears in All files."
+echo "Step 3: read docs/SERVER-DISTRIBUTION.md for remote access, backups and optional services."
+echo "Configuration: $ENV_FILE (0600, contains a generated secret - back it up privately)."
+echo "User data: $DATA_DIR and $STORAGE_DIR (kept outside the application directory)."
+echo "Status: ./status.sh    Diagnostics: ./doctor.sh    Backup: ./backup.sh"

@@ -131,7 +131,7 @@ function logicalToSubtreeDir(folder) {
  * subtree. Safe: rejects symlink components and non-directory parents.
  */
 function ensurePhysicalFolderTree(activeRoot, userId, folder) {
-  const userDir = ensureUserSubtree(activeRoot, userId, { lockRoots: true });
+  const userDir = ensureUserSubtree(activeRoot, userId);
   const rel = logicalToSubtreeDir(folder);
   let current = userDir;
   for (const part of String(rel).split('/')) {
@@ -149,6 +149,27 @@ function ensurePhysicalFolderTree(activeRoot, userId, folder) {
     }
     fs.chmodSync(current, 0o700);
   }
+}
+
+/**
+ * Recursively remove a user folder's physical mirror after its logical tree
+ * was deleted. Only removes paths strictly inside the user subtree, refuses
+ * symlink components, and never touches the subtree root itself.
+ */
+function removePhysicalFolderTree(activeRoot, userId, folder) {
+  const userRoot = path.resolve(activeRoot, ownerSegment(userId));
+  const rel = logicalToSubtreeDir(folder);
+  let current = userRoot;
+  for (const part of String(rel).split('/')) {
+    current = path.join(current, part);
+    if (current === userRoot) return;
+    let info;
+    try { info = fs.lstatSync(current); }
+    catch { return; }
+    if (info.isSymbolicLink()) return;
+  }
+  if (current === userRoot || !current.startsWith(userRoot + path.sep)) return;
+  try { fs.rmSync(current, { recursive: true, force: true }); } catch {}
 }
 
 /**
@@ -208,7 +229,7 @@ function relPathForRow(row, area = 'active') {
   return name;
 }
 
-function ensureUserSubtree(activeRoot, userId, { lockRoots = false } = {}) {
+function ensureUserSubtree(activeRoot, userId) {
   const segment = ownerSegment(userId);
   const target = path.join(activeRoot, segment);
   fs.mkdirSync(target, { recursive: true, mode: 0o700 });
@@ -228,12 +249,11 @@ function ensureUserSubtree(activeRoot, userId, { lockRoots = false } = {}) {
     }
     fs.chmodSync(child, 0o700);
   }
-  // 0500 on the ACTIVE subtree parent makes the DUMP/FILES root entries
-  // immutable to SMB (no write on the parent) while leaving child dirs
-  // writable. Only the active share needs this: trash stores files directly
-  // under u<id>/ so a lock there would break Trash writes. Applied last so
-  // first-time creation of the two root children is still possible.
-  if (lockRoots) fs.chmodSync(target, 0o500);
+  // The subtree root stays writable on purpose: SMB clients derive a share's
+  // maximal access from the share root, so a read-only root is reported as a
+  // read-only share (iPadOS Files then mounts it read-only). Entries created
+  // here are relocated into FILES/ by the reconciler.
+  fs.chmodSync(target, 0o700);
   return target;
 }
 
@@ -259,5 +279,6 @@ module.exports = {
   subtreeRel,
   ensureUserSubtree,
   ensurePhysicalFolderTree,
-  pruneEmptyMirrorDirs
+  pruneEmptyMirrorDirs,
+  removePhysicalFolderTree
 };

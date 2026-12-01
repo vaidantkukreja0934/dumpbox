@@ -1,3 +1,10 @@
+dumpbox-client (1.1.0) unstable; urgency=medium
+
+  * Incremental update: in-app PDF preview (PDF.js), nested-folder category
+    tabs, MIME inference, and upgrade compatibility with v1.0.0 servers.
+
+ -- DumpBox contributors <noreply@users.noreply.github.com>  Wed, 02 Dec 2026 00:00:00 +0000
+
 dumpbox-client (1.0.0) unstable; urgency=medium
 
   * Initial public 1.0.0 release.

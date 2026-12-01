@@ -2,6 +2,7 @@
 
 const path = require('node:path');
 const { assertUserQuota, consumeQuotaReservation } = require('./quota');
+const { inferFileMimeSync } = require('./mime-infer');
 
 const DISK_SLACK_BYTES = 64 * 1024 * 1024; // keep this much free after an upload
 
@@ -46,6 +47,12 @@ function commitUploadedFiles({ db, managedFiles, userId, uploads, folder = '', u
   const moved = [];
   try {
     for (const file of uploads) {
+      // Upgrade generic client-supplied MIME types by sniffing the staged file
+      // before it is moved under its permanent name.
+      file.mimetype = inferFileMimeSync(managedFiles.resolve(file.filename, 'active'), {
+        declaredMime: file.mimetype,
+        name: file.originalname
+      });
       let storedName;
       let lastError;
       for (let attempt = 0; attempt < 5; attempt++) {
