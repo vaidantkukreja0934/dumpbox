@@ -173,6 +173,31 @@ while [ "$i" -lt 40 ]; do
 done
 [ "$i" -lt 40 ] || fail "Server did not become healthy in time. Run: ./doctor.sh"
 
+if [[ "${DUMPBOX_INSTALL_SMB:-0}" == "1" ]]; then
+  echo
+  echo "== Configuring SMB (requires administrator authorisation) =="
+  SETUP="$INSTALL_DIR/scripts/setup-smb.sh"
+  if [[ ! -f "$SETUP" ]]; then
+    echo "ERROR: SMB setup script missing from package: $SETUP" >&2
+    exit 1
+  fi
+  if command -v pkexec >/dev/null 2>&1; then
+    pkexec env bash "$SETUP" \
+      || { echo "ERROR: SMB setup failed; dumpbox itself is installed and running." >&2; exit 1; }
+  elif command -v sudo >/dev/null 2>&1 && sudo -n true >/dev/null 2>&1; then
+    sudo -n env bash "$SETUP" \
+      || { echo "ERROR: SMB setup failed; dumpbox itself is installed and running." >&2; exit 1; }
+  else
+    echo "ERROR: no non-interactive elevation available. Enable SMB after installation with:" >&2
+    echo "  sudo bash $SETUP" >&2
+    exit 1
+  fi
+  echo "SMB shares were generated from existing dumpbox accounts. Set each SMB password in the admin UI."
+else
+  echo
+  echo "SMB is optional. To enable it later: sudo bash '$INSTALL_DIR/scripts/setup-smb.sh'"
+fi
+
 echo
 echo "Installation complete."
 echo "Open the guided first-run setup at: http://127.0.0.1:${HTTP_PORT}/dumpbox/"
