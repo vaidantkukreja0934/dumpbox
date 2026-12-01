@@ -41,6 +41,7 @@ encryption at all.
 
 ## Known limitations
 
-At-rest encryption is a documented, accepted limitation of the 1.0.0 release,
-not a hidden defect. Adding it would require key management and migration
-design that does not exist yet. See [Known limitations](KNOWN-LIMITATIONS.md).
+At-rest encryption is a documented, accepted limitation of the current release
+(1.1.0), not a hidden defect. Adding it would require key management and
+migration design that does not exist yet. See
+[Known limitations](KNOWN-LIMITATIONS.md).

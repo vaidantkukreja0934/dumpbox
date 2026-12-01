@@ -190,10 +190,11 @@ For the isolated Universal Drop receiver, `DUMPBOX_UDROP_TRUST_PROXY` is a **sep
   secret are configured together, `/api/local/config` returns short-lived HMAC
   credentials for a peer connection, without returning the shared secret. The
   TURN service must validate the same REST secret and accept the issued username
-  lifetime. In 1.0.0 the shipped browser client uses its built-in STUN
-  configuration and does not fetch `/api/local/config`, so configuring TURN does
-  not by itself enable relaying for users. Relay connectivity still needs
-  validation against the actual TURN service and client networks.
+  lifetime. In the shipped browser client (1.0.0 and 1.1.0) the client uses its
+  built-in STUN configuration and does not fetch `/api/local/config`, so
+  configuring TURN does not by itself enable relaying for users. Relay
+  connectivity still needs validation against the actual TURN service and
+  client networks.
 - Server backups never include `data/.session-secret`. New backup manifests
   include SHA-256 hashes and byte lengths for the database, settings, and each
   stored file; restore verifies them before accepting the archive. Backup

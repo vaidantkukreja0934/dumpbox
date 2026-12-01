@@ -2,12 +2,15 @@
 
 ## Status
 
-The recorded build evidence below comes from the release candidate after the
-dependency graph was aligned and the licensing changes were applied. It used
-clean, lockfile-driven `npm ci` installs in that tree (no symlinked
-`node_modules`). Full build logs are retained as private evidence outside the
-public repository. No built packages are present in this source tree; the
-published release assets are the authoritative artifacts.
+This document is the historical build-provenance record for the **v1.0.0**
+desktop client (release candidate evidence). For the current **v1.1.0**
+release, see the [v1.1.0 build provenance](#v1110-build-provenance) section at
+the end. The recorded build evidence below comes from the v1.0.0 release
+candidate after the dependency graph was aligned and the licensing changes were
+applied. It used clean, lockfile-driven `npm ci` installs in that tree (no
+symlinked `node_modules`). Full build logs are retained as private evidence
+outside the public repository. No built packages are present in this source
+tree; the published release assets are the authoritative artifacts.
 
 The hashes below are **historical release-candidate values from this host**.
 They are not the hashes of the published release artifacts: the release
@@ -123,7 +126,8 @@ third-party notices into their payloads. The `.deb` additionally maps
 `copyright`, the notices and the MPL text into `/usr/share/doc/dumpbox-client/`.
 The AppImage also carries the client binary, its desktop entry and icon files,
 and no server-side JavaScript, database or deployment files. Payload presence
-must be confirmed from the built packages (pending build verification).
+was confirmed for the published v1.0.0 artifacts by the release workflow (see
+Verification boundaries below).
 
 ## Historical runtime evidence (release candidate only)
 
@@ -145,6 +149,9 @@ They are **not** verification of the rebuilt release artifacts.
 
 ## Verification boundaries
 
+These boundaries describe the v1.0.0 release; the same constraints apply to
+v1.1.0 unless stated otherwise in the section below.
+
 - Clean-host installation on every Linux distribution is **not claimed**. The
   AppImage and `.deb` were built by the release workflow and their payloads and
   published checksums were verified; installation on a freshly installed
@@ -153,19 +160,40 @@ They are **not** verification of the rebuilt release artifacts.
 - No clean-room build on a second machine was performed, so byte-for-byte
   reproducibility is **not** claimed.
 - No signing or attestation was applied; the published checksums are the
-  authenticity check available in 1.0.0.
+  authenticity check available in 1.0.0 and 1.1.0.
 - The packages are published as release assets. Use `release/SHA256SUMS` (and
   the copy attached to the GitHub release) to verify the final artifacts; the
   historical RC hashes above are not the published values.
 - The rebuilt release packages were inspected by the release workflow; the
   historical RC evidence above documents the earlier build on this host.
 
-Verify the shipped files with:
+Verify the shipped files for the current release with:
 
 ```sh
 cd release
 sha256sum -c SHA256SUMS
-./DumpBox-1.0.0-x86_64.AppImage --appimage-extract   # inspect payload
-dpkg-deb -I dumpbox-client_1.0.0_amd64.deb
-dpkg-deb -c dumpbox-client_1.0.0_amd64.deb
+./DumpBox-1.1.0-x86_64.AppImage --appimage-extract   # inspect payload
+dpkg-deb -I dumpbox-client_1.1.0_amd64.deb
+dpkg-deb -c dumpbox-client_1.1.0_amd64.deb
 ```
+
+## v1.1.0 build provenance
+
+The v1.1.0 desktop packages and server ZIP were built on this host from the
+tagged `v1.1.0` source, using the lockfile-driven clean installs above and the
+same toolchain (Node 22.23.3, npm 10.9.9, rustc/cargo 1.99.1, tauri-cli
+2.12.4, WebKitGTK 2.52.6, GTK 3.24.41). The built files were verified
+(integrity, `dpkg-deb -I` metadata, exact sizes and SHA-256 digests) and
+uploaded to the v1.1.0 GitHub release; the published `SHA256SUMS` contains
+their digests:
+
+| Asset | SHA-256 |
+|---|---|
+| `DumpBox-1.1.0-x86_64.AppImage` | `b67180b7e0f6397fc89505fe0c25ec46760344d7a3fbb61f9262523cd40a54b8` |
+| `dumpbox-client_1.1.0_amd64.deb` | `5544f03f1c37df75c529745b23f973f6cf9bd4d6fcfda4cc2ccaf880040e0de7` |
+| `dumpbox-server-1.1.0.zip` | `948b53839d3fd23f16b9b555eb2374c81368912a5dd0b483c6b34a2557448161` |
+
+The 1.1.0 webview asset set changed (PDF.js viewer chunks, recursive category
+tabs); the drift check `node scripts/test-frontend-dist-drift.js` passed for
+the build. The same reproducibility caveats as the v1.0.0 record apply: no
+clean-room second-machine build, no signing.
