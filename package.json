@@ -26,7 +26,7 @@
     "marked": "^18.1.0",
     "multer": "^2.5.0",
     "qrcode": "^1.5.4",
-    "sanitize-html": "^2.18.1",
+    "sanitize-html": "^2.18.2",
     "webdav-server": "^2.6.3",
     "yauzl": "^3.4.0"
   },
