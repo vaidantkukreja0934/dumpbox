@@ -157,8 +157,13 @@ function cleanupPendingFileDeletes(db, activeRoot, trashRoot, { signal = null } 
   return recovered;
 }
 
-function createFileLifecycle({ db, managedFiles, activeRoot, trashRoot, audit = null, dumpFolder = '@dump' }) {
+function createFileLifecycle({ db, managedFiles, activeRoot, trashRoot, audit = null, dumpFolder = '@dump', onMutation = null, onPermanentDelete = null, onTrashStart = null, onTrashed = null }) {
   const pendingDir = path.join(trashRoot, '.dumpbox-delete-pending');
+  function notifyMutation() {
+    if (typeof onMutation === 'function') {
+      try { onMutation(); } catch { /* projection refresh must never break storage ops */ }
+    }
+  }
   function recordLifecycleAudit(req, action, targetType, targetId) {
     if (!audit || typeof audit.record !== 'function') {
       throw Object.assign(new Error('Audit service is unavailable'), { status: 503, code: 'AUDIT_UNAVAILABLE' });
@@ -232,12 +237,14 @@ function createFileLifecycle({ db, managedFiles, activeRoot, trashRoot, audit = 
     const dirInfo = fs.lstatSync(pendingDir);
     if (dirInfo.isSymbolicLink() || !dirInfo.isDirectory()) throw new Error('Pending deletion area is unsafe');
     const staged = [];
+    const stagedInfo = [];
     try {
       for (const file of files) {
         throwIfAborted(signal);
         const source = managedFiles.ownerPath(file, 'trash');
         const info = fs.lstatSync(source);
         if (!info.isFile() || info.isSymbolicLink()) throw new Error('A trashed file is missing or unsafe');
+        stagedInfo.push({ userId, dev: info.dev, ino: info.ino, size: info.size, mtimeMs: info.mtimeMs });
       }
       for (const file of files) {
         throwIfAborted(signal);
@@ -263,13 +270,23 @@ function createFileLifecycle({ db, managedFiles, activeRoot, trashRoot, audit = 
       try { fs.unlinkSync(entry.target); }
       catch (error) { if (error.code !== 'ENOENT') cleanupPending++; }
     }
+    // Remember the deleted physical inodes so the SMB view can tell a leftover
+    // hardlink (ghost) from a genuine new upload after a restart.
+    if (typeof onPermanentDelete === 'function') {
+      try { onPermanentDelete(stagedInfo); } catch { /* projection bookkeeping must never break deletion */ }
+    }
+    if (typeof onTrashed === 'function') {
+      try { for (const file of files) onTrashed(Number(file.id)); } catch { /* projection bookkeeping must never break deletion */ }
+    }
     return { count: files.length, cleanupPending };
   }
 
   function deleteOne(fileId, userId, { req = null } = {}) {
     const file = db.prepare('SELECT id,stored_name,storage_root,user_id FROM files WHERE id=? AND user_id=? AND trashed_at IS NOT NULL').get(fileId, userId);
     if (!file) return null;
-    return permanentlyDelete([file], userId, { req, action: 'file.permanent_delete', targetType: 'file', targetId: file.id });
+    const result = permanentlyDelete([file], userId, { req, action: 'file.permanent_delete', targetType: 'file', targetId: file.id });
+    notifyMutation();
+    return result;
   }
 
   function trashOne(fileId, userId, { req = null } = {}) {
@@ -279,7 +296,16 @@ function createFileLifecycle({ db, managedFiles, activeRoot, trashRoot, audit = 
     const destination = managedFiles.ownerPath(file, 'trash');
     if (!fs.existsSync(source)) return { missing: true };
     if (fs.existsSync(destination)) throw Object.assign(new Error('Trash destination already exists'), { status: 409 });
+    const info = fs.lstatSync(source);
     managedFiles.moveToTrashOwned(file);
+    // Tombstone the moved inode before the metadata commit: a view sync that
+    // runs in this window sees the physical file already in trash while the
+    // row is still marked active, and must not adopt the leftover hardlink as
+    // a brand-new file.
+    if (typeof onTrashStart === 'function') {
+      try { onTrashStart([{ userId, dev: info.dev, ino: info.ino, size: info.size, mtimeMs: info.mtimeMs }]); }
+      catch { /* projection bookkeeping must never break trash */ }
+    }
     try {
       db.transaction(() => {
         const changed = db.prepare('UPDATE files SET trashed_at=? WHERE id=? AND user_id=? AND trashed_at IS NULL')
@@ -297,6 +323,10 @@ function createFileLifecycle({ db, managedFiles, activeRoot, trashRoot, audit = 
         try { parkForRecovery(file, 'trash'); } catch (parkError) { error.recoveryError = parkError; }
       }
       throw error;
+    }
+    notifyMutation();
+    if (typeof onTrashed === 'function') {
+      try { onTrashed(Number(fileId)); } catch { /* projection bookkeeping must never break trash */ }
     }
     return { id: fileId };
   }
@@ -332,6 +362,7 @@ function createFileLifecycle({ db, managedFiles, activeRoot, trashRoot, audit = 
       }
       throw error;
     }
+    notifyMutation();
     return { id: fileId };
   }
 
@@ -339,6 +370,7 @@ function createFileLifecycle({ db, managedFiles, activeRoot, trashRoot, audit = 
     const files = db.prepare('SELECT id,stored_name,storage_root,user_id FROM files WHERE user_id=? AND trashed_at IS NOT NULL ORDER BY id').all(userId);
     const result = permanentlyDelete(files, userId, { req, action: 'trash.empty', targetType: 'user', targetId: userId });
     result.folderCount = db.prepare('DELETE FROM folder_trash WHERE user_id=?').run(userId).changes;
+    notifyMutation();
     return result;
   }
 

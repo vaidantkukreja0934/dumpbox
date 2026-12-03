@@ -35,9 +35,9 @@ desktop window — see [Desktop client installation](CLIENT-INSTALL.md).
 2. Unzip and change into the folder:
 
    ```sh
-   mkdir dumpbox-server-1.1.0
-   unzip dumpbox-server-1.1.0.zip -d dumpbox-server-1.1.0
-   cd dumpbox-server-1.1.0
+   mkdir dumpbox-server-1.1.1
+   unzip dumpbox-server-1.1.1.zip -d dumpbox-server-1.1.1
+   cd dumpbox-server-1.1.1
    ```
 
    The archive contains files at its root; it does not create its own folder.

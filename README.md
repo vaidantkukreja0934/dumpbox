@@ -10,13 +10,13 @@
 Store, organise, access and share your files from anywhere you choose — with your data staying on storage you control.
 
 <p>
-  <a href="https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/vaidantkukreja0934/dumpbox?label=release&color=blue" alt="Latest release"></a>
+  <a href="https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.1"><img src="https://img.shields.io/github/v/release/vaidantkukreja0934/dumpbox?label=release&color=blue" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/vaidantkukreja0934/dumpbox?label=license" alt="MIT License"></a>
   <a href="https://github.com/vaidantkukreja0934/dumpbox/stargazers"><img src="https://img.shields.io/github/stars/vaidantkukreja0934/dumpbox?style=flat&label=stars" alt="GitHub stars"></a>
 </p>
 
 <p>
-  <a href="https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.0">⬇️ Download dumpbox</a>
+  <a href="https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.1">⬇️ Download dumpbox</a>
   &nbsp; · &nbsp;
   <a href="docs/INDEX.md">📚 Read the guides</a>
   &nbsp; · &nbsp;
@@ -148,13 +148,13 @@ Choose from built-in themes, including Liquid Glass, Obsidian and Temporal, with
 - 💻 **Desktop browser** — access your files through the web interface.
 - 📱 **Phone and tablet** — use the responsive browser interface; no native mobile app is included.
 - 🖥️ **Linux desktop app** — an optional app that connects to your existing dumpbox server.
-- 🗂️ **Network drives** — connect using WebDAV; SMB is available after you configure Samba on the host.
+- 🗂️ **Network drives** — connect using WebDAV; SMB is available after you configure Samba on the host, with human-readable filenames in the share.
 
 One server holds your data. Your browser and desktop app connect to that same server.
 
 ## 🚀 Get started
 
-The supported 1.1.0 server installation is a guided Docker Compose bundle for **Linux x86_64**.
+The supported 1.1.1 server installation is a guided Docker Compose bundle for **Linux x86_64**.
 
 **You'll need:**
 - Linux x86_64
@@ -164,8 +164,8 @@ The supported 1.1.0 server installation is a guided Docker Compose bundle for **
 
 **Install in a few steps:**
 
-1. Open the [dumpbox 1.1.0 release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.0).
-2. Download `dumpbox-server-1.1.0.zip` and `SHA256SUMS`.
+1. Open the [dumpbox 1.1.1 release](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.1).
+2. Download `dumpbox-server-1.1.1.zip` and `SHA256SUMS`.
 3. Follow the [server installation guide](docs/SERVER-INSTALL.md) to verify the download and run the guided installer.
 4. Open the local address printed by the installer in a browser on the server machine and create your owner account.
 
@@ -175,15 +175,15 @@ The optional Linux desktop app is published as an AppImage and a Debian `.deb` p
 
 ## 📦 Downloads & platform support
 
-| Package | dumpbox 1.1.0 |
+| Package | dumpbox 1.1.1 |
 | --- | --- |
-| Linux x86_64 server bundle | ✅ Published |
-| Linux x86_64 desktop AppImage | ✅ Published |
-| Debian-family desktop `.deb` | ✅ Published |
+| Linux x86_64 server bundle | ✅ Published (1.1.1) |
+| Linux x86_64 desktop AppImage | 1.1.0 package (still available; not rebuilt for 1.1.1) |
+| Debian-family desktop `.deb` | 1.1.0 package (still available; not rebuilt for 1.1.1) |
 | RPM, Flatpak, Arch packages | Not included |
 | Native Android, macOS or Windows app | Not included — use the browser |
 
-Both desktop packages require WebKitGTK 4.1 and GTK 3 system libraries. The AppImage does not bundle the complete system web engine. Check [platform support](docs/PLATFORM-SUPPORT.md) for details.
+The desktop packages were last published for 1.1.0 and remain compatible with a 1.1.1 server; the browser client served by 1.1.1 contains the latest PDF fixes. Both desktop packages require WebKitGTK 4.1 and GTK 3 system libraries. The AppImage does not bundle the complete system web engine. Check [platform support](docs/PLATFORM-SUPPORT.md) for details.
 
 ## 🔒 Your data. Your responsibility.
 

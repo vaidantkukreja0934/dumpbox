@@ -48,7 +48,7 @@ const app=express();const maintenance=require('./core/server-maintenance');const
 app.set('trust proxy', require('./core/trusted-proxy').parseTrustedProxies());
 const roomStorage=require('./core/storage-engine').createStorageEngine({roomsRoot:ROOMS});
 // DUMPBOX_V2
-const VERSION='1.1.0';
+const VERSION='1.1.1';
 // Tailscale serves DumpBox under /dumpbox while the app itself uses root-relative routes.
 app.use((req,res,next)=>{
   if(req.url==="/dumpbox") req.url="/";
@@ -88,10 +88,33 @@ const {createJobQueue,mountJobAdminApi,cleanupStagedUploads,cleanupAuditEvents,i
 const auditRetentionDays=parseAuditRetentionDays(process.env.DUMPBOX_AUDIT_RETENTION_DAYS || 365);
 const jobQueue=createJobQueue(db);
 const realtime=require('./core/realtime')({app,auth,db});
-const {broadcast}=realtime;
+const {broadcast: broadcastEvent}=realtime;
+let smbView = null;
+let smbSyncTimer = null;
+// Coalesce view refreshes: many API mutations may fire within one tick, and a
+// full projection walk is expensive. 250ms matches the watcher debounce.
+function requestSmbSync() {
+  if (!smbView) return;
+  clearTimeout(smbSyncTimer);
+  smbSyncTimer = setTimeout(() => {
+    smbView.sync().catch(error => console.error('[DumpBox SMB view] sync failed:', error.message));
+  }, 250);
+}
+function broadcast(kind, uid) {
+  broadcastEvent(kind, uid);
+  if (kind === 'files') requestSmbSync();
+}
 const folderLifecycle=require('./core/folder-lifecycle').createFolderLifecycle({db,
   managedFiles:require('./core/managed-file-store').createManagedFileStore({activeRoot:ACTIVE,trashRoot:TRASH}),
   activeRoot:ACTIVE,trashRoot:TRASH,audit,dumpFolder:DUMP_FOLDER});
+const serverManagedFiles=require('./core/managed-file-store').createManagedFileStore({activeRoot:ACTIVE,trashRoot:TRASH});
+const fileLifecycle=require('./core/file-lifecycle').createFileLifecycle({db,
+  managedFiles:serverManagedFiles,
+  activeRoot:ACTIVE,trashRoot:TRASH,audit,
+  onMutation:()=>requestSmbSync(),
+  onPermanentDelete:items=>smbView?.notePermanentDeletes?.(items),
+  onTrashStart:items=>smbView?.tombstones?.(items),
+  onTrashed:id=>smbView?.forgetRow?.(id)});
 const {createAdminRateLimitMiddleware,createRequestLimiter}=require('./core/request-limiter');
 const setupLimiter=createRequestLimiter(db,{windowMs:15*60*1000,maxRequests:8,blockMs:15*60*1000});
 const adminRateLimit=createAdminRateLimitMiddleware(db,{
@@ -274,7 +297,10 @@ const cleanupExpiredRooms=require('./core/rooms')({
 // The durable worker starts after every production handler service is wired.
 const trashLifecycle=require('./core/file-lifecycle').createFileLifecycle({db,
   managedFiles:require('./core/managed-file-store').createManagedFileStore({activeRoot:ACTIVE,trashRoot:TRASH}),
-  activeRoot:ACTIVE,trashRoot:TRASH,dumpFolder:DUMP_FOLDER
+  activeRoot:ACTIVE,trashRoot:TRASH,dumpFolder:DUMP_FOLDER,
+  onPermanentDelete:items=>smbView?.notePermanentDeletes?.(items),
+  onTrashStart:items=>smbView?.tombstones?.(items),
+  onTrashed:id=>smbView?.forgetRow?.(id)
 });
 const maintenanceHandlers=createMaintenanceHandlers({db,audit,cleanupExpiredRooms,cleanupOrphanedRoomFiles:signal=>cleanupExpiredRooms.cleanupOrphanedRoomFiles({signal}),cleanupStagedUploads:signal=>cleanupStagedUploads(db,ACTIVE,{signal}),
   cleanupResumableUploads:signal=>require('./core/resumable-uploads').cleanupResumableUploads({db,stagingRoot:path.join(DATA,'upload-sessions'),signal}),
@@ -329,6 +355,34 @@ require('./core/local-files')({
 // WebDAV, SMB). Reconcile external writes regardless of whether SMB is enabled;
 // only an explicit opt-out disables it.
 let reconciler = null;
+if (process.env.DUMPBOX_SMB_VIRTUAL_NAMES === '1' && process.env.DUMPBOX_SMB_VIEW_ROOT) {
+  const viewRoot = process.env.DUMPBOX_SMB_VIEW_ROOT;
+  if (path.isAbsolute(viewRoot)) {
+    const { createSmbView, MARKER } = require('./core/smb-view');
+    try {
+      fs.mkdirSync(viewRoot, { recursive: true, mode: 0o700 });
+      const marker = path.join(viewRoot, MARKER);
+      if (!fs.existsSync(marker)) fs.writeFileSync(marker, 'DumpBox SMB virtual-name view\n', { mode: 0o600, flag: 'wx' });
+      const createdView = createSmbView({ db, activeRoot: ACTIVE, trashRoot: TRASH, viewRoot, audit, managedFiles: serverManagedFiles });
+      // Only expose the view once the first projection fully succeeds. A
+      // failed projection (e.g. EXDEV from a wrong view-root filesystem) must
+      // not leave the server reporting the view as enabled.
+      createdView.sync().then(result => {
+        if (!result.ok) {
+          console.error('[DumpBox SMB view] initial projection failed; view disabled:', result.reason || result.summary.errors.join('; '));
+          return;
+        }
+        smbView = createdView;
+        const started = smbView.start();
+        if (!started.ok) { console.error('[DumpBox SMB view] watcher not started:', started.reason); }
+        app.locals.smbView = smbView;
+        app.locals.requestSmbSync = requestSmbSync;
+      }).catch(error => console.error('[DumpBox SMB view] initial sync failed; view disabled:', error.message));
+    } catch (error) { console.error('[DumpBox SMB view] could not initialize; view disabled:', error.message); }
+  } else {
+    console.error('[DumpBox SMB view] DUMPBOX_SMB_VIEW_ROOT must be an absolute path; view disabled');
+  }
+}
 if (process.env.DUMPBOX_RECONCILE_DISABLED !== '1') {
   const { StorageReconciler } = require('./core/storage-reconciler');
   reconciler = new StorageReconciler({
@@ -720,6 +774,8 @@ if (require.main === module) {
      closeSessionStores();
      fanotifyListener.stop();
      reconciler?.stop?.();
+     clearTimeout(smbSyncTimer);
+     smbView?.stop?.();
    },
    getActiveJobRun:()=>activeJobRun,
    closeDatabase:()=>db.close(),

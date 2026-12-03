@@ -24,7 +24,11 @@ module.exports = function filesDomain({
   const { commitUploadedFiles } = require('./file-upload');
   const managedFiles = createManagedFileStore({ activeRoot: ACTIVE, trashRoot: TRASH });
   const fileMetadata = require('./file-metadata-service').createFileMetadataService({ db, cleanFolderPath, audit, managedFiles });
-  const fileLifecycle = createFileLifecycle({ db, managedFiles, activeRoot: ACTIVE, trashRoot: TRASH, audit, dumpFolder: DUMP_FOLDER });
+  const notifyViewSync = () => {
+    if (typeof app.locals?.requestSmbSync === 'function') app.locals.requestSmbSync();
+    else app.locals?.smbView?.sync?.().catch(() => {});
+  };
+  const fileLifecycle = createFileLifecycle({ db, managedFiles, activeRoot: ACTIVE, trashRoot: TRASH, audit, dumpFolder: DUMP_FOLDER, onMutation: notifyViewSync, onPermanentDelete: items => app.locals?.smbView?.notePermanentDeletes?.(items), onTrashStart: items => app.locals?.smbView?.tombstones?.(items), onTrashed: id => app.locals?.smbView?.forgetRow?.(id) });
   const reserveUploadQuota = createUploadQuotaMiddleware(db, {
     userId: requestUserId,
     operation: 'multipart-upload',
@@ -97,6 +101,7 @@ module.exports = function filesDomain({
     req.auditMutationHandled='file.upload';
     if(req.dumpboxQuotaReservation)req.dumpboxQuotaReservationConsumed=true;
     committed=true;
+    notifyViewSync();
     res.json({ok:true,ids,folder});
    }catch(e){
     if(!committed){
@@ -150,6 +155,7 @@ module.exports = function filesDomain({
    try {
     const changed=fileMetadata.rename({req,userId:requestUserId(req),fileId:req.params.id,requestedName:req.body?.name});
     req.auditMutationHandled='file.rename';
+    notifyViewSync();
     res.json({ok:true,...changed});
    } catch(error) {
     res.status(error.status||500).json({error:error.status?error.message:'Could not rename file',code:error.code});

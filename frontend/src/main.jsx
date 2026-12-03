@@ -1,4 +1,4 @@
-import React,{useCallback,useEffect,useMemo,useReducer,useRef,useState}from"react";
+import React,{Suspense,useCallback,useEffect,useMemo,useReducer,useRef,useState}from"react";
 import LocalDrop from "./LocalDrop.jsx";
 import UniversalDrop from "./UniversalDrop.jsx";
 import{createPortal}from"react-dom";
@@ -27,6 +27,7 @@ import{safeDecodeSegment}from"./url-safety.js";
 import{downloadsReducer,DOWNLOADS}from"./native-downloads.js";
 const Notes=React.lazy(()=>import("./notes/Notes.jsx"));
 const PdfViewer=React.lazy(()=>import("./PdfViewer.jsx"));
+const MediaPreview=React.lazy(()=>import("./MediaPreview.jsx"));
 import PublicNote from"./notes/PublicNote.jsx";
 import{QRCodeSVG,QRCodeCanvas}from"qrcode.react";
 
@@ -118,13 +119,14 @@ function Details({f,tab,act,close}){
 
 function Viewer({list,i,setI,close,act}){
  const f=list[i],k=kindOf(f),src="/dumpbox/api/files/"+f.id+"/preview";
- useEffect(()=>{const h=e=>{if(e.key==="Escape")close();if(e.key==="ArrowRight"&&i<list.length-1)setI(i+1);if(e.key==="ArrowLeft"&&i>0)setI(i-1)};addEventListener("keydown",h);return()=>removeEventListener("keydown",h)},[i,list.length]);
+ useEffect(()=>{const h=e=>{if(e.key==="Escape"){if(document.fullscreenElement)return;close()}if(e.key==="ArrowRight"&&i<list.length-1)setI(i+1);if(e.key==="ArrowLeft"&&i>0)setI(i-1)};addEventListener("keydown",h);return()=>removeEventListener("keydown",h)},[i,list.length]);
  return <div className="viewer"><div className="vbar"><strong>{f.original_name}</strong><span className="muted">{fmt(f.size)}</span><span className="sp"/>
   {!f.trashed_at&&<button className="icon" title="Download" aria-label="Download" onClick={()=>act("download",f)}><Download/></button>}<button className="icon" title="Close" aria-label="Close viewer" onClick={close}><X/></button></div>
   <div className="vstage" onMouseDown={e=>e.target===e.currentTarget&&close()}>
    {i>0&&<button className="vnav l" aria-label="Previous file" onClick={()=>setI(i-1)}><ChevronLeft/></button>}
-   {k==="image"&&<img key={f.id} src={src} alt=""/>}{k==="video"&&<video key={f.id} src={src} controls autoPlay playsInline/>}
-   {k==="audio"&&<div className="vaudio"><KIcon k="audio"/><audio key={f.id} src={src} controls autoPlay/></div>}
+   {k==="image"&&<img key={f.id} src={src} alt=""/>}
+   {k==="video"&&<Suspense fallback={<div className="vaudio"><p className="muted">Loading video…</p></div>}><MediaPreview key={f.id} kind="video" src={src} name={f.original_name} onDownload={()=>act("download",f)}/></Suspense>}
+   {k==="audio"&&<Suspense fallback={<div className="vaudio"><p className="muted">Loading audio…</p></div>}><MediaPreview key={f.id} kind="audio" src={src} name={f.original_name} onDownload={()=>act("download",f)}/></Suspense>}
    {k==="pdf"&&<Suspense fallback={<div className="vaudio"><p className="muted">Loading PDF…</p></div>}><PdfViewer key={f.id} src={src} name={f.original_name} onDownload={()=>act("download",f)}/></Suspense>}
    {!["image","video","audio","pdf"].includes(k)&&<div className="vaudio"><KIcon k={k}/><p className="muted">No preview available for this file type.</p><button className="btn primary" onClick={()=>act("download",f)}><Download/>Download</button></div>}
    {i<list.length-1&&<button className="vnav r" aria-label="Next file" onClick={()=>setI(i+1)}><ChevronRight/></button>}</div></div>;

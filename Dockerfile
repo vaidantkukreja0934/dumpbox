@@ -16,7 +16,7 @@ RUN npm --prefix frontend run build
 # Stage 2: runtime image with compiled dependencies.
 FROM ${NODE_IMAGE} AS runtime
 LABEL org.opencontainers.image.title="dumpbox server" \
-      org.opencontainers.image.version="1.1.0" \
+      org.opencontainers.image.version="1.1.1" \
       org.opencontainers.image.description="dumpbox server component"
 ENV NODE_ENV=production \
     DUMPBOX_DATA_DIR=/data \

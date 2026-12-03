@@ -1,4 +1,52 @@
 # DumpBox release notes
+## 1.1.1 — 2026-12-03
+
+**Status: published.** Incremental server update on v1.1.0. The release is
+tagged `v1.1.1` and published on GitHub Releases with the server bundle and
+`SHA256SUMS`; checksums are recorded in `RELEASE-MANIFEST.md`.
+
+### What's new
+
+- **Human-readable SMB filenames.** With the opt-in SMB view enabled, Samba
+  shares show the original filenames instead of generated storage names. The
+  physical files and database stay authoritative; the view is a hardlink
+  projection. SMB uploads, renames, moves and deletions are reconciled back
+  into DumpBox, and deleting over SMB moves the file to Trash so restore and
+  retention work. Cross-user isolation, tombstones and a bulk-deletion guard
+  prevent resurrection and accidental mass deletion.
+- **WebDAV display names.** PROPFIND now returns the original filename as
+  `D:displayname`, and WebDAV MOVE stays stable while the SMB view reconciles.
+- **PDF viewer fixes.** Opening a PDF no longer blanks the application (missing
+  React `Suspense` import), and PDF.js is pinned to 4.10.38 with a compatibility
+  path for browsers missing `Uint8Array.prototype.toHex`.
+- **Working PDF fullscreen.** The fullscreen button uses the browser Fullscreen
+  API and expands the document area. Escape exits fullscreen without closing
+  the viewer; a second Escape closes it. Blocked or unsupported fullscreen
+  falls back to an expanded in-page viewer. Desktop and mobile layouts resize
+  correctly on entry and exit.
+- **Media preview fallback.** Unplayable video/audio shows an explanation and a
+  download button instead of a silent failure.
+
+### Upgrading
+
+Server: download `dumpbox-server-1.1.1.zip` and `SHA256SUMS`, verify the
+checksum, unzip into a new folder, copy your existing `.env` in, and run
+`./upgrade.sh`. The supported in-place procedure backs up first, keeps the
+previous image and container for rollback, preserves the database, storage,
+accounts, settings and session secret, and restores automatically if the
+health check fails. v1.0.0 and v1.1.0 installations are supported.
+
+The SMB virtual view is optional. Enable it with
+`DUMPBOX_SMB_VIRTUAL_NAMES=1` and `DUMPBOX_SMB_VIEW_ROOT=/storage/smb-view`
+(the view root must share the storage filesystem). Samba's DumpBox share must
+point at `<view-root>/u<id>` and must not use the `recycle` module; see
+`docs/SMB-VIRTUAL-NAMES.md`.
+
+Desktop clients were last published with 1.1.0 and were not rebuilt for 1.1.1;
+they remain compatible with a 1.1.1 server, but their bundled web interface does
+not include the 1.1.1 PDF viewer changes. Use the browser client for those
+changes. There is no automatic updater.
+
 ## 1.1.0 — 2026-12-02
 
 **Status: published.** Incremental update on v1.0.0. The release is tagged

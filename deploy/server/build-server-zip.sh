@@ -3,7 +3,7 @@
 # Output stays under release/; nothing is published or copied to external media.
 set -eu
 ROOT=${DUMPBOX_SOURCE_ROOT:-$(CDPATH="" cd -- "$(dirname -- "$0")/../.." && pwd)}
-VERSION=${DUMPBOX_VERSION:-1.1.0}
+VERSION=${DUMPBOX_VERSION:-1.1.1}
 RELEASE_DIR=${DUMPBOX_RELEASE_DIR:-$ROOT/release}
 STAGE=$(mktemp -d "${TMPDIR:-/tmp}/dumpbox-server-stage.XXXXXX")
 ZIP="$RELEASE_DIR/dumpbox-server-$VERSION.zip"

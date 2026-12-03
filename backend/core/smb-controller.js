@@ -27,6 +27,12 @@ const SMB_DAEMONS = process.env.DUMPBOX_HOST_ROOT
   : ['/usr/sbin/smbd', '/usr/local/sbin/smbd', '/usr/bin/smbd'];
 const TESTPARM_BINARIES = ['/usr/sbin/testparm', '/usr/bin/testparm', '/usr/local/sbin/testparm'];
 
+function smbViewRoot() {
+  if (process.env.DUMPBOX_SMB_VIRTUAL_NAMES !== '1') return null;
+  const root = process.env.DUMPBOX_SMB_VIEW_ROOT;
+  return root && path.isAbsolute(root) ? root : null;
+}
+
 function settings() {
   const s = require('./server-settings').get();
   let interfaces = SMB_DEFAULT_INTERFACES;
@@ -270,6 +276,7 @@ function buildConfText(db, activeRoot, overrides = {}) {
 
   const built = buildPerUserSmbConf({
     sharePath: activeRoot,
+    viewRoot: smbViewRoot(),
     shareNameBase: overrides.shareName || cfg.shareName,
     interfaces: overrides.interfaces || cfg.interfaces,
     runUser: overrides.runUser || (servers[0] && servers[0].runUser) || '',
