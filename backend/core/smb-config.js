@@ -271,6 +271,7 @@ function shareNameForFolder(base, logicalPath) {
  *
  * @param {object} options
  * @param {string} options.sharePath absolute ACTIVE storage root
+ * @param {string} [options.viewRoot] absolute virtual-name view root (optional)
  * @param {string} [options.shareNameBase]
  * @param {string[]} [options.interfaces]
  * @param {string} [options.runUser]
@@ -278,9 +279,12 @@ function shareNameForFolder(base, logicalPath) {
  * @param {string} [options.serverString]
  * @returns {{ text: string, error?: string }}
  */
-function buildPerUserSmbConf({ sharePath, shareNameBase, interfaces, runUser, servers, serverString, sharedFolders }) {
+function buildPerUserSmbConf({ sharePath, shareNameBase, interfaces, runUser, servers, serverString, sharedFolders, viewRoot }) {
   if (typeof sharePath !== 'string' || !path.isAbsolute(sharePath)) {
     return { text: '', error: 'The SMB share path must be an absolute path' };
+  }
+  if (viewRoot && (typeof viewRoot !== 'string' || !path.isAbsolute(viewRoot))) {
+    return { text: '', error: 'The SMB view root must be an absolute path' };
   }
   const base = String(shareNameBase || SMB_SHARE_NAME_DEFAULT).trim();
   if (!/^[A-Za-z0-9_ -]{1,32}$/.test(base)) {
@@ -323,9 +327,10 @@ function buildPerUserSmbConf({ sharePath, shareNameBase, interfaces, runUser, se
     if (!/^u[1-9][0-9]*$/.test(segment)) {
       return { text: '', error: `Unsafe storage segment for SMB user "${username}"` };
     }
-    const target = path.join(sharePath, segment);
-    if (target !== sharePath && !target.startsWith(sharePath + path.sep)) {
-      return { text: '', error: `SMB share path escapes the storage root for "${username}"` };
+    const allowedRoot = viewRoot || sharePath;
+    const target = path.join(allowedRoot, segment);
+    if (target !== allowedRoot && !target.startsWith(allowedRoot + path.sep)) {
+      return { text: '', error: `SMB share path escapes the configured root for "${username}"` };
     }
     const share = `${base}-${username}`;
     const perUserVfs = vfsChain();

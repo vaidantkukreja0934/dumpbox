@@ -13,9 +13,9 @@ interface is served by the server at `/dumpbox/`.
 ## Install
 
 ```sh
-mkdir dumpbox-server-1.1.0
-unzip dumpbox-server-1.1.0.zip -d dumpbox-server-1.1.0
-cd dumpbox-server-1.1.0
+mkdir dumpbox-server-1.1.1
+unzip dumpbox-server-1.1.1.zip -d dumpbox-server-1.1.1
+cd dumpbox-server-1.1.1
 ./install.sh
 ```
 

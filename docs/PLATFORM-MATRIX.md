@@ -1,6 +1,6 @@
 # dumpbox — Platform Support Matrix
 
-This matrix reflects the **published release** (1.1.0) and is written from the
+This matrix reflects the **published release** (1.1.1) and is written from the
 source, package and acceptance evidence. A platform is marked "supported" when
 it is shipped in the release and exercised in CI or operator-confirmed
 acceptance; formats that are not shipped are listed as not built, which is

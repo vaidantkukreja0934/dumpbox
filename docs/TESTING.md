@@ -135,6 +135,32 @@ the native webview copy.
 
 See [Build and release](BUILD-AND-RELEASE.md) for the full packaging sequence.
 
+### v1.1.1 verification evidence
+
+The v1.1.1 release was built from the final source and the resulting image.
+Verification actually executed for this release:
+
+- **Full suite:** `bash test/run-tests.sh` against the rebuilt
+  `dumpbox/server:1.1.1` image — fixture build, unit, API integration, real SMB
+  system and seven upgrade/rollback checks passed (`ALL TESTS PASSED`).
+- **Real-browser PDF regression:** login, PDF canvas render, page count,
+  navigation, fullscreen entry at 1280×900, Escape exit with the viewer still
+  open, re-entry, visible Exit control, second Escape closing the viewer, file
+  list and search — passed with zero console/page errors.
+- **Mobile layout:** 390×844 viewport — toolbar fits, no horizontal page
+  overflow, fullscreen fills the viewport, canvas fits width, Escape leaves the
+  viewer open — passed.
+- **SMB virtual filenames:** upload, rename, move, delete-to-Trash, restore,
+  permanent delete, restart persistence, cross-user isolation and WebDAV MOVE
+  stability are covered by the SMB and API suites and were exercised against the
+  running lab image.
+- **Security and packaging:** Gitleaks, Semgrep, ShellCheck, the privacy scan,
+  frontend build and Docker build were run against the final tree; results are
+  recorded in the release report and `RELEASE-MANIFEST.md`.
+
+These are v1.1.1 results. The v1.1.0 evidence below remains historical; do not
+attribute one release's results to the other.
+
 ### v1.1.0 verification evidence
 
 The v1.1.0 release was built from the tagged `v1.1.0` source. The verification

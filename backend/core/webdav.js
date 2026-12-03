@@ -986,9 +986,15 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
       const modified = entry.modified ? new Date(entry.modified) : new Date(0);
       const lastModified = Number.isNaN(modified.getTime())
         ? new Date(0).toUTCString() : modified.toUTCString();
+      // Some clients use DAV:displayname instead of the href basename. Always
+      // derive it from the same logical name the href uses, never from the
+      // generated physical stored_name.
+      const displayName = entry.displayname === undefined || entry.displayname === null
+        ? '' : String(entry.displayname);
 
       return `<D:response><D:href>${href}</D:href><D:propstat><D:prop>` +
         `<D:resourcetype>${resourceType}</D:resourcetype>` +
+        `${displayName ? `<D:displayname>${xmlEscape(displayName)}</D:displayname>` : ''}` +
         `${length}${contentType}` +
         `${supportedLock}` +
         `${lockDiscovery}` +
@@ -1115,6 +1121,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
 
           const entries = lockNull ? [{
             href: hrefFor(hrefPrefix, publicParent, name, false),
+            displayname: name,
             directory: false,
             size: 0,
             mime: 'application/octet-stream',
@@ -1122,11 +1129,13 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
             locks: activeLocksForPath(uid, folder, hrefPrefix)
           }] : isDirectory ? [{
             href: hrefFor(hrefPrefix, publicFolder, '', true),
+            displayname: publicFolder.split('/').filter(Boolean).pop() || 'DumpBox',
             directory: true,
             modified: new Date().toISOString(),
             locks: activeLocksForPath(uid, folder, hrefPrefix)
           }] : [{
             href: hrefFor(hrefPrefix, publicParent, name, false),
+            displayname: name,
             directory: false,
             size: row.size,
             mime: row.mime,
@@ -1140,6 +1149,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
               const lockPath = child.lockPath || child.path;
               entries.push({
                 href: hrefFor(hrefPrefix, child.virtual ? child.path : child.path, '', true),
+                displayname: child.name,
                 directory: true,
                 modified: child.created_at,
                 locks: activeLocksForPath(uid, lockPath, hrefPrefix)
@@ -1148,6 +1158,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
             for (const child of listing.files) {
               entries.push({
                 href: hrefFor(hrefPrefix, publicFolder, child.name, false),
+                displayname: child.name,
                 directory: false,
                 size: child.size,
                 mime: child.mime,
@@ -1597,6 +1608,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
               }
               throw error;
             }
+            req.app?.locals?.requestSmbSync?.();
             return res.status(overwritten ? 204 : 201).end();
           }
 

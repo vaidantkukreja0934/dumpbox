@@ -1,4 +1,4 @@
-# Known limitations (1.1.0)
+# Known limitations (1.1.1)
 
 These are real, documented limits of the current release, not hidden bugs.
 They are listed plainly so you can decide whether dumpbox fits your needs.
@@ -23,7 +23,7 @@ They are listed plainly so you can decide whether dumpbox fits your needs.
   WebKitGTK 4.1 and GTK 3 on the target system; the AppImage does not fully
   bundle the system web engine, which is the main compatibility constraint on
   other distributions. RPM, Flatpak and Arch packages are **not included in
-  1.1.0**. There is no native macOS, Windows or Android client; use the browser.
+  1.1.1 server. The desktop clients were last published for 1.1.0, and there is no native macOS, Windows or Android client; use the browser.
 
 ## Features and operations
 

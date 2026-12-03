@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.1.1] — 2026-12-03
+
+Incremental update on v1.1.0: no schema migration, no data conversion, and the
+same accounts, files, settings, storage paths and session secret remain valid.
+The server updates in place; the browser client is served by the server.
+
+- **SMB virtual filenames.** An opt-in hardlink view (`DUMPBOX_SMB_VIRTUAL_NAMES=1`,
+  `DUMPBOX_SMB_VIEW_ROOT=/storage/smb-view`) exposes human-readable names in the
+  Samba share instead of generated stored names. The physical tree and database
+  remain authoritative; the view is rebuilt from them. SMB uploads, renames,
+  moves and deletions are reconciled into the database, and SMB deletion now
+  moves the file into DumpBox Trash so restore and retention work. Cross-user
+  isolation, tombstones and a bulk-deletion guard protect against resurrection
+  and accidental mass deletion. See `docs/SMB-VIRTUAL-NAMES.md`.
+- **WebDAV display names.** PROPFIND responses include `D:displayname` with the
+  original filename, and MOVE is no longer reverted by the SMB view sync.
+- **PDF viewer reliability.** Fixed the blank application after opening a PDF
+  (missing React `Suspense` import) and pinned `pdfjs-dist` 4.10.38 with a
+  compatibility path for browsers that lack `Uint8Array.prototype.toHex`.
+- **PDF fullscreen.** The fullscreen control now uses the browser Fullscreen API
+  and expands the viewer and document, not just the toolbar. Escape exits
+  fullscreen without closing the viewer; a second Escape closes it. Unsupported
+  or blocked fullscreen falls back to an expanded in-page viewer. The layout
+  resizes correctly on entry and exit, including mobile toolbars.
+- **Media preview fallback.** Video and audio previews show an explicit message
+  and a working download button when the browser cannot play the file.
+- **Regression coverage.** Added SMB view, WebDAV, upgrade/rollback and
+  real-browser PDF/fullscreen tests, including desktop and mobile viewports.
+
 ## [1.1.0] — 2026-12-02
 
 Incremental update on v1.0.0: no schema change, no data migration required, and the same session secrets, data/storage paths, accounts and files remain valid after upgrading. Server upgrade support: `./upgrade.sh` migrates a v1.0.0 installation to the v1.1.0 image tag automatically (a custom pinned image is left untouched). No automatic client updater exists; desktop clients are updated by installing the new package over the previous one.

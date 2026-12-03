@@ -51,7 +51,7 @@ while [ "$attempt" -le "$MAX_ATTEMPTS" ]; do
 
   echo "ERROR: npm ci failed on attempt $attempt/$MAX_ATTEMPTS ($why, exit $rc); not retrying." >&2
   echo "If this was a network problem, rebuild the image with host networking:" >&2
-  echo "  docker build --network=host -t dumpbox/server:1.1.0 ." >&2
+  echo "  docker build --network=host -t dumpbox/server:1.1.1 ." >&2
   exit "$rc"
 done
 

@@ -36,6 +36,8 @@ export them in the shell that starts the process.
 | `DUMPBOX_DATA_DIR` | `server-settings.js`, `auth.js` | Data directory; default `<project>/data` |
 | `DUMPBOX_STORAGE_DIR` | `server-settings.js` | Storage root; default `<project>/storage` |
 | `DUMPBOX_REGISTRATION_ENABLED` | `server-settings.js` | Enables public account registration when set to `true`; defaults to disabled |
+| `DUMPBOX_SMB_VIRTUAL_NAMES` | `core/smb-view.js` | Set to `1` to expose human-readable filenames in generated Samba shares through a hardlink view; requires a writable view root on the storage filesystem |
+| `DUMPBOX_SMB_VIEW_ROOT` | `core/smb-view.js`, `core/smb-config.js` | Absolute view root, normally `/storage/smb-view`; share paths become `<root>/u<id>` when the view is enabled |
 | `DUMPBOX_SESSION_SECRET` | `auth.js`, `core/webdav.js` | Stable session secret (>= 32 chars); also derives the at-rest key for recoverable WebDAV lock tokens; otherwise a persistent file is generated |
 | `DUMPBOX_COOKIE_SECURE` | `auth.js`, `security.js` | `1` sets `Secure` and enables HSTS; only set for client-facing HTTPS |
 | `DUMPBOX_TRUST_PROXY` | `core/trusted-proxy.js`, `server.js` | Optional comma-separated trusted proxy IPs/CIDRs; forwarded client addresses are ignored by default; never use `*` or `true` |
@@ -190,7 +192,7 @@ For the isolated Universal Drop receiver, `DUMPBOX_UDROP_TRUST_PROXY` is a **sep
   secret are configured together, `/api/local/config` returns short-lived HMAC
   credentials for a peer connection, without returning the shared secret. The
   TURN service must validate the same REST secret and accept the issued username
-  lifetime. In the shipped browser client (1.0.0 and 1.1.0) the client uses its
+  lifetime. In the shipped browser client (1.1.x) the client uses its
   built-in STUN configuration and does not fetch `/api/local/config`, so
   configuring TURN does not by itself enable relaying for users. Relay
   connectivity still needs validation against the actual TURN service and

@@ -6,7 +6,7 @@ ENV_FILE="$DIR/.env"
 COMPOSE_FILE="$DIR/docker-compose.yml"
 [ -f "$ENV_FILE" ] || { echo "ERROR: run install.sh first." >&2; exit 1; }
 
-DEFAULT_IMAGE=dumpbox/server:1.1.0
+DEFAULT_IMAGE=dumpbox/server:1.1.1
 LEGACY_IMAGE=dumpbox/server:1.0.0
 PROJECT=$(sed -n 's/^COMPOSE_PROJECT_NAME=//p' "$ENV_FILE" | head -1)
 PROJECT=${PROJECT:-dumpbox-server}

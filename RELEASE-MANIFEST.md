@@ -1,5 +1,35 @@
 # DumpBox release manifest
 
+## 1.1.1 — published assets
+
+**Version:** 1.1.1. The release is identified by the Git tag `v1.1.1` and
+published on GitHub Releases. The 1.1.1 release is a server update: it
+publishes the generic Linux server bundle and its checksum only. The Linux
+desktop packages were last built for 1.1.0 and were not rebuilt for 1.1.1;
+they remain available from the 1.1.0 release and continue to connect to a
+1.1.1 server. The browser client served by 1.1.1 contains the current PDF
+viewer fixes.
+
+| Name | Contents / status |
+|---|---|
+| `dumpbox-server-1.1.1.zip` | Generic Linux server bundle; 253 files, 1,022,894 bytes; generated from `deploy/server/build-server-zip.sh` |
+| `SHA256SUMS` | SHA-256 checksum for exactly the server bundle above |
+| `SOURCE-MANIFEST.sha256` | SHA-256 inventory of the public source tree |
+| `SOURCE-MANIFEST.digest` | SHA-256 digest of `SOURCE-MANIFEST.sha256` |
+
+Published `SHA256SUMS` (exact digest of the uploaded asset):
+
+```text
+91d8664f99a3b6aaf0870a87457f5da1db5dbf025204196927e589ccc2e83370  dumpbox-server-1.1.1.zip
+```
+
+Upgrade note: v1.0.0 and v1.1.0 installations upgrade in place with
+`./upgrade.sh` or the documented in-place procedure. The database schema
+remains version 36; 1.1.1 adds no migration. The SMB virtual filename view is
+enabled by `DUMPBOX_SMB_VIRTUAL_NAMES=1` with `DUMPBOX_SMB_VIEW_ROOT` on the
+same filesystem as storage; existing environment variables, bind mounts,
+users, files, Trash and settings are preserved.
+
 ## 1.1.0 — published assets
 
 **Version:** 1.1.0. The release is identified by the Git tag `v1.1.0` and

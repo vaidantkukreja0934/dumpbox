@@ -154,7 +154,7 @@ check "healthy upgrade does not restore data" test ! -s "$RESTORE_CALLS"
 check "healthy upgrade does not force-recreate the container" \
   bash -c "! grep -q -- '--force-recreate' '$COMPOSE_CALLS'"
 check "healthy upgrade migrates the legacy .env image tag to the new release tag" \
-  grep -q '^DUMPBOX_SERVER_IMAGE=dumpbox/server:1.1.0$' "$BUNDLE/.env"
+  grep -q '^DUMPBOX_SERVER_IMAGE=dumpbox/server:1.1.1$' "$BUNDLE/.env"
 
 # -------------------------------------- case 4: custom pinned image stays pinned
 : > "$DOCKER_CALLS"; : > "$COMPOSE_CALLS"; : > "$RESTORE_CALLS"; : > "$BACKUP_CALLS"

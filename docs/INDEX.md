@@ -30,6 +30,7 @@ separate documentation website; every page is a Markdown file in this folder.
 | Mount dumpbox as a network drive | [WebDAV](WEBDAV.md) |
 | Share files with guests | [Drop Rooms / Universal Drop](UNIVERSAL-DROP.md) |
 | Configure SMB on the host (advanced) | [SMB installation](SMB-INSTALLATION.md) |
+| Human-readable filenames over SMB | [SMB virtual filenames](SMB-VIRTUAL-NAMES.md) |
 
 ## Use it
 

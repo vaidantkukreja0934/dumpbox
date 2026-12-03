@@ -407,7 +407,7 @@ const document = {
   openapi: '3.1.0',
   info: {
     title: 'dumpbox Client API',
-    version: '1.1.0',
+    version: '1.1.1',
     description: 'Generated from the documented native v1 route inventory. Operation descriptions identify routes that adapt existing compatibility handlers.'
   },
   servers: [{ url: '/api/v1' }],

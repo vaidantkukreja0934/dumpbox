@@ -15,14 +15,16 @@ The upgrade script:
 
 1. makes a backup first;
 2. tags the previous container image so it can be restored;
-3. rebuilds and deploys the new version (a v1.0.0 installation is moved to the v1.1.0 image tag automatically; a pinned custom image is left unchanged);
+3. rebuilds and deploys the new version (v1.0.0 and v1.1.0 installations are moved to the v1.1.1 image tag automatically; a pinned custom image is left unchanged);
 4. waits for a health check;
 5. **automatically restores from the backup if health fails**.
 
 If an upgrade appears to break something, check `./doctor.sh`, then restore the
 last known-good backup as described in [Backup & restore](BACKUP-RESTORE.md).
 Your data directories are preserved by upgrades; the script never silently
-recreates a database.
+recreates a database. If SMB virtual filenames were enabled, the two
+`DUMPBOX_SMB_*` variables and the view root must be carried into the new
+container; `scripts/upgrade-smb-view.sh` preserves the full container spec.
 
 ## Desktop client
 
