@@ -11,6 +11,8 @@ trap 'rm -f -- "$tmp"' EXIT
 (
   cd -- "$ROOT"
   find . -type f \
+    ! -path './.git/*' \
+    ! -path '*/.git/*' \
     ! -path './SOURCE-MANIFEST.sha256' \
     ! -path './SOURCE-MANIFEST.digest' \
     ! -path './SHA256SUMS' \
