@@ -17,7 +17,9 @@ put credentials in a URL or logs. Revoke lost credentials with the owner-scoped
 credential delete route.
 
 Supported verbs advertised by `OPTIONS` are `PROPFIND`, `GET`, `HEAD`, `PUT`,
-`MKCOL`, `DELETE`, `MOVE`, `COPY`, `LOCK`, and `UNLOCK`. Listing supports
+`MKCOL`, `DELETE`, `MOVE`, `COPY`, `LOCK`, and `UNLOCK`. `PROPFIND`
+responses include `D:displayname` set from the file's user-facing name, so
+clients show the same names as the web UI. Listing supports
 `Depth: 0` and `Depth: 1`. Persistent write locks support shared and exclusive
 scopes, depth 0 and infinity, refresh, bounded expiry, and lock-null resources.
 Overlapping shared locks can coexist; modifying a locked resource requires all

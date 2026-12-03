@@ -257,7 +257,8 @@ a restart. Tamper-evident export is not implemented.
 
 
 SMB access is provisioned per enabled dumpbox account (share
-`dumpbox-<username>` → `<storage>/active/u<id>/`); disabled, deleted, and
+`dumpbox-<username>` → `<storage>/active/u<id>/`, or → `<view-root>/u<id>/`
+when the virtual filename view is enabled); disabled, deleted, and
 unknown accounts have no share, and generated Samba configuration never uses
 guest access. Credentials are entered once through the host `smbpasswd`
 provisioning command (never persisted by dumpbox; the app keeps only a

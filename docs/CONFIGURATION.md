@@ -244,16 +244,20 @@ Creates `/tmp/dumpbox-test-*`, starts the backend on `127.0.0.1:3072` with
 temporary data/storage, creates the `tester` admin, and runs Vitest.
 It refuses to run if 3072 is occupied and removes its temp directory on exit.
 
-The isolated suite is the project's primary regression gate and is run in CI
-style after each milestone. A local run on 2026-11-30 exited 0 with backend
-checks (migrations, concurrency, throttle, trusted proxy, host adapter, quota,
-jobs, notes, native auth, SMB config/admin, reconciler, WebDAV protocol, data
-migration engine 34 tests, backup/restore drill, pending-restore journal, v1
-route coverage, v1 adapter-family parity + SSE), release-archive and
-Docker-installer checks, and frontend Vitest 43/43 files / 319/319 tests.
+The isolated suite is the project's primary host-level regression gate and is
+run in CI style after each milestone; for v1.1.1 the Docker suite
+(`test/run-tests.sh`) is the release gate. A local run on 2026-11-30 exited 0
+with backend checks (migrations, concurrency, throttle, trusted proxy, host
+adapter, quota, jobs, notes, native auth, SMB config/admin, reconciler, WebDAV
+protocol, data migration engine 34 tests, backup/restore drill, pending-restore
+journal, v1 route coverage, v1 adapter-family parity + SSE), release-archive
+and Docker-installer checks, and frontend Vitest 43/43 files / 319/319 tests.
 Asset parity between `frontend/dist` and the native app bundle is a separate
 CI check after the build, not part of this script. The harness uses disposable
 database and storage directories and refuses to run if port 3072 is occupied.
+The v1.1.1 release additionally ran `test/run-tests.sh` (unit, API, real SMB
+system, and seven upgrade/rollback cases) against the final image and the
+real-browser regression (desktop and mobile) described in `docs/TESTING.md`.
 
 ## Runtime assumptions that are not enforced
 
