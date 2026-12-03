@@ -1,3 +1,14 @@
+dumpbox-client (1.1.2) unstable; urgency=medium
+
+  * Branding: launcher display name and window-class metadata now use the
+    lowercase `dumpbox` product name; AppImage artifact is lowercase.
+  * Feature parity with the v1.1.1 server frontend: PDF viewer fullscreen
+    (Fullscreen API with expanded-view fallback) is included in the desktop
+    webview bundle.
+  * Rebuilt web assets from the current shared frontend.
+
+ -- DumpBox contributors <noreply@users.noreply.github.com>  Thu, 03 Dec 2026 00:00:00 +0000
+
 dumpbox-client (1.1.0) unstable; urgency=medium
 
   * Incremental update: in-app PDF preview (PDF.js), nested-folder category

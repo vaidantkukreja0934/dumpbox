@@ -4,9 +4,9 @@ Categories={{categories}}
 Comment={{comment}}
 {{/if}}
 Exec={{exec}}
-StartupWMClass=Dumpbox
+StartupWMClass=dumpbox
 Icon={{icon}}
-Name=DumpBox
+Name=dumpbox
 Terminal=false
 Type=Application
 {{#if mime_type}}
