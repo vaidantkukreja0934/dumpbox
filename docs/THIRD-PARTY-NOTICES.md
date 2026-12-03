@@ -17,61 +17,61 @@ third-party attributions.
 | Package | Version | License | Projects | Notice |
 |---|---|---|---|---|
 | @asamuzakjp/css-color | 7.1.4 | MIT | Backend (server) | [text](#886769066384) |
-| @asamuzakjp/css-color | 7.2.0 | MIT | Frontend (web client) | identifier only (no bundled text) |
-| @asamuzakjp/dom-selector | 10.0.8 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @asamuzakjp/css-color | 7.2.0 | MIT | Frontend (web client) | [text](#886769066384) |
+| @asamuzakjp/dom-selector | 10.0.8 | MIT | Frontend (web client) | [text](#b14f2fe0283d) |
 | @asamuzakjp/dom-selector | 9.2.4 | MIT | Backend (server) | [text](#b14f2fe0283d) |
-| @babel/code-frame | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/code-frame | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/code-frame | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/compat-data | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/compat-data | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/compat-data | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/core | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/core | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/core | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/generator | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/generator | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/generator | 7.29.8 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/helper-compilation-targets | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/helper-compilation-targets | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/helper-compilation-targets | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/helper-globals | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/helper-globals | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/helper-globals | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/helper-module-imports | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/helper-module-imports | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/helper-module-imports | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/helper-module-transforms | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/helper-module-transforms | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/helper-module-transforms | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/helper-plugin-utils | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/helper-plugin-utils | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/helper-plugin-utils | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/helper-string-parser | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/helper-string-parser | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/helper-string-parser | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/helper-validator-identifier | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/helper-validator-identifier | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/helper-validator-identifier | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/helper-validator-option | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/helper-validator-option | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/helper-validator-option | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/helpers | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/helpers | 7.29.17 | MIT | Frontend (web client) | [text](#4218cdef25d1) |
 | @babel/helpers | 7.29.7 | MIT | Backend (server) | [text](#4218cdef25d1) |
-| @babel/parser | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/parser | 7.29.17 | MIT | Frontend (web client) | [text](#5937a76954e9) |
 | @babel/parser | 7.29.9 | MIT | Backend (server) | [text](#5937a76954e9) |
 | @babel/plugin-transform-react-jsx-self | 7.29.7 | MIT | Backend (server), Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/plugin-transform-react-jsx-source | 7.29.7 | MIT | Backend (server), Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/runtime | 7.29.10 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/runtime | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
-| @babel/template | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/runtime | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
+| @babel/template | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/template | 7.29.7 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/traverse | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/traverse | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/traverse | 7.29.8 | MIT | Backend (server) | [text](#8f08c824b2bb) |
-| @babel/types | 7.29.17 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @babel/types | 7.29.17 | MIT | Frontend (web client) | [text](#8f08c824b2bb) |
 | @babel/types | 7.29.8 | MIT | Backend (server) | [text](#8f08c824b2bb) |
 | @bramus/specificity | 2.4.3 | MIT | Backend (server) | [text](#8301ea332a06) |
-| @bramus/specificity | 2.4.5 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @bramus/specificity | 2.4.5 | MIT | Frontend (web client) | [text](#8301ea332a06) |
 | @csstools/color-helpers | 6.1.2 | MIT-0 | Backend (server) | [text](#bfcd4c64ffbf) |
-| @csstools/color-helpers | 6.1.3 | MIT-0 | Frontend (web client) | identifier only (no bundled text) |
+| @csstools/color-helpers | 6.1.3 | MIT-0 | Frontend (web client) | [text](#bfcd4c64ffbf) |
 | @csstools/css-calc | 3.4.3 | MIT | Backend (server) | [text](#e74bb0fbc94c) |
-| @csstools/css-calc | 3.4.4 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @csstools/css-calc | 3.4.4 | MIT | Frontend (web client) | [text](#e74bb0fbc94c) |
 | @csstools/css-color-parser | 4.2.6 | MIT | Backend (server) | [text](#e74bb0fbc94c) |
-| @csstools/css-color-parser | 4.2.8 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @csstools/css-color-parser | 4.2.8 | MIT | Frontend (web client) | [text](#e74bb0fbc94c) |
 | @csstools/css-parser-algorithms | 4.0.2 | MIT | Backend (server) | [text](#e74bb0fbc94c) |
-| @csstools/css-parser-algorithms | 4.0.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @csstools/css-parser-algorithms | 4.0.3 | MIT | Frontend (web client) | [text](#e74bb0fbc94c) |
 | @csstools/css-syntax-patches-for-csstree | 1.1.15 | MIT-0 | Backend (server) | [text](#bfcd4c64ffbf) |
-| @csstools/css-syntax-patches-for-csstree | 1.1.17 | MIT-0 | Frontend (web client) | identifier only (no bundled text) |
+| @csstools/css-syntax-patches-for-csstree | 1.1.17 | MIT-0 | Frontend (web client) | [text](#bfcd4c64ffbf) |
 | @csstools/css-tokenizer | 4.0.2 | MIT | Backend (server) | [text](#e74bb0fbc94c) |
-| @csstools/css-tokenizer | 4.0.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @csstools/css-tokenizer | 4.0.3 | MIT | Frontend (web client) | [text](#e74bb0fbc94c) |
 | @esbuild/aix-ppc64 | 0.28.2 | MIT | Backend (server), Frontend (web client) | identifier only (no bundled text) |
 | @esbuild/android-arm | 0.28.2 | MIT | Backend (server), Frontend (web client) | identifier only (no bundled text) |
 | @esbuild/android-arm64 | 0.28.2 | MIT | Backend (server), Frontend (web client) | identifier only (no bundled text) |
@@ -107,7 +107,7 @@ third-party attributions.
 | @jridgewell/gen-mapping | 0.3.13 | MIT | Backend (server), Frontend (web client) | [text](#928e59141142) |
 | @jridgewell/remapping | 2.3.5 | MIT | Backend (server), Frontend (web client) | [text](#928e59141142) |
 | @jridgewell/resolve-uri | 3.1.2 | MIT | Backend (server) | [text](#b8778b155bfd) |
-| @jridgewell/resolve-uri | 3.1.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @jridgewell/resolve-uri | 3.1.3 | MIT | Frontend (web client) | [text](#b8778b155bfd) |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT | Backend (server), Frontend (web client) | [text](#928e59141142) |
 | @jridgewell/trace-mapping | 0.3.31 | MIT | Backend (server), Frontend (web client) | [text](#928e59141142) |
 | @napi-rs/canvas | 0.1.100 | MIT | Frontend (web client) | [text](#da8423778f50) |
@@ -160,9 +160,9 @@ third-party attributions.
 | @rollup/rollup-linux-s390x-gnu | 4.63.5 | MIT | Backend (server) | identifier only (no bundled text) |
 | @rollup/rollup-linux-s390x-gnu | 4.69.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
 | @rollup/rollup-linux-x64-gnu | 4.63.5 | MIT | Backend (server) | identifier only (no bundled text) |
-| @rollup/rollup-linux-x64-gnu | 4.69.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @rollup/rollup-linux-x64-gnu | 4.69.3 | MIT | Frontend (web client) | [text](#d9d1e4c18a11) |
 | @rollup/rollup-linux-x64-musl | 4.63.5 | MIT | Backend (server) | identifier only (no bundled text) |
-| @rollup/rollup-linux-x64-musl | 4.69.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @rollup/rollup-linux-x64-musl | 4.69.3 | MIT | Frontend (web client) | [text](#d9d1e4c18a11) |
 | @rollup/rollup-openbsd-x64 | 4.63.5 | MIT | Backend (server) | identifier only (no bundled text) |
 | @rollup/rollup-openbsd-x64 | 4.69.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
 | @rollup/rollup-openharmony-arm64 | 4.63.5 | MIT | Backend (server) | identifier only (no bundled text) |
@@ -192,69 +192,69 @@ third-party attributions.
 | @testing-library/dom | 10.4.2 | MIT | Backend (server), Frontend (web client) | [text](#745048d8eb46) |
 | @testing-library/react | 16.3.3 | MIT | Backend (server), Frontend (web client) | [text](#e94a669dc61a) |
 | @tiptap/core | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/core | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/core | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-blockquote | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-blockquote | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-blockquote | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-bold | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-bold | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-bold | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-bubble-menu | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-bubble-menu | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-bubble-menu | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-bullet-list | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-bullet-list | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-bullet-list | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-code | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-code | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-code | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-code-block | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-code-block | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-code-block | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-document | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-document | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-document | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-dropcursor | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-dropcursor | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-dropcursor | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-floating-menu | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-floating-menu | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-floating-menu | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-gapcursor | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-gapcursor | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-gapcursor | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-hard-break | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-hard-break | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-hard-break | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-heading | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-heading | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-heading | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-highlight | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-highlight | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-highlight | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-horizontal-rule | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-horizontal-rule | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-horizontal-rule | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-image | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-image | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-image | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-italic | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-italic | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-italic | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-link | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-link | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-link | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-list | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-list | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-list | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-list-item | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-list-item | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-list-item | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-list-keymap | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-list-keymap | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-list-keymap | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-ordered-list | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-ordered-list | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-ordered-list | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-paragraph | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-paragraph | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-paragraph | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-strike | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-strike | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-strike | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-table | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-table | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-table | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-text | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-text | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-text | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extension-underline | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extension-underline | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extension-underline | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/extensions | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/extensions | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/extensions | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/markdown | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/markdown | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/markdown | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/pm | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/pm | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/pm | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/react | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/react | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/react | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @tiptap/starter-kit | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
-| @tiptap/starter-kit | 3.35.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @tiptap/starter-kit | 3.35.1 | MIT | Frontend (web client) | [text](#06728620f4ee) |
 | @types/aria-query | 5.0.4 | MIT | Backend (server), Frontend (web client) | [text](#ff82c90f8494) |
 | @types/babel__core | 7.20.5 | MIT | Backend (server), Frontend (web client) | [text](#ff82c90f8494) |
 | @types/babel__generator | 7.27.0 | MIT | Backend (server), Frontend (web client) | [text](#ff82c90f8494) |
@@ -262,18 +262,18 @@ third-party attributions.
 | @types/babel__traverse | 7.28.0 | MIT | Backend (server), Frontend (web client) | [text](#ff82c90f8494) |
 | @types/chai | 5.2.3 | MIT | Backend (server), Frontend (web client) | [text](#ff82c90f8494) |
 | @types/deep-eql | 4.0.2 | MIT | Backend (server), Frontend (web client) | [text](#ff82c90f8494) |
-| @types/estree | 1.0.11 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @types/estree | 1.0.11 | MIT | Frontend (web client) | [text](#ff82c90f8494) |
 | @types/estree | 1.0.9 | MIT | Backend (server) | [text](#ff82c90f8494) |
 | @types/node | 26.6.11 | MIT | Backend (server) | [text](#ff82c90f8494) |
 | @types/react | 19.3.0 | MIT | Backend (server) | [text](#ff82c90f8494) |
-| @types/react | 19.3.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @types/react | 19.3.3 | MIT | Frontend (web client) | [text](#ff82c90f8494) |
 | @types/react-dom | 19.3.0 | MIT | Backend (server), Frontend (web client) | [text](#ff82c90f8494) |
 | @types/use-sync-external-store | 0.0.6 | MIT | Backend (server), Frontend (web client) | [text](#ff82c90f8494) |
 | @vitejs/plugin-react | 5.2.0 | MIT | Backend (server), Frontend (web client) | [text](#f77a743a6b87) |
 | @vitest/mocker | 5.0.3 | MIT | Backend (server) | [text](#c7d2b1c2fc02) |
-| @vitest/mocker | 5.1.2 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @vitest/mocker | 5.1.2 | MIT | Frontend (web client) | [text](#c7d2b1c2fc02) |
 | @vitest/spy | 5.0.3 | MIT | Backend (server) | [text](#c7d2b1c2fc02) |
-| @vitest/spy | 5.1.2 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| @vitest/spy | 5.1.2 | MIT | Frontend (web client) | [text](#c7d2b1c2fc02) |
 | abort-controller | 3.0.0 | MIT | Backend (server) | [text](#47a7783b6043) |
 | accepts | 2.0.0 | MIT | Backend (server) | [text](#a3fb4c94aaf6) |
 | ansi-regex | 5.0.1 | MIT | Backend (server), Frontend (web client) | [text](#c9808a775260) |
@@ -294,7 +294,7 @@ third-party attributions.
 | bare-url | 2.5.4 | Apache-2.0 | Backend (server) | [text](#283ea6cc2997) |
 | base64-js | 1.5.1 | MIT | Backend (server) | [text](#ce471b4b8188) |
 | baseline-browser-mapping | 2.11.26 | Apache-2.0 | Backend (server) | [text](#283ea6cc2997) |
-| baseline-browser-mapping | 2.11.41 | Apache-2.0 | Frontend (web client) | identifier only (no bundled text) |
+| baseline-browser-mapping | 2.11.41 | Apache-2.0 | Frontend (web client) | [text](#283ea6cc2997) |
 | bcryptjs | 3.0.3 | BSD-3-Clause | Backend (server) | [text](#accbfbeee71b) |
 | better-sqlite3 | 12.11.1 | MIT | Backend (server) | [text](#490ab72226a2) |
 | bidi-js | 1.1.0 | MIT | Backend (server), Frontend (web client) | [text](#52bdba9bf5fa) |
@@ -303,7 +303,7 @@ third-party attributions.
 | body-parser | 2.4.0 | MIT | Backend (server) | [text](#7cb4d976f1c8) |
 | brace-expansion | 5.1.0 | MIT | Backend (server) | [text](#f36e2da26df2) |
 | browserslist | 4.29.3 | MIT | Backend (server) | [text](#2bccca04141d) |
-| browserslist | 4.29.6 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| browserslist | 4.29.6 | MIT | Frontend (web client) | [text](#2bccca04141d) |
 | buffer | 5.7.1 | MIT | Backend (server) | [text](#caf96060dc6d) |
 | buffer | 6.0.3 | MIT | Backend (server) | [text](#caf96060dc6d) |
 | buffer-crc32 | 1.0.0 | MIT | Backend (server) | [text](#696568bf81c2) |
@@ -313,7 +313,7 @@ third-party attributions.
 | call-bound | 1.0.4 | MIT | Backend (server) | [text](#3df72862fb6d) |
 | camelcase | 5.3.1 | MIT | Backend (server) | [text](#c9808a775260) |
 | caniuse-lite | 1.0.30001814 | CC-BY-4.0 | Backend (server) | [text](#7183ef9749eb) |
-| caniuse-lite | 1.0.30001829 | CC-BY-4.0 | Frontend (web client) | identifier only (no bundled text) |
+| caniuse-lite | 1.0.30001829 | CC-BY-4.0 | Frontend (web client) | [text](#7183ef9749eb) |
 | chai | 6.3.0 | MIT | Backend (server), Frontend (web client) | [text](#61a961d71ad3) |
 | chalk | 4.1.2 | MIT | Backend (server) | [text](#c9808a775260) |
 | chownr | 1.1.4 | ISC | Backend (server) | [text](#0ae52fe329cc) |
@@ -337,7 +337,7 @@ third-party attributions.
 | crc32-stream | 6.0.0 | MIT | Backend (server) | [text](#79bad9f51738) |
 | css-tree | 3.2.1 | MIT | Backend (server), Frontend (web client) | [text](#2a9c6ba31315) |
 | csstype | 3.2.3 | MIT | Backend (server) | [text](#6a972b33787e) |
-| csstype | 3.2.4 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| csstype | 3.2.4 | MIT | Frontend (web client) | [text](#6a972b33787e) |
 | data-urls | 8.0.0 | MIT | Backend (server), Frontend (web client) | [text](#745f4ee4c28f) |
 | dayjs | 1.11.23 | MIT | Backend (server) | [text](#16e34a46fa58) |
 | debug | 2.6.9 | MIT | Backend (server) | [text](#e670c0fae2fd) |
@@ -363,14 +363,14 @@ third-party attributions.
 | dunder-proto | 1.0.1 | MIT | Backend (server) | [text](#42fbee6b9cc2) |
 | ee-first | 1.1.1 | MIT | Backend (server) | [text](#d68cfda21300) |
 | electron-to-chromium | 1.5.443 | ISC | Backend (server) | [text](#94e2d6f90264) |
-| electron-to-chromium | 1.5.497 | ISC | Frontend (web client) | identifier only (no bundled text) |
+| electron-to-chromium | 1.5.497 | ISC | Frontend (web client) | [text](#94e2d6f90264) |
 | emoji-regex | 8.0.0 | MIT | Backend (server) | identifier only (no bundled text) |
 | encodeurl | 2.0.0 | MIT | Backend (server) | [text](#b4d257dd0d1c) |
 | end-of-stream | 1.4.5 | MIT | Backend (server) | [text](#3fe8d55a98db) |
 | entities | 4.5.0 | BSD-2-Clause | Backend (server) | [text](#0e57eeaccc07) |
 | entities | 7.0.1 | BSD-2-Clause | Backend (server) | [text](#0e57eeaccc07) |
 | entities | 8.1.0 | BSD-2-Clause | Backend (server) | [text](#0e57eeaccc07) |
-| entities | 9.0.0 | BSD-2-Clause | Frontend (web client) | identifier only (no bundled text) |
+| entities | 9.0.0 | BSD-2-Clause | Frontend (web client) | [text](#0e57eeaccc07) |
 | es-define-property | 1.0.1 | MIT | Backend (server) | [text](#3df72862fb6d) |
 | es-errors | 1.3.0 | MIT | Backend (server) | [text](#3df72862fb6d) |
 | es-module-lexer | 2.3.2 | MIT | Backend (server), Frontend (web client) | [text](#4b48a6b2bcf7) |
@@ -389,7 +389,7 @@ third-party attributions.
 | express | 5.2.1 | MIT | Backend (server) | [text](#93321073ebe5) |
 | express-session | 1.19.0 | MIT | Backend (server) | [text](#0cd80a92ba1f) |
 | fast-equals | 5.4.4 | MIT | Backend (server) | [text](#c0e4b0b30217) |
-| fast-equals | 5.4.7 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| fast-equals | 5.4.7 | MIT | Frontend (web client) | [text](#c0e4b0b30217) |
 | fast-fifo | 1.3.2 | MIT | Backend (server) | [text](#534b9a28dc55) |
 | fdir | 6.5.0 | MIT | Backend (server), Frontend (web client) | [text](#15e7786c7e68) |
 | fflate | 0.8.3 | MIT | Backend (server) | [text](#0a1df3a083d0) |
@@ -429,22 +429,22 @@ third-party attributions.
 | isarray | 1.0.0 | MIT | Backend (server) | identifier only (no bundled text) |
 | js-tokens | 4.0.0 | MIT | Backend (server), Frontend (web client) | [text](#7e02e9c37c88) |
 | jsdom | 30.1.2 | MIT | Backend (server) | [text](#c96049464aa9) |
-| jsdom | 30.1.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| jsdom | 30.1.3 | MIT | Frontend (web client) | [text](#c96049464aa9) |
 | jsesc | 3.1.0 | MIT | Backend (server), Frontend (web client) | identifier only (no bundled text) |
 | json5 | 2.2.3 | MIT | Backend (server), Frontend (web client) | [text](#5b43c9cb06b2) |
 | launder | 1.7.2 | MIT | Backend (server) | [text](#c77d3cf83c44) |
 | lazystream | 1.0.1 | MIT | Backend (server) | [text](#8fa26a0769b6) |
 | linkifyjs | 4.3.3 | MIT | Backend (server) | [text](#699b4f57c568) |
-| linkifyjs | 4.4.0 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| linkifyjs | 4.4.0 | MIT | Frontend (web client) | [text](#699b4f57c568) |
 | locate-path | 5.0.0 | MIT | Backend (server) | [text](#c9808a775260) |
 | lodash | 4.18.1 | MIT | Backend (server) | [text](#2314aa0e2bae) |
 | lru-cache | 11.5.3 | BlueOak-1.0.0 | Backend (server) | [text](#1a9975c75cfc) |
-| lru-cache | 11.5.4 | BlueOak-1.0.0 | Frontend (web client) | identifier only (no bundled text) |
+| lru-cache | 11.5.4 | BlueOak-1.0.0 | Frontend (web client) | [text](#1a9975c75cfc) |
 | lru-cache | 5.1.1 | ISC | Backend (server), Frontend (web client) | [text](#0ae52fe329cc) |
 | lucide-react | 0.468.0 | ISC | Backend (server), Frontend (web client) | [text](#092a9de2ea14) |
 | lz-string | 1.5.0 | MIT | Backend (server), Frontend (web client) | [text](#ceec5825cd62) |
 | magic-string | 1.4.3 | MIT | Backend (server) | [text](#cda0745d0629) |
-| magic-string | 1.4.5 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| magic-string | 1.4.5 | MIT | Frontend (web client) | [text](#cda0745d0629) |
 | marked | 17.0.6 | MIT | Backend (server), Frontend (web client) | [text](#dd923de97698) |
 | marked | 18.1.0 | MIT | Backend (server) | [text](#dd923de97698) |
 | math-intrinsics | 1.1.0 | MIT | Backend (server) | [text](#42fbee6b9cc2) |
@@ -465,17 +465,17 @@ third-party attributions.
 | ms | 2.1.3 | MIT | Backend (server), Frontend (web client) | [text](#e91069c31b4e) |
 | multer | 2.5.0 | MIT | Backend (server) | [text](#439f3e6479ac) |
 | nanoid | 3.3.19 | MIT | Backend (server) | [text](#33dc6a453e22) |
-| nanoid | 3.3.20 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| nanoid | 3.3.20 | MIT | Frontend (web client) | [text](#33dc6a453e22) |
 | nanoid | 6.0.2 | MIT | Backend (server) | [text](#9dbc0bfac235) |
 | napi-build-utils | 2.0.0 | MIT | Backend (server) | [text](#a9dd1c4bac78) |
 | negotiator | 1.1.0 | MIT | Backend (server) | [text](#8a160f8ccc7b) |
 | node-abi | 3.96.0 | MIT | Backend (server) | [text](#e2e31f442f03) |
 | node-releases | 2.0.57 | MIT | Backend (server) | [text](#b02a61dfa2f1) |
-| node-releases | 2.0.67 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| node-releases | 2.0.67 | MIT | Frontend (web client) | [text](#b02a61dfa2f1) |
 | normalize-path | 3.0.0 | MIT | Backend (server) | [text](#3d9abf2d92b0) |
 | object-inspect | 1.13.4 | MIT | Backend (server) | [text](#dd58f6060d93) |
 | obug | 2.2.1 | MIT | Backend (server) | [text](#e200d5c2b112) |
-| obug | 3.0.0 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| obug | 3.0.0 | MIT | Frontend (web client) | [text](#e200d5c2b112) |
 | on-finished | 2.4.1 | MIT | Backend (server) | [text](#5de22a7021a0) |
 | on-headers | 1.1.0 | MIT | Backend (server) | [text](#9b3c11c6f520) |
 | once | 1.4.0 | ISC | Backend (server) | [text](#0ae52fe329cc) |
@@ -485,7 +485,7 @@ third-party attributions.
 | p-try | 2.2.0 | MIT | Backend (server) | [text](#c9808a775260) |
 | parse-srcset | 1.0.2 | MIT | Backend (server) | [text](#92741828f9d7) |
 | parse5 | 8.0.1 | MIT | Backend (server) | [text](#2c01a01133de) |
-| parse5 | 8.1.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| parse5 | 8.1.1 | MIT | Frontend (web client) | [text](#2c01a01133de) |
 | parseurl | 1.3.3 | MIT | Backend (server) | [text](#9179082f29f0) |
 | path-exists | 4.0.0 | MIT | Backend (server) | [text](#c9808a775260) |
 | path-scurry | 3.0.0 | BlueOak-1.0.0 | Backend (server) | [text](#1a9975c75cfc) |
@@ -496,31 +496,31 @@ third-party attributions.
 | picomatch | 4.0.7 | MIT | Backend (server), Frontend (web client) | [text](#9219a3ebed1d) |
 | pngjs | 5.0.0 | MIT | Backend (server) | [text](#87ddba564a59) |
 | postcss | 8.5.28 | MIT | Backend (server) | [text](#a2764f26c504) |
-| postcss | 8.5.34 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| postcss | 8.5.34 | MIT | Frontend (web client) | [text](#a2764f26c504) |
 | prebuild-install | 7.1.3 | MIT | Backend (server) | [text](#bfea7a7ca3b8) |
 | pretty-format | 27.5.1 | MIT | Backend (server), Frontend (web client) | [text](#a80c79b8f80e) |
 | process | 0.11.10 | MIT | Backend (server) | [text](#ec35edfcd130) |
 | process-nextick-args | 2.0.1 | MIT | Backend (server) | [text](#f25d2af75b3e) |
 | prosemirror-changeset | 2.4.4 | MIT | Backend (server) | [text](#940ef9fe4ef9) |
-| prosemirror-changeset | 2.4.6 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| prosemirror-changeset | 2.4.6 | MIT | Frontend (web client) | [text](#940ef9fe4ef9) |
 | prosemirror-commands | 1.7.2 | MIT | Backend (server), Frontend (web client) | [text](#32b18408ca2d) |
 | prosemirror-dropcursor | 1.8.4 | MIT | Backend (server), Frontend (web client) | [text](#32b18408ca2d) |
 | prosemirror-gapcursor | 1.4.1 | MIT | Backend (server), Frontend (web client) | [text](#32b18408ca2d) |
 | prosemirror-history | 1.5.1 | MIT | Backend (server) | [text](#32b18408ca2d) |
-| prosemirror-history | 1.5.2 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| prosemirror-history | 1.5.2 | MIT | Frontend (web client) | [text](#32b18408ca2d) |
 | prosemirror-inputrules | 1.5.1 | MIT | Backend (server) | [text](#32b18408ca2d) |
-| prosemirror-inputrules | 1.7.0 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| prosemirror-inputrules | 1.7.0 | MIT | Frontend (web client) | [text](#32b18408ca2d) |
 | prosemirror-keymap | 1.2.3 | MIT | Backend (server), Frontend (web client) | [text](#32b18408ca2d) |
 | prosemirror-model | 1.25.12 | MIT | Backend (server) | [text](#32b18408ca2d) |
-| prosemirror-model | 1.25.13 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| prosemirror-model | 1.25.13 | MIT | Frontend (web client) | [text](#32b18408ca2d) |
 | prosemirror-schema-list | 1.5.1 | MIT | Backend (server) | [text](#32b18408ca2d) |
-| prosemirror-schema-list | 1.6.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| prosemirror-schema-list | 1.6.1 | MIT | Frontend (web client) | [text](#32b18408ca2d) |
 | prosemirror-state | 1.4.4 | MIT | Backend (server), Frontend (web client) | [text](#32b18408ca2d) |
 | prosemirror-tables | 1.8.5 | MIT | Backend (server), Frontend (web client) | [text](#3363c2fef90a) |
 | prosemirror-transform | 1.12.2 | MIT | Backend (server) | [text](#32b18408ca2d) |
-| prosemirror-transform | 1.12.7 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| prosemirror-transform | 1.12.7 | MIT | Frontend (web client) | [text](#32b18408ca2d) |
 | prosemirror-view | 1.42.6 | MIT | Backend (server) | [text](#32b18408ca2d) |
-| prosemirror-view | 1.44.0 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| prosemirror-view | 1.44.0 | MIT | Frontend (web client) | [text](#32b18408ca2d) |
 | proxy-addr | 2.0.8 | MIT | Backend (server) | [text](#49fa72ab1de5) |
 | pump | 3.0.4 | MIT | Backend (server) | [text](#3fe8d55a98db) |
 | punycode | 2.3.1 | MIT | Backend (server), Frontend (web client) | identifier only (no bundled text) |
@@ -532,9 +532,9 @@ third-party attributions.
 | raw-body | 3.0.2 | MIT | Backend (server) | [text](#b5954f59305d) |
 | rc | 1.2.8 | (BSD-2-Clause OR MIT OR Apache-2.0) | Backend (server) | [text](#8b7810752e66) |
 | react | 19.3.0 | MIT | Backend (server) | [text](#cf9b17822d1f) |
-| react | 19.3.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| react | 19.3.1 | MIT | Frontend (web client) | [text](#cf9b17822d1f) |
 | react-dom | 19.3.0 | MIT | Backend (server) | [text](#cf9b17822d1f) |
-| react-dom | 19.3.1 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| react-dom | 19.3.1 | MIT | Frontend (web client) | [text](#cf9b17822d1f) |
 | react-is | 17.0.2 | MIT | Backend (server), Frontend (web client) | [text](#a80c79b8f80e) |
 | react-refresh | 0.18.0 | MIT | Backend (server), Frontend (web client) | [text](#cf9b17822d1f) |
 | readable-stream | 2.3.8 | MIT | Backend (server) | [text](#4f8ade273d40) |
@@ -546,7 +546,7 @@ third-party attributions.
 | require-from-string | 2.0.2 | MIT | Backend (server), Frontend (web client) | [text](#937e8ea6d28e) |
 | require-main-filename | 2.0.0 | ISC | Backend (server) | [text](#59f5ade0fa9a) |
 | rollup | 4.63.5 | MIT | Backend (server) | [text](#8c6d63129b7d) |
-| rollup | 4.69.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| rollup | 4.69.3 | MIT | Frontend (web client) | [text](#d9d1e4c18a11) |
 | rope-sequence | 1.3.4 | MIT | Backend (server), Frontend (web client) | [text](#962bf55435d8) |
 | router | 2.2.0 | MIT | Backend (server) | [text](#59ebe0cf27c4) |
 | rxjs | 7.8.2 | Apache-2.0 | Backend (server) | [text](#d2471b7a8022) |
@@ -558,7 +558,7 @@ third-party attributions.
 | saxes | 6.0.0 | ISC | Backend (server), Frontend (web client) | identifier only (no bundled text) |
 | scheduler | 0.28.0 | MIT | Backend (server), Frontend (web client) | [text](#cf9b17822d1f) |
 | semver | 6.3.1 | ISC | Backend (server) | [text](#0ae52fe329cc) |
-| semver | 6.3.2 | ISC | Frontend (web client) | identifier only (no bundled text) |
+| semver | 6.3.2 | ISC | Frontend (web client) | [text](#0ae52fe329cc) |
 | semver | 7.8.5 | ISC | Backend (server) | [text](#0ae52fe329cc) |
 | send | 1.2.1 | MIT | Backend (server) | [text](#f4b733956caa) |
 | serve-static | 2.2.1 | MIT | Backend (server) | [text](#d80ea12109c5) |
@@ -572,7 +572,7 @@ third-party attributions.
 | simple-concat | 1.0.1 | MIT | Backend (server) | [text](#df12b5d07fbd) |
 | simple-get | 4.0.1 | MIT | Backend (server) | [text](#df12b5d07fbd) |
 | source-map-js | 1.2.2 | BSD-3-Clause | Backend (server) | [text](#6ead954f9672) |
-| source-map-js | 1.3.0 | BSD-3-Clause | Frontend (web client) | identifier only (no bundled text) |
+| source-map-js | 1.3.0 | BSD-3-Clause | Frontend (web client) | [text](#6ead954f9672) |
 | statuses | 2.0.2 | MIT | Backend (server) | [text](#bc11a2b203c7) |
 | std-env | 4.3.0 | MIT | Backend (server), Frontend (web client) | [text](#f7673e959327) |
 | streamsearch | 1.1.0 | MIT | Backend (server) | [text](#7c28463b739e) |
@@ -590,17 +590,17 @@ third-party attributions.
 | teex | 1.0.1 | MIT | Backend (server) | [text](#bddbf800aca6) |
 | text-decoder | 1.2.7 | Apache-2.0 | Backend (server) | [text](#283ea6cc2997) |
 | tinybench | 6.2.1 | MIT | Backend (server) | [text](#551dde963924) |
-| tinybench | 6.2.5 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| tinybench | 6.2.5 | MIT | Frontend (web client) | [text](#551dde963924) |
 | tinyexec | 1.3.1 | MIT | Backend (server) | [text](#1b5f37fd06c1) |
-| tinyexec | 1.4.0 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| tinyexec | 1.4.0 | MIT | Frontend (web client) | [text](#1b5f37fd06c1) |
 | tinyglobby | 0.2.17 | MIT | Backend (server), Frontend (web client) | [text](#4918b99deb04) |
 | tldts | 7.4.18 | MIT | Backend (server) | [text](#417c6c9f11c4) |
-| tldts | 7.6.4 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| tldts | 7.6.4 | MIT | Frontend (web client) | [text](#417c6c9f11c4) |
 | tldts-core | 7.4.18 | MIT | Backend (server) | [text](#417c6c9f11c4) |
-| tldts-core | 7.6.4 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| tldts-core | 7.6.4 | MIT | Frontend (web client) | [text](#417c6c9f11c4) |
 | toidentifier | 1.0.1 | MIT | Backend (server) | [text](#8d512baec1ac) |
 | tough-cookie | 6.0.2 | BSD-3-Clause | Backend (server) | [text](#0b3ed4872179) |
-| tough-cookie | 6.1.0 | BSD-3-Clause | Frontend (web client) | identifier only (no bundled text) |
+| tough-cookie | 6.1.0 | BSD-3-Clause | Frontend (web client) | [text](#0b3ed4872179) |
 | tr46 | 7.0.0 | MIT | Backend (server), Frontend (web client) | [text](#85455827a2fc) |
 | tree-kill | 1.2.2 | MIT | Backend (server) | [text](#9eee4d595c52) |
 | tslib | 2.8.1 | 0BSD | Backend (server) | [text](#210b19e54313) |
@@ -609,25 +609,25 @@ third-party attributions.
 | type-is | 2.1.0 | MIT | Backend (server) | [text](#7cb4d976f1c8) |
 | uid-safe | 2.1.5 | MIT | Backend (server) | [text](#48fa784cab04) |
 | undici | 8.12.3 | MIT | Backend (server) | [text](#fe64958bfaef) |
-| undici | 8.14.0 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| undici | 8.14.0 | MIT | Frontend (web client) | [text](#fe64958bfaef) |
 | undici-types | 8.9.0 | MIT | Backend (server) | [text](#fe64958bfaef) |
 | unpipe | 1.0.0 | MIT | Backend (server) | [text](#072fb4ea37f0) |
 | update-browserslist-db | 1.3.3 | MIT | Backend (server) | [text](#1017334f27eb) |
-| update-browserslist-db | 1.4.0 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| update-browserslist-db | 1.4.0 | MIT | Frontend (web client) | [text](#1017334f27eb) |
 | use-sync-external-store | 1.7.0 | MIT | Backend (server), Frontend (web client) | [text](#cf9b17822d1f) |
 | util-deprecate | 1.0.2 | MIT | Backend (server) | [text](#ff15562c1fef) |
 | vary | 1.1.2 | MIT | Backend (server) | [text](#0696190d4967) |
 | vite | 7.3.7 | MIT | Backend (server) | [text](#a26fe66748b6) |
-| vite | 7.3.8 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| vite | 7.3.8 | MIT | Frontend (web client) | [text](#a26fe66748b6) |
 | vitest | 5.0.3 | MIT | Backend (server) | [text](#6768310b21fc) |
-| vitest | 5.1.2 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| vitest | 5.1.2 | MIT | Frontend (web client) | [text](#d0d48da56b53) |
 | w3c-keyname | 2.2.8 | MIT | Backend (server), Frontend (web client) | [text](#4c54c0a6cedf) |
 | w3c-xmlserializer | 6.0.0 | MIT | Backend (server), Frontend (web client) | [text](#4399cbf27f44) |
 | webdav-server | 2.6.3 | Unlicense | Backend (server) | [text](#79d0fc447160) |
 | webidl-conversions | 8.0.1 | BSD-2-Clause | Backend (server), Frontend (web client) | [text](#cc645a131c94) |
 | whatwg-mimetype | 5.0.0 | MIT | Backend (server), Frontend (web client) | [text](#745f4ee4c28f) |
 | whatwg-url | 17.2.0 | MIT | Backend (server) | [text](#abf630135f66) |
-| whatwg-url | 17.3.0 | MIT | Frontend (web client) | identifier only (no bundled text) |
+| whatwg-url | 17.3.0 | MIT | Frontend (web client) | [text](#abf630135f66) |
 | which-module | 2.0.1 | ISC | Backend (server) | [text](#0a540eaff38c) |
 | why-is-node-running | 3.2.1 | MIT | Backend (server), Frontend (web client) | [text](#a6147f68efd3) |
 | wrap-ansi | 6.2.0 | MIT | Backend (server) | [text](#c9808a775260) |
