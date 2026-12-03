@@ -1,5 +1,33 @@
 # DumpBox release manifest
 
+## 1.1.2 — published assets
+
+**Version:** 1.1.2. The release is identified by the Git tag `v1.1.2` and
+published on GitHub Releases. The 1.1.2 release is a desktop update: it
+publishes the Linux desktop packages (AppImage and Debian `.deb`) and their
+checksum. The server is unchanged at v1.1.1; no server bundle is part of this
+release, and no server upgrade is required.
+
+| Name | Contents / status |
+|---|---|
+| `dumpbox-1.1.2-x86_64.AppImage` | Primary Linux x86_64 desktop client; 89,848,312 bytes; launcher name `dumpbox` |
+| `dumpbox-client_1.1.2_amd64.deb` | Debian-family desktop client; 9,243,670 bytes; `Name=dumpbox` |
+| `SHA256SUMS` | SHA-256 checksums for exactly the two desktop packages above |
+| `SOURCE-MANIFEST.sha256` | SHA-256 inventory of the public source tree |
+| `SOURCE-MANIFEST.digest` | SHA-256 digest of `SOURCE-MANIFEST.sha256` |
+
+Published `SHA256SUMS` (exact digests of the uploaded assets):
+
+```text
+b255525129296f880a9e826a54d14e9ba81e4f7c3d27f83d02e49a4a9bf40812  dumpbox-1.1.2-x86_64.AppImage
+40e07875432b5dcbd0e0f092b90ccff4ef91507f854093bab331424497f9ac12  dumpbox-client_1.1.2_amd64.deb
+```
+
+Upgrade note: install the `.deb` over an existing `dumpbox-client` package
+(settings preserved) or replace the AppImage. To roll back, install the
+previous package from the v1.1.0 release. The server remains at v1.1.1; the
+database schema stays version 36.
+
 ## 1.1.1 — published assets
 
 **Version:** 1.1.1. The release is identified by the Git tag `v1.1.1` and

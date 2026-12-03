@@ -731,7 +731,7 @@ third-party attributions.
 | rust:dpi | 0.1.2 | Apache-2.0 AND MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:dtoa | 1.0.11 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:dtoa-short | 0.3.5 | MPL-2.0 | Desktop (Rust) | [text](#5a857c8b758a) |
-| rust:dumpbox-native | 1.1.1 | MIT (project) | First-party Rust code | Project source; see root `LICENSE` |
+| rust:dumpbox-native | 1.1.2 | MIT (project) | First-party Rust code | Project source; see root `LICENSE` |
 | rust:dumpbox-native-transport | 0.1.0 | MIT (project) | First-party Rust code | Project source; see root `LICENSE` |
 | rust:dunce | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:dyn-clone | 1.0.20 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |

@@ -6,13 +6,13 @@ require Docker, and does not change your server.
 
 ## Primary format: AppImage (Linux, x86_64)
 
-`DumpBox-1.1.0-x86_64.AppImage` is the recommended desktop download. It is a
+`dumpbox-1.1.2-x86_64.AppImage` is the recommended desktop download. It is a
 single file you can run on most Linux distributions — Linux Mint, Ubuntu,
 Pop!_OS, Fedora, openSUSE and others — without installing it. It is built from
 the included Tauri/native client source; see
 [Client provenance](reference/CLIENT-PROVENANCE.md).
 
-1. Download `DumpBox-1.1.0-x86_64.AppImage` and verify it against
+1. Download `dumpbox-1.1.2-x86_64.AppImage` and verify it against
    `SHA256SUMS` on the same computer:
 
    ```sh
@@ -22,8 +22,8 @@ the included Tauri/native client source; see
 2. Make it executable and run it:
 
    ```sh
-   chmod +x DumpBox-1.1.0-x86_64.AppImage
-   ./DumpBox-1.1.0-x86_64.AppImage
+   chmod +x dumpbox-1.1.2-x86_64.AppImage
+   ./dumpbox-1.1.2-x86_64.AppImage
    ```
 
    You can also double-click it in your file manager if your desktop permits
@@ -36,15 +36,15 @@ the included Tauri/native client source; see
    checkout, run:
 
    ```sh
-   ./deploy/desktop/integrate-desktop.sh /absolute/path/to/DumpBox-1.1.0-x86_64.AppImage
+   ./deploy/desktop/integrate-desktop.sh /absolute/path/to/dumpbox-1.1.2-x86_64.AppImage
    ```
 
-   DumpBox should then appear in your desktop's application menu. Integration
-   was observed on an earlier release candidate with Linux Mint 22.3/Cinnamon;
-   it has not been re-verified for the current 1.1.0 artifact or on other
-   desktops. You can launch it there even after you close the terminal. Running
-   the script again safely replaces the launcher; it never creates duplicates.
-   To remove just the menu entry later:
+   DumpBox should then appear in your desktop's application menu under the name
+   `dumpbox` (lowercase). Integration was observed with Linux Mint 22.3/Cinnamon
+   on a release candidate; the generated launcher carries `Name=dumpbox` and
+   `StartupWMClass=dumpbox`. You can launch it there even after you close the
+   terminal. Running the script again safely replaces the launcher; it never
+   creates duplicates. To remove just the menu entry later:
 
    ```sh
    ./deploy/desktop/unintegrate-desktop.sh
@@ -83,13 +83,24 @@ the included Tauri/native client source; see
 
 ## Additional format: Debian package (`.deb`)
 
-A Debian-family package, `dumpbox-client_1.1.0_amd64.deb`, is also built from
+A Debian-family package, `dumpbox-client_1.1.2_amd64.deb`, is also built from
 the included source. It is an **additional** package for people who prefer a
 system-integrated install; the AppImage is the primary deliverable.
 
 ```sh
-sudo apt install ./dumpbox-client_1.1.0_amd64.deb
+sudo apt install ./dumpbox-client_1.1.2_amd64.deb
 ```
+
+After installation, the application menu entry is named `dumpbox` (lowercase).
+Confirm it with:
+
+```sh
+dpkg -s dumpbox-client | grep '^Version'
+grep '^Name=' /usr/share/applications/dumpbox-client.desktop
+```
+
+`Name=dumpbox` should be printed. The `StartupWMClass` is `dumpbox` and the
+icon is the official black-and-white cube (`Icon=dumpbox`).
 
 Using `./` makes apt resolve local dependencies. It declares WebKitGTK 4.1 and
 GTK 3 as dependencies; on newer Debian/Ubuntu the GTK 3 package is named
@@ -101,7 +112,7 @@ package evidence.
 
 ## Formats not built
 
-RPM, Flatpak and Arch packages are **not included in 1.1.0**. Do not install a
+RPM, Flatpak and Arch packages are **not included in 1.1.2**. Do not install a
 DumpBox RPM, Flatpak or Arch package from an unverified source. See
 [Downloads](DOWNLOADS.md) and [Platform support](PLATFORM-SUPPORT.md).
 
@@ -117,6 +128,11 @@ on a phone or tablet this is the supported way. See
 Download the new AppImage (or package) and replace the old file. Your server
 address and login are kept in your user settings, not in the app file. There is
 no automatic updater yet; see [Updates & rollback](UPDATES-AND-ROLLBACK.md).
+
+To roll back to a previous desktop version, reinstall the earlier `.deb`
+(`sudo apt install ./dumpbox-client_<old>_amd64.deb`) or restore the previous
+AppImage; your settings and connection data are preserved. The 1.1.0 Debian
+package remains published on the v1.1.0 release.
 
 ## Uninstalling the client
 

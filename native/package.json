@@ -1,7 +1,7 @@
 {
   "name": "dumpbox-native-shell",
   "private": true,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "scripts": {
     "build:web": "npm --prefix ../frontend run build -- --base /dumpbox/ --outDir ../native/app-dist/dumpbox --emptyOutDir",
     "tauri": "tauri"

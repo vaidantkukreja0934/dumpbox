@@ -125,14 +125,16 @@ included:
 
 | Format | Status |
 | --- | --- |
-| Linux x86_64 AppImage | built from included source; primary download |
-| Debian `.deb` | last published in 1.1.0 with a published checksum; not rebuilt for 1.1.1 |
+| Linux x86_64 AppImage | built from included source; primary download; published in 1.1.2 |
+| Debian `.deb` | published in 1.1.2 with a published checksum |
 | RPM / Flatpak / Arch PKGBUILD | not built; each needs its own build environment and verification |
 
-The 1.1.0 Debian metadata declares `libgtk-3-0`, while newer Debian/Ubuntu
-releases ship `libgtk-3-0t64`. This must be verified by dependency resolution in
-an isolated environment; compatibility-sensitive package identity is not
-changed without evidence.
+The 1.1.2 Debian metadata declares WebKitGTK 4.1 and GTK 3 dependencies
+(`libwebkit2gtk-4.1-0`, `libgtk-3-0`); newer Debian/Ubuntu releases ship
+`libgtk-3-0t64`, observed locally to provide the declared `libgtk-3-0`
+library. Dependency resolution in an isolated environment remains the
+authoritative check; compatibility-sensitive package identity is not changed
+without evidence.
 
 ## 8. Remaining limitations
 

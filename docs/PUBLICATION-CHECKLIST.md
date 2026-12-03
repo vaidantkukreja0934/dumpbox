@@ -11,7 +11,10 @@ followed the same checklist; its state is recorded in `RELEASE-MANIFEST.md`
 and in the release's `SHA256SUMS`. The v1.1.1 publication (tag `v1.1.1`,
 release [DumpBox 1.1.1](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.1))
 is a server-only release following the same checklist; its state is recorded in
-`RELEASE-MANIFEST.md` and in the release's `SHA256SUMS`.
+`RELEASE-MANIFEST.md` and in the release's `SHA256SUMS`. The v1.1.2 publication
+(tag `v1.1.2`, release [DumpBox 1.1.2](https://github.com/vaidantkukreja0934/dumpbox/releases/tag/v1.1.2))
+is a desktop-only release (AppImage + Debian `.deb` + `SHA256SUMS`) following
+the same checklist; the server remains at v1.1.1.
 
 ## Publication record
 

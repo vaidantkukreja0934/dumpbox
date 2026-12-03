@@ -170,6 +170,37 @@ Verification actually executed for this release:
 These are v1.1.1 results. The v1.1.0 evidence below remains historical; do not
 attribute one release's results to the other.
 
+### v1.1.2 verification evidence
+
+The v1.1.2 release is a desktop-only release built from the tagged `v1.1.2`
+source (server payload unchanged, still v1.1.1). The verification actually
+executed for that release:
+
+- **Frontend unit tests:** `npm --prefix frontend test` (Vitest) — 342 tests
+  passed / 46 files (RC=0).
+- **Frontend build and drift:** `npm --prefix native run build:web` passed;
+  `scripts/test-frontend-dist-drift.js` — 16 files identical, dist drift OK.
+- **Desktop builds:** `npx tauri build --bundles deb appimage` succeeded
+  (Rust 1.99.1, WebKitGTK 4.1); produced `dumpbox-client_1.1.2_amd64.deb`
+  and `dumpbox-1.1.2-x86_64.AppImage`.
+- **Debian metadata / desktop integration:** `dpkg-deb -I`/`-c` checks passed
+  (Package `dumpbox-client`, Version 1.1.2, correct Depends, `usr/bin/dumpbox`
+  present); extracted `.desktop` files (deb and AppImage payload) both contain
+  `Name=dumpbox`, `StartupWMClass=dumpbox`, `Exec=dumpbox`, `Icon=dumpbox`;
+  `desktop-file-validate` passes both.
+- **AppImage payload:** `--appimage-extract` clean; LICENSE/MPL-2.0/
+  THIRD-PARTY-NOTICES/THIRD-PARTY-LICENSE-TEXTS present.
+- **PDF fullscreen fix inclusion:** the fullscreen fallback string
+  (`Fullscreen is not available`) is present in the bundled webview assets of
+  both packages.
+- **Asset checksums:** `SHA256SUMS` written and self-consistent; sha256
+  `40e07875432b5dcbd0e0f092b90ccff4ef91507f854093bab331424497f9ac12` (deb) and
+  `b255525129296f880a9e826a54d14e9ba81e4f7c3d27f83d02e49a4a9bf40812`
+  (AppImage).
+- **Not run locally:** `lintian` (not installed on this host; runs in CI).
+  Live desktop GUI launch/fullscreen was not exercised (headless host); the
+  bundled frontend is covered by the server-side Chromium fullscreen regression.
+
 ### v1.1.0 verification evidence
 
 The v1.1.0 release was built from the tagged `v1.1.0` source. The verification

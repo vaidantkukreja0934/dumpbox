@@ -177,6 +177,29 @@ dpkg-deb -I dumpbox-client_1.1.0_amd64.deb
 dpkg-deb -c dumpbox-client_1.1.0_amd64.deb
 ```
 
+## v1.1.2 build provenance
+
+The v1.1.2 desktop packages were built on this host from the tagged `v1.1.2`
+source, using the lockfile-driven clean installs above and the same toolchain
+(Node 22.23.3, npm 10.9.9, rustc/cargo 1.99.1, tauri-cli 2.12.4, WebKitGTK
+2.52.6, GTK 3.24.41). The server payload is unchanged from v1.1.1 and is not
+rebuilt. The built files were verified (integrity, `dpkg-deb -I` metadata,
+`.desktop` contents, AppImage payload, presence of the PDF fullscreen fallback
+in the webview assets, exact sizes and SHA-256 digests) and uploaded to the
+v1.1.2 GitHub release; the published `SHA256SUMS` contains their digests:
+
+| Asset | SHA-256 |
+|---|---|
+| `dumpbox-1.1.2-x86_64.AppImage` | `b255525129296f880a9e826a54d14e9ba81e4f7c3d27f83d02e49a4a9bf40812` |
+| `dumpbox-client_1.1.2_amd64.deb` | `40e07875432b5dcbd0e0f092b90ccff4ef91507f854093bab331424497f9ac12` |
+
+The 1.1.2 launcher metadata is `Name=dumpbox` (lowercase) with
+`StartupWMClass=dumpbox`; the built `.desktop` files from both the deb and the
+AppImage payload pass `desktop-file-validate`. The drift check
+`node scripts/test-frontend-dist-drift.js` passed for the build. The same
+reproducibility caveats as the earlier records apply: no clean-room
+second-machine build, no signing.
+
 ## v1.1.0 build provenance
 
 The v1.1.0 desktop packages and server ZIP were built on this host from the
