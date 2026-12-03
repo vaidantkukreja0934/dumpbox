@@ -20,7 +20,7 @@ viewer fixes.
 Published `SHA256SUMS` (exact digest of the uploaded asset):
 
 ```text
-90271b1de58f52f540876c560a5fe82a1fc52bb220e5161556acd9ba63468ba1  dumpbox-server-1.1.1.zip
+2ad5f3891098eae783c6249bdfc7a5d913b2b216732fbe73823a0cca9a874443  dumpbox-server-1.1.1.zip
 ```
 
 Upgrade note: v1.0.0 and v1.1.0 installations upgrade in place with
