@@ -14,15 +14,17 @@ maintainer guide, not a user installation guide.
 | --- | --- |
 | Repository | `dumpbox` |
 | Product | DumpBox |
-| Version | `1.1.1` |
-| Git tag | `v1.1.1` |
-| Server archive | `dumpbox-server-1.1.1.zip` |
-| Debian package | last published for 1.1.0; not rebuilt for 1.1.1 |
-| AppImage | last published for 1.1.0; not rebuilt for 1.1.1 |
+| Server version | `1.1.1` (unchanged by the 1.1.2 desktop release) |
+| Desktop version | `1.1.2` |
+| Git tag | `v1.1.2` |
+| Server archive | `dumpbox-server-1.1.1.zip` (published unchanged on the v1.1.1 release) |
+| Debian package | `dumpbox-client_1.1.2_amd64.deb` |
+| AppImage | `dumpbox-1.1.2-x86_64.AppImage` |
 | Checksums | `release/SHA256SUMS` |
 | Release notes | `RELEASE-NOTES.md` |
 
-The 1.1.1 release publishes the server bundle only; the desktop packages remain the 1.1.0 builds.
+The 1.1.2 release publishes the desktop packages; the server payload is
+unchanged from the v1.1.1 release and is not rebuilt or re-labelled.
 
 The version is declared in `package.json`, `frontend/package.json`,
 `native/package.json`, `native/src-tauri/tauri.conf.json` and
@@ -118,9 +120,9 @@ copy the two files to `release/` using the exact public names above:
 
 ```sh
 cp native/src-tauri/target/release/bundle/appimage/*.AppImage \
-   release/DumpBox-1.1.0-x86_64.AppImage
+   release/dumpbox-1.1.2-x86_64.AppImage
 cp native/src-tauri/target/release/bundle/deb/*.deb \
-   release/dumpbox-client_1.1.0_amd64.deb
+   release/dumpbox-client_1.1.2_amd64.deb
 ```
 
 The AppImage is the primary client download. The `.deb` is an additional
@@ -203,14 +205,27 @@ Also inspect, do not just trust the tests:
 
 - `unzip -l release/dumpbox-server-1.1.1.zip` — no `.env`, database, private
   report, `node_modules` or home-directory paths.
-- The 1.1.0 desktop packages remain published on the 1.1.0 release; they are
-  not rebuilt or re-uploaded for 1.1.1.
+- The 1.1.2 desktop packages are inspected after build (`.desktop` name,
+  launcher metadata, AppImage payload, checksums); see
+  `docs/TESTING.md` v1.1.2 evidence.
+- The 1.1.0 desktop packages remain published on the 1.1.0 release as a
+  rollback option; they are not rebuilt or re-uploaded.
 
 ## Reproducibility
 
 The build is lockfile-pinned but **not byte-for-byte reproducible**. Tauri and
 AppImage tooling embed timestamps and build paths. A second build on another
 machine can produce different bytes with the same behaviour.
+
+What is verified for 1.1.2 (desktop):
+
+- Both client packages were rebuilt from the tagged v1.1.2 source with the
+  committed lockfiles; their `SHA256SUMS` match the uploaded assets, and the
+  packages report version 1.1.2.
+- The launcher templates and built `.desktop` files show `Name=dumpbox` and
+  `StartupWMClass=dumpbox`; `desktop-file-validate` passes.
+- The bundled webview assets carry the PDF fullscreen fix (fallback string
+  present); the frontend unit suite (342 tests) passes.
 
 What is verified for 1.1.1:
 

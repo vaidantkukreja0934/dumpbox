@@ -175,15 +175,19 @@ The optional Linux desktop app is published as an AppImage and a Debian `.deb` p
 
 ## 📦 Downloads & platform support
 
-| Package | dumpbox 1.1.1 |
+| Package | dumpbox 1.1.1 server / 1.1.2 desktop |
 | --- | --- |
 | Linux x86_64 server bundle | ✅ Published (1.1.1) |
-| Linux x86_64 desktop AppImage | 1.1.0 package (still available; not rebuilt for 1.1.1) |
-| Debian-family desktop `.deb` | 1.1.0 package (still available; not rebuilt for 1.1.1) |
+| Linux x86_64 desktop AppImage | ✅ Published (1.1.2) |
+| Debian-family desktop `.deb` | ✅ Published (1.1.2) |
 | RPM, Flatpak, Arch packages | Not included |
 | Native Android, macOS or Windows app | Not included — use the browser |
 
-The desktop packages were last published for 1.1.0 and remain compatible with a 1.1.1 server; the browser client served by 1.1.1 contains the latest PDF fixes. Both desktop packages require WebKitGTK 4.1 and GTK 3 system libraries. The AppImage does not bundle the complete system web engine. Check [platform support](docs/PLATFORM-SUPPORT.md) for details.
+The desktop packages are published for 1.1.2 and remain compatible with the
+1.1.1 server; the 1.1.2 desktop bundles carry the current PDF viewer fixes,
+including fullscreen with an expanded-view fallback. Both desktop packages
+require WebKitGTK 4.1 and GTK 3 system libraries. The AppImage does not bundle
+the complete system web engine. Check [platform support](docs/PLATFORM-SUPPORT.md) for details.
 
 ## 🔒 Your data. Your responsibility.
 

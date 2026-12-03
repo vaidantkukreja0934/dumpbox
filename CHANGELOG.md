@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.1.2] — 2026-12-03
+
+Incremental desktop update on the v1.1.1 release: no schema migration, no server
+change, and no data conversion. The server remains at v1.1.1; only the desktop
+client packages are new. Existing desktop installations keep their settings,
+server address and login.
+
+- **Lowercase launcher branding.** The Debian and AppImage launcher templates
+  now use `Name=dumpbox` and `StartupWMClass=dumpbox` (previously
+  `Name=DumpBox` / `StartupWMClass=Dumpbox`). The AppImage artifact is renamed
+  to `dumpbox-<version>-x86_64.AppImage` to match the product name. The
+  executable name (`dumpbox`), package identity (`dumpbox-client`) and the
+  official black-and-white cube icon are unchanged.
+- **PDF fullscreen parity.** The desktop webview assets are rebuilt from the
+  shared frontend and now include the v1.1.1 PDF viewer fixes: working
+  fullscreen via the Fullscreen API and an expanded in-page fallback when
+  fullscreen is unsupported or blocked, plus the earlier PDF rendering
+  reliability fixes. No server-side dependencies were introduced.
+- **Version alignment.** Root, frontend and native package metadata, Tauri
+  configuration, Cargo metadata and the Debian changelog all report 1.1.2.
+- **Desktop release assets.** `dumpbox-client_1.1.2_amd64.deb` and
+  `dumpbox-1.1.2-x86_64.AppImage` with `SHA256SUMS`.
+
 ## [1.1.1] — 2026-12-03
 
 Incremental update on v1.1.0: no schema migration, no data conversion, and the

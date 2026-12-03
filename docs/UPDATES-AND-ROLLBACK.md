@@ -35,11 +35,13 @@ There is no automatic updater and no update channel. Download the newer `.deb`
 and install it over the existing package:
 
 ```sh
-sudo apt install ./dumpbox-client_1.1.0_amd64.deb
+sudo apt install ./dumpbox-client_1.1.2_amd64.deb
 ```
 
 Your server address and login are stored in your user settings, not in the
-package, so they survive a client update. See
+package, so they survive a client update. To roll back, install an earlier
+`.deb` over it (for example the 1.1.0 package from the v1.1.0 release) or
+restore the previous AppImage; settings are preserved. See
 [Desktop client installation](CLIENT-INSTALL.md).
 
 ## Version compatibility

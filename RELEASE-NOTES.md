@@ -1,4 +1,42 @@
 # DumpBox release notes
+## 1.1.2 — 2026-12-03
+
+**Status: published.** Incremental desktop update on v1.1.1. The release is
+tagged `v1.1.2` and published on GitHub Releases with the Linux desktop packages
+and `SHA256SUMS`; checksums are recorded in `RELEASE-MANIFEST.md`. The server
+is unchanged at v1.1.1 and does not need to be upgraded for this release.
+
+### What's new
+
+- **Lowercase launcher branding.** The Linux desktop launcher now shows
+  `dumpbox` (lowercase) in the application menu, matching the product name.
+  Both the Debian package and the AppImage integration carry `Name=dumpbox`
+  and `StartupWMClass=dumpbox`. The AppImage artifact name is now
+  `dumpbox-<version>-x86_64.AppImage`.
+- **PDF fullscreen parity.** The desktop bundles the current web interface,
+  including the PDF viewer fullscreen fix and its expanded-view fallback from
+  the v1.1.1 server frontend.
+
+### Desktop assets
+
+| Asset | SHA-256 |
+|---|---|
+| `dumpbox-1.1.2-x86_64.AppImage` | `b255525129296f880a9e826a54d14e9ba81e4f7c3d27f83d02e49a4a9bf40812` |
+| `dumpbox-client_1.1.2_amd64.deb` | `40e07875432b5dcbd0e0f092b90ccff4ef91507f854093bab331424497f9ac12` |
+
+### Installing / upgrading
+
+Download the package and `SHA256SUMS`, verify the checksum, then:
+
+- AppImage: `chmod +x dumpbox-1.1.2-x86_64.AppImage && ./dumpbox-1.1.2-x86_64.AppImage`
+  (optionally integrate it into the application menu).
+- Debian: `sudo apt install ./dumpbox-client_1.1.2_amd64.deb` — installing over
+  an existing `dumpbox-client` package preserves your settings, server address
+  and login. To roll back, install the previous package (e.g. the 1.1.0
+  package from the v1.1.0 release) over it.
+
+The server remains compatible at v1.1.1 and does not require a forced upgrade.
+
 ## 1.1.1 — 2026-12-03
 
 **Status: published.** Incremental server update on v1.1.0. The release is

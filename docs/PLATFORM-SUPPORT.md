@@ -25,8 +25,8 @@ ARM64 claim is made.
 
 | Platform | Status |
 | --- | --- |
-| Linux x86_64 — AppImage | **Primary format.** Published in the 1.1.0 release (desktop package not rebuilt for 1.1.1); checksum in `SHA256SUMS`; launch checked in the available Linux environment |
-| Debian-family Linux (`.deb`) | Additional published package, built from included source; declares WebKitGTK 4.1 and GTK 3 dependencies |
+| Linux x86_64 — AppImage | **Primary format.** Published in the 1.1.2 release; checksum in `SHA256SUMS`; launcher name `dumpbox`; web assets carry the PDF fullscreen fix |
+| Debian-family Linux (`.deb`) | Additional published package (1.1.2), built from included source; declares WebKitGTK 4.1 and GTK 3 dependencies |
 | Fedora / openSUSE (`.rpm`) | Not included; needs an RPM builder and dependency verification |
 | Flatpak | Not included; needs a manifest and sandbox permission review |
 | Arch (PKGBUILD) | Not included; needs an Arch build environment |
