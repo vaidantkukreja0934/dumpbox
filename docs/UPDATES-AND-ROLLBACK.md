@@ -15,7 +15,10 @@ The upgrade script:
 
 1. makes a backup first;
 2. tags the previous container image so it can be restored;
-3. rebuilds and deploys the new version (v1.0.0 and v1.1.0 installations are moved to the v1.1.1 image tag automatically; a pinned custom image is left unchanged);
+3. rebuilds and deploys the new version (installations that never pinned an
+   image, or that still run the default v1.0.0 tag, are moved to the
+   v1.1.1 image tag; a custom image pinned via `DUMPBOX_SERVER_IMAGE` is left
+   unchanged);
 4. waits for a health check;
 5. **automatically restores from the backup if health fails**.
 

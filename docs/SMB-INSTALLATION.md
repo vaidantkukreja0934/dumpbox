@@ -1,9 +1,9 @@
-# dumpbox SMB — clean installation
+# dumpbox SMB — host integration
 
 SMB is an optional, host-level integration. dumpbox itself runs as a normal
-user service; a small **root-owned helper** installs Samba packages and writes
-Samba configuration. The application never writes files as root and never
-handles the administrator password.
+user service (or container); a small **root-owned helper** installs Samba
+packages and writes Samba configuration. The application never writes files as
+root and never handles the administrator password.
 
 ## One-command setup
 
@@ -48,19 +48,41 @@ sudo bash ~/dumpbox/scripts/setup-smb.sh disable  # remove redirect, restore pre
 `disable` restores the exact pre-deploy `smb.conf` and fragment from the
 helper's snapshots. It never deletes user files or other shares.
 
-## Storage model
+## Share layout and the virtual filename view
 
-The share points at the **same** `storage/active/u<N>` directory used by the
-website and WebDAV. There is no separate SMB tree:
+One share is generated per enabled dumpbox account (`dumpbox-<username>`).
+Each share is rooted at that account's private subtree, so SMB access is
+equivalent to the web/WebDAV ownership boundary: the account sees exactly its
+own files, folders and Trash workflow.
 
-- `DUMP/`: its real nested directories are exposed; nested files keep their
-  relative folder metadata.
-- `FILES/`: the website's folder hierarchy, one level per real directory.
+Two layouts exist:
+
+- **Default (physical tree):** the share points at `storage/active/u<id>`,
+  the same directory the website and WebDAV use. Files keep their generated
+  `stored_name` values, so the names SMB clients see are not the user-facing
+  names.
+- **Virtual filename view (recommended):** set
+  `DUMPBOX_SMB_VIRTUAL_NAMES=1` and `DUMPBOX_SMB_VIEW_ROOT` on the server, and
+  each share points at `<view-root>/u<id>` instead — a hardlink projection that
+  mirrors every active file under its human-readable name, with `DUMP/` and
+  `FILES/` exactly as in the web UI. The physical tree is never renamed or
+  rewritten; the view is a pure projection that the server keeps in sync.
+  See [SMB virtual filenames](SMB-VIRTUAL-NAMES.md) for the mechanism,
+  requirements and troubleshooting. Also see [Configuration](CONFIGURATION.md)
+  for the two environment variables.
 
 External (SMB/WebDAV/host) filesystem changes are picked up by the reconciler
-on the next cheap directory-signature scan (at most ~3 s) plus a 60 s fallback
-and an open-tab refresh; the physical filesystem is the single source of
-truth. Website-created folders are mirrored physically immediately.
+on its periodic directory-signature scan (every 60 seconds by default) plus an
+open-tab refresh; when the virtual view is enabled, SMB writes are additionally
+watched and reconciled event-driven (debounced). The physical filesystem is the
+single source of truth for the reconciler. Website-created folders are mirrored
+physically immediately.
+
+When the virtual view is enabled, SMB deletions land in DumpBox's Trash (same
+flat layout and retention as web deletions) and restore works normally. If the
+host's Samba configuration applies the `recycle` VFS module to the DumpBox
+share, Samba intercepts deletions before they reach DumpBox's Trash — do not
+use `recycle` on DumpBox shares if you want the documented Trash workflow.
 
 ## LAN, Tailscale and permissions
 
@@ -72,16 +94,17 @@ never needs it. Rules are reversible with
 
 Authentication is mandatory (`map to guest = Never`, `read only = No` only for
 valid users, `smb encrypt = required` where supported), one share per dumpbox
-user plus a `dumpbox-files-<username>` alias on the same path. User isolation
-comes from per-user folders plus `valid users`/`force user` matching that
-account. No `NOPASSWD: ALL` rule is ever created.
+user. User isolation comes from per-user folders plus `valid users`/`force
+user` matching that account. No `NOPASSWD: ALL` rule is ever created.
 
 ## Platform notes
 
 - Supported for automatic setup: Debian/Ubuntu/Mint (apt), Fedora/RHEL
   derivatives (dnf), openSUSE (zypper), Arch (pacman), Alpine (apk).
 - Docker: the container does not run `smbd`; run this host-side setup against
-  the same mounted storage (see `docs/DOCKER.md`).
+  the same mounted storage (see `docs/DOCKER.md`). The container must expose
+  the view root on the same filesystem as storage when the virtual view is
+  enabled.
 - Containers without iptables/NET_ADMIN, hosts with nftables-only NAT or a
   firewall manager that rewrites nat rules may need platform-specific redirect
   work; LAN access still works.

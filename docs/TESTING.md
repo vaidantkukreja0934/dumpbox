@@ -3,25 +3,28 @@
 This page explains how to run the automated tests and what they cover. It is
 written for contributors and for maintainers preparing a release.
 
-> The automated suite is one part of the 1.0.0 evidence. The completed manual
+> The automated suite is one part of the 1.1.1 evidence. The completed manual
 > and device acceptance work is recorded in the
 > [acceptance record](MANUAL-ACCEPTANCE-PLAN.md) and
 > [checklist summary](ACCEPTANCE-CHECKLIST.md); do not repeat it.
 
 ## What the suite covers
 
-DumpBox has three automated layers:
+DumpBox has two automated integration layers plus unit and native checks:
 
 | Layer | Command | What it checks |
 | --- | --- | --- |
-| Node integration suite | `scripts/test-isolated.sh` | Database migrations, authentication and sessions, quotas, storage layout, trash, sharing, Universal Drop, WebDAV, SMB helpers, backup/restore, upgrade safety, release archives, API v1 |
+| Docker regression suite (primary, v1.1.1+) | `bash test/run-tests.sh` | Builds a fixture server from the `dumpbox/server:1.1.1` image (override with `DUMPBOX_IMAGE`): unit tests, API integration, real SMB system tests, and seven upgrade/rollback checks. Optional real-browser phase with `USE_BROWSER_REGRESSION=1`. |
+| Node integration suite (host) | `bash scripts/test-isolated.sh` | Database migrations, authentication and sessions, quotas, storage layout, trash, sharing, Universal Drop, WebDAV, SMB helpers, backup/restore, upgrade safety, release archives, API v1. Runs a real backend on `127.0.0.1:3072` against a throw-away data directory; never touches an installed DumpBox. |
 | Frontend unit tests | `npm --prefix frontend run test:unit` | React components, helpers and appearance synchronisation |
 | Native client checks | `cargo test --locked --manifest-path native/transport/Cargo.toml` and `cargo check --locked --manifest-path native/src-tauri/Cargo.toml` | Transport streaming, authentication plumbing and compilation of the Tauri shell |
 
 The isolated suite starts a real backend on `127.0.0.1:3072` against a
 throw-away data directory, then runs every `scripts/test-*.js` integration
 test. It never touches an installed DumpBox, its database or its uploaded
-files.
+files. The Docker regression suite (`test/run-tests.sh`) instead runs inside
+disposable containers using the release image; it is the suite used for the
+v1.1.1 release verification.
 
 ## Prerequisites
 
@@ -106,11 +109,12 @@ npm --prefix frontend run test:unit -- src/components/FileList
 
 ## Release gates
 
-These gates passed on the exact source tree tagged as `v1.0.0` and are recorded
-here for future maintainers:
+The gates that were run for the v1.1.1 release (and remain the gate set for
+future releases):
 
 ```sh
-bash scripts/test-isolated.sh
+bash test/run-tests.sh          # Docker suite: unit, API, SMB system, upgrade/rollback
+bash scripts/test-isolated.sh   # host Node integration suite
 node scripts/test-file-path-resolution.js
 bash scripts/test-privacy-gates.sh
 bash scripts/test-source-manifest.sh
@@ -132,6 +136,11 @@ The release archive check is part of the isolated suite:
 Asset parity is checked separately, after a build:
 `scripts/test-frontend-dist-drift.js` verifies the built `frontend/dist` matches
 the native webview copy.
+
+For the v1.1.1 release the browser acceptance was additionally run as a
+real-browser regression on both desktop (1280×900) and mobile (390×844)
+viewport sizes against the release image — see `test/browser/pdf-blank-regression.mjs`
+and the release notes.
 
 See [Build and release](BUILD-AND-RELEASE.md) for the full packaging sequence.
 

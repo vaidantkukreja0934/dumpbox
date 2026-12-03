@@ -41,7 +41,7 @@ machine with no monitor, use one of these approaches:
   Then open `http://127.0.0.1:3070/dumpbox/` on **your** computer. The traffic
   goes through the encrypted SSH tunnel. This is a suggested approach; SSH
   port forwarding itself is not a DumpBox feature and is not part of the
-  published acceptance record (v1.0.0).
+  published acceptance record.
 - Or connect a temporary keyboard/monitor to the server and use its local
   browser.
 

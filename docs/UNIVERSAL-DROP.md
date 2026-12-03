@@ -6,7 +6,15 @@ Universal Drop receives files from any device with a modern browser. The sender 
 
 ## Status in this source tree
 
-The feature is implemented in source and verified against a disposable local instance. **No public endpoint was enabled or tested while building it.** The local receiver binds to `127.0.0.1` and the Tunnel provider is set to `none` by default. A public link is only generated when an administrator configures an HTTPS public base URL; dumpbox never guesses a Tailscale hostname or fabricates a URL. The README screenshot shows the UI's connected-state banner for illustration; it is not evidence that a public endpoint was enabled or tested while building this source tree.
+The feature is implemented in source and verified in container deployments
+against the receiver process. **Public exposure is operator opt-in:** the
+local receiver binds to `127.0.0.1` and the Tunnel provider is set to `none`
+by default. A public link is only generated when an administrator configures
+an HTTPS public base URL and exposes the receiver port (for example through a
+Tailscale funnel or a reverse proxy); dumpbox never guesses a Tailscale
+hostname or fabricates a URL. The README screenshot shows the UI's
+connected-state banner for illustration; it is not evidence that a public
+endpoint was enabled or tested while building this source tree.
 
 ## Architecture
 
