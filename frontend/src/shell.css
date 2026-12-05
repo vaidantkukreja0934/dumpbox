@@ -375,3 +375,15 @@
 @media (prefers-reduced-motion:reduce){
   .app .sidebar,.app .sidebar.open,.msheet,.msheet-scrim,.drawer-scrim,.rail-tip{transition:none!important;animation:none!important}
 }
+/* iPadOS standalone PWA: WebKit samples fixed elements at the top edge to paint the
+   status-bar chrome; an empty fixed surface gives it an opaque theme background so the
+   bar no longer material-blurs the app behind it. Only active on iOS standalone (the
+   app sets html[data-ios-pwa] when navigator.standalone is true); Safari tabs, Android
+   and desktop never match. background-clip:text + transparent fill keep it invisible. */
+html[data-ios-pwa] .pwa-status-bar-surface{
+  position:fixed;top:0;left:0;right:0;width:100%;height:11px;
+  pointer-events:none;z-index:2147483647;margin:0;padding:0;border:0;
+  background:var(--bg);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent
+}
