@@ -92,4 +92,12 @@ describe("PWA manifest and icons", () => {
     }
     expect(readFrontend("src/shell.css")).toContain(".fm-main{min-width:0;min-height:0;display:flex;flex-direction:column;padding-top:var(--safe-t)}");
   });
+
+  it("paints an opaque top band and toolbar in standalone PWA mode only", () => {
+    const glass = readFrontend("src/skins/glass.css");
+    expect(glass).toContain('[data-pwa="standalone"] .app[data-tab] .fm-main{padding-top:max(var(--safe-t),24px)!important}');
+    expect(glass).toContain('[data-pwa="standalone"] .app .fm-toolbar{background:var(--bg)!important}');
+    expect(readFrontend("src/main.jsx")).toContain("navigator.standalone");
+    expect(readFrontend("src/main.jsx")).toContain('(display-mode: standalone)');
+  });
 });
