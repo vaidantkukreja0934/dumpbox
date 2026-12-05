@@ -29,7 +29,7 @@ html[data-skin="glass"] .app[data-tab] .sidebar{height:calc(100dvh - 20px);borde
   box-shadow:var(--lift),inset 0 1px 0 rgb(255 255 255/.08)}
 html[data-skin="glass"] .app[data-tab] .fm-main{position:relative;border-radius:calc(26px*var(--rs,1));border:1px solid var(--glass-bd);overflow:hidden;
   background:var(--panel-bg,color-mix(in srgb,var(--s1) 38%,transparent));
-  -webkit-backdrop-filter:blur(var(--blur,16px));backdrop-filter:blur(var(--blur,16px));box-shadow:var(--lift),inset 0 1px 0 rgb(255 255 255/.07)}
+  box-shadow:var(--lift),inset 0 1px 0 rgb(255 255 255/.07)}
 @media (min-width:1100px){
 html[data-skin="glass"] .app[data-tab] .details{height:calc(100dvh - 20px);border-radius:calc(26px*var(--rs,1));border:1px solid var(--glass-bd);background:var(--panel-bg,color-mix(in srgb,var(--s1) 38%,transparent));
     -webkit-backdrop-filter:blur(var(--blur,16px));backdrop-filter:blur(var(--blur,16px));box-shadow:var(--lift)}

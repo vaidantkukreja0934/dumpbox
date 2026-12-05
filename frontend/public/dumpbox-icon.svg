@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none">
-  <path d="M3 7.5 10 4l7 3.5v6L10 17l-7-3.5z" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
-  <path d="M3 7.5 10 11l7-3.5M10 11v6" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="dumpbox app icon">
+  <title>dumpbox app icon</title>
+  <rect width="512" height="512" rx="112" fill="#000000"/>
+  <g fill="none" stroke="#ffffff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M116 186 256 116l140 70v140L256 396l-140-70z"/>
+    <path d="M116 186 256 256l140-70M256 256v140"/>
+  </g>
+  <circle cx="256" cy="256" r="18" fill="#ffffff"/>
 </svg>
