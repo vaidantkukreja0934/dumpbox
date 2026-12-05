@@ -102,4 +102,35 @@ describe("PWA manifest and icons", () => {
     expect(main).toContain('(display-mode: standalone)');
     expect(main).toContain("dataset.iosPwa");
   });
+
+  it("ships the iOS status-bar sampling surface exactly once, outside and before the React root", () => {
+    const matches = index.match(/<div class="pwa-status-bar-surface" aria-hidden="true"><\/div>/g) ?? [];
+    expect(matches).toHaveLength(1);
+    const rootAt = index.indexOf('<div id="root"></div>');
+    const surfaceAt = index.indexOf('<div class="pwa-status-bar-surface" aria-hidden="true"></div>');
+    expect(surfaceAt).toBeGreaterThan(-1);
+    expect(surfaceAt).toBeLessThan(rootAt);
+    expect(index.slice(0, surfaceAt)).toContain("<body>");
+  });
+
+  it("activates the fixed surface only under html[data-ios-pwa] with the verified geometry and invisible paint", () => {
+    const css = readFrontend("src/shell.css");
+    const rule = css.match(/html\[data-ios-pwa\] \.pwa-status-bar-surface\{([^}]*)\}/)?.[1] ?? "";
+    expect(rule).toContain("position:fixed");
+    expect(rule).toContain("top:0");
+    expect(rule).toContain("left:0");
+    expect(rule).toContain("right:0");
+    expect(rule).toContain("width:100%");
+    expect(rule).toContain("height:11px");
+    expect(rule).toContain("pointer-events:none");
+    expect(rule).toContain("z-index:2147483647");
+    expect(rule).toContain("margin:0");
+    expect(rule).toContain("padding:0");
+    expect(rule).toContain("border:0");
+    expect(rule).toContain("background:var(--bg)");
+    expect(rule).toContain("-webkit-background-clip:text");
+    expect(rule).toContain("background-clip:text");
+    expect(rule).toContain("-webkit-text-fill-color:transparent");
+    expect(rule).toContain("color:transparent");
+  });
 });
