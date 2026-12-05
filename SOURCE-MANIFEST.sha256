@@ -230,7 +230,7 @@ ed3d695cbf9b1a18498cb128b960ee6e0c9f4bf5eaa54ac9fb48267e1537508f  ./frontend/src
 fd20ae3973e5265e89c2f76ee78dafa9f59c005f4c041e3f6e08caabac7300d0  ./frontend/src/fonts.js
 1d21769c5343efe842338b9c46553b797170dbcac2b8535177f81b8d9112943c  ./frontend/src/LocalDrop.jsx
 1966fc77f6d5d45b543cacd6fbbb177f0bb4413905119c16f1fbb25d3f9fd0b8  ./frontend/src/macos.css
-48437b21bd00ae084f5c1a0df522065b51488dc085bc560cb5beddd79344c003  ./frontend/src/main.jsx
+f0f24027b925bb48d86e9e3a9aca436ce5a49c4b6f0bf9920fb0b62b5647f5b7  ./frontend/src/main.jsx
 1e94e3e135aa46e318107726d9a9a9a5a5d08707d1860509a3baf79b1af4ef8b  ./frontend/src/MediaPreview.jsx
 ba33b2d4ecfc5c92b307dda34b4a53b8358d46eb5fec2c81b9d7263fc29dcca6  ./frontend/src/modern.css
 67fd32f44833fc1e4ccf8be642a3b1584c00bc0860db39eb9f16009da0bd5689  ./frontend/src/NativeConnection.jsx
@@ -257,7 +257,7 @@ e1a599d5d815be71a5a4c9285d3cdc83932a91e39d67e41ac1fbe0bbe1faded9  ./frontend/src
 11eefbf00a770a17d27b6310b26cdc121de3ee3a8dce24de5013f8120f8146e4  ./frontend/src/shell.css
 685e9b1a43bdbf456655cb2633c7fdc0542f4d27859aa078e190961b713ff7a6  ./frontend/src/skins/cargo.css
 b39b05da1f5f4a98d5ef325105825389fc290a2e0335a6ab7becfb472601a556  ./frontend/src/skins/explorer.css
-ab9a8fabf493b22ce3471e21e340d1c45bc9a03af46ad680220b0b37e8db2f85  ./frontend/src/skins/glass.css
+52c3d556f672eb952df26858745d3a3367d274c7082b2afb2bfdce365bbdf6ae  ./frontend/src/skins/glass.css
 d7f4d876a8ed3a92a0c348ee118e24d524aee28e32cf85c8615c85bb60db7184  ./frontend/src/skins/obsidian.css
 070f0c69da51b2344033b9e9d6ef8e64069b34fa6317f5cc4bb37aee8c06abcc  ./frontend/src/skins/studio.css
 167450b09effd1c59c19e7d4b1bc9b80a07672f2b058ab5c6efe1cd88d5a94ed  ./frontend/src/skins/tonal.css
@@ -301,7 +301,7 @@ a8696219f38893adab7cc355b361ee4d54d658282c1c337d801165386e6a90f6  ./frontend/tes
 2f55155959ae05299db8cadb2ee1cce14dbc9206440220875b6152050351a8b4  ./frontend/tests/pdfviewer.test.jsx
 0f50516c2a5bace2e08e44c73f824b03eb5c0d264912f3f06dd4365a2c50e097  ./frontend/tests/phase7-remediation.test.jsx
 ecc682cc086d81718a73c52ad8d2a41b223ebe0e2741bf42d3f2b86bf72e97db  ./frontend/tests/public-note.test.jsx
-4989ae6d68e57c495f0726d3b1a5a18c9970aee0af563e0d44b2d3ae589c82f5  ./frontend/tests/pwa-manifest.test.jsx
+ae0f3810924b816d59d46858f6cee224ee24ca2289fc39f73c0608dc3f4304d8  ./frontend/tests/pwa-manifest.test.jsx
 2cfa0235001fa6db7016aebe780564a86f734266da91654ede5f986b5ea0d70d  ./frontend/tests/security-hardening.test.jsx
 1825f2dec1afa9cee7b495077c33186fc93cb244090a2c36b9d51e1676121546  ./frontend/tests/security-regressions.test.jsx
 6510fbc6a5d937cead225c55875bcd0bf7b687503ed17dc35427f5ec46d37239  ./frontend/tests/service-status.test.jsx

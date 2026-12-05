@@ -92,4 +92,14 @@ describe("PWA manifest and icons", () => {
     }
     expect(readFrontend("src/shell.css")).toContain(".fm-main{min-width:0;min-height:0;display:flex;flex-direction:column;padding-top:var(--safe-t)}");
   });
+
+  it("paints an opaque top band and toolbar in installed iOS standalone PWA mode only (both orientations)", () => {
+    const glass = readFrontend("src/skins/glass.css");
+    expect(glass).toContain('html[data-skin="glass"][data-pwa="standalone"][data-ios-pwa] .app[data-tab] .fm-main{padding-top:max(var(--safe-t),24px)!important}');
+    expect(glass).toContain('html[data-skin="glass"][data-pwa="standalone"] .app .fm-toolbar{background:var(--bg)!important}');
+    const main = readFrontend("src/main.jsx");
+    expect(main).toContain("navigator.standalone");
+    expect(main).toContain('(display-mode: standalone)');
+    expect(main).toContain("dataset.iosPwa");
+  });
 });

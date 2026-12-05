@@ -31,6 +31,13 @@ const MediaPreview=React.lazy(()=>import("./MediaPreview.jsx"));
 import PublicNote from"./notes/PublicNote.jsx";
 import{QRCodeSVG,QRCodeCanvas}from"qrcode.react";
 
+/* Installed PWA (iOS standalone / Android / desktop): expose it to CSS so the
+   top safe-area band can be painted opaquely under the system status bar.
+   navigator.standalone is the iOS-only legacy API, so data-ios-pwa marks
+   exactly the installed iOS PWA, in any orientation. */
+if(navigator.standalone||window.matchMedia?.("(display-mode: standalone)")?.matches)
+  document.documentElement.dataset.pwa="standalone";
+if(navigator.standalone) document.documentElement.dataset.iosPwa="1";
 const DUMP_PATH="@dump";
 const VIRTUAL_DUMP="DUMP";
 const VIRTUAL_FILES="FILES";
