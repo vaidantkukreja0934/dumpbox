@@ -229,14 +229,13 @@ html[data-skin="glass"] .fm-check.checked{box-shadow:var(--glow)}
 @media (max-width:767px){
 html[data-skin="glass"] .bnav .upbtn{box-shadow:var(--glow),0 0 0 5px color-mix(in srgb,var(--bg) 85%,transparent)}
 }
-/* Installed PWA (data-pwa=standalone): the system status bar floats over the
-   top of the page, and iPadOS reports 0 for env(safe-area-inset-top) in
-   portrait. Give the top band a solid --bg (the .fm-main surface is opaque)
-   and keep the toolbar opaque so nothing translucent sits under the status
-   bar. Safari/desktop never set data-pwa, so nothing changes there. */
-@media (orientation:portrait){
-html[data-skin="glass"][data-pwa="standalone"] .app[data-tab] .fm-main{padding-top:max(var(--safe-t),24px)!important}
-}
+/* Installed iOS standalone PWA (data-pwa=standalone + data-ios-pwa): the
+   system status bar floats over the top edge in both orientations, and
+   iPadOS reports 0 for env(safe-area-inset-top). Paint a solid --bg band
+   (the .fm-main surface is opaque) under it and keep the toolbar opaque so
+   nothing translucent sits beneath the status bar. Only iOS standalone sets
+   data-ios-pwa; Safari/desktop/Android never do, so nothing changes there. */
+html[data-skin="glass"][data-pwa="standalone"][data-ios-pwa] .app[data-tab] .fm-main{padding-top:max(var(--safe-t),24px)!important}
 html[data-skin="glass"][data-pwa="standalone"] .app .fm-toolbar{background:var(--bg)!important}
 html[data-skin="glass"] .fm-primary-actions{display:flex;align-items:center;gap:10px}
 html[data-skin="glass"] .fm-primary-actions .mob-only,html[data-skin="glass"] .action-bar{display:none}
