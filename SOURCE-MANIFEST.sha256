@@ -34,7 +34,7 @@ e40e042608b08439bea8f392616551cb45c20e795f9a661178b8457066aa5d6d  ./backend/core
 989c5d7fa15629fc5d842e63f60242cd2991de4a61a40fcc6be6297771e0b8d0  ./backend/core/backup-archive.js
 a7014e59146bbb447491e51facbe8a71fe5b5c1b74326c5067813212cd8d9812  ./backend/core/cancellation.js
 f797a74db8e43d959e5148f026a35379aee869e643b8e62d1d769400639578ea  ./backend/core/data-migration.js
-c23b67768083e23839da66c1fcc1fe12f7fb7789e201e8126dbd30c582fcc007  ./backend/core/db.js
+df6fabc5d9a4d0609b0d34e460833f83afd48b9c0495921d60f5db5a25da9dcf  ./backend/core/db.js
 36a7eeb741175409241e6c2273829c92d5804c6fcab8536c0a096de060e8a579  ./backend/core/device-scopes.js
 2b77a60374af7ed182060ce1cbd69fe25e20411a82c71437450897a15070b700  ./backend/core/durable-fs.js
 a518e4a43e6d213ec5f5b5bd289ca61b307926697eedc58d13df0f85d67d128b  ./backend/core/fanotify-listener.js
@@ -129,9 +129,10 @@ acac927a930bc05389829b3cda7a2dbc17c498acc187f9f6e8f6fdc32f224298  ./backend/core
 34e3f45def786eb3e1bf7526d9ae3a78b306c9821a22156f3a88bdb0711a0c10  ./backend/helper/dumpbox-smb-helper
 dc7065cc40a0e3c822eee36d0e50ec47e38b3889ad1d1163aa02c8cd0a13c331  ./backend/notes.js
 bb2e77aad178c5c74a4c4d37ef23eebb125dc0637f6ea13fa1b596f1c73e29d4  ./backend/public-drop.js
-7a3f9bf8ada32786f51dce5f658a21ee4c5ecddd1421b89c14348445ded2fbff  ./backend/server.js
+287e9fa092329713c618c8f43893d3dab7c97f752331562c904732367aa9380b  ./backend/server.js
+3d1aa0059a9e5563ddc25dcd88655acad8b7271526d9faeb2f2676c53a9b29cd  ./backend/test/smb-view.test.js
 f3de6023a32869b42ea7698584fa32958108ea0939701530100c7f9610f31974  ./backend/universal-drop-receiver.js
-af5cec4f2ec9fedffd53bc97eca1bcdfea1e1ffd9a06f3640db38947ed1988f6  ./CHANGELOG.md
+b82392161d42a97a76ccf09183f5c492951e82a288cc289163346b443607c22c  ./CHANGELOG.md
 fe4451f1aafeb12062f7caee678895977dffafaf652225ae5df753474c800d7d  ./CODE_OF_CONDUCT.md
 739563c38ad39babb49fdbf4f0500a059cabf07b772d95cf206f4b529cab5e5f  ./CONTRIBUTING.md
 cc9a02a223464d462e050ba5e212dfbed027344e32d9f86ad2d410b20388f9cd  ./deploy/desktop/dumpbox.desktop
@@ -140,7 +141,7 @@ cbb061b4baa4fd29f82e4a847102911350ac8e7ce4a4d8279bfe37279cdd4007  ./deploy/deskt
 d11489db491b3e92c95dbf3f39d682c2a8bba31598a0d1bec13f7f99218c7b0c  ./deploy/desktop/unintegrate-desktop.sh
 e8a219ef33d6e7e0edd133515ef52fc6565390c709347b35141028840d5a0e5b  ./deploy/server/backup.sh
 cdc7b49a26fa6693d354cb26a68545abe4dca84431c6e767f6d2269933ca29c9  ./deploy/server/build-server-zip.sh
-4f9cc4274717c80d8ca075f7695b9ada3ad087389fe9cfb81e0a947b26220001  ./deploy/server/docker-compose.yml
+7a3d18976f065a7d8629c8acbd675a5ecb823afb797c6b972021cf222e94965d  ./deploy/server/docker-compose.yml
 acfc1eff97385be8d07a96ee16529553a0551002d79b5abcedfe629d470c34b7  ./deploy/server/doctor.sh
 32a34823186869c3b8e8bc962c303592004d459b4436d5b05ac6e369700c3488  ./deploy/server/install.sh
 aea552798dbb9395519a5f5f9bd394de8720e04bf0d0977047c6c61aa8d1adf9  ./deploy/server/README.md
@@ -150,7 +151,7 @@ ca0bce5fb3909ac305df5b00e2ad06efa9348b127237c4d1625716bb8f7d38a5  ./deploy/serve
 e2152b86b0ed767bc88952706bcd5b7c82786b1569e84dd34c1e205d4a8d5155  ./deploy/server/upgrade.sh
 159dc6b664875c86757a0e977fbb274bad2334872adb226ffe25f763f7c2c17a  ./deploy/systemd/dumpbox.service.example
 31bb40bd1a22ace71cd706d984c6c87fd2c56121d590fdc8423bd68f19952cb9  ./docker-compose.example.yml
-cc5a38839f05cd557f976c317354a5cc91db3d0a0fe1bd36e8b0130a79d2e7b3  ./Dockerfile
+6c6ab6ee7883369228274025793bf9868c8bfe8ec9ec3cdd68a4b3e5339cfcc9  ./Dockerfile
 d182dae890baf5dfbd0df443fc960852ee3243be480ad0d1df383c30c443a00d  ./.dockerignore
 c26cea1119bfe85e7aa280afa370d0cd400b85ccc8386555c84b0942f5bcb59a  ./docs/ACCEPTANCE-CHECKLIST.md
 624b2cda6fc589d85ba92b288b79c06548d827c228b0c8c56904f6989877f0f2  ./docs/ADMIN-CONSOLE.md
@@ -188,7 +189,7 @@ c428dbca45ac1628d9eb331ff42fc3abe9b51500ce4a48a8d1554d646c690b99  ./docs/REMOTE-
 4be8f03b3ed249bca2ec2ec147129c883f8578bda3fb8ccfae06a10660d35468  ./docs/SERVER-DISTRIBUTION.md
 6337851683c426c0db369e7fa109e43e158da59a701420a778c16d6def1909de  ./docs/SERVER-INSTALL.md
 b9633d021484ddba808d804f1e9de03391f532d030c74c555da93234e4d0318d  ./docs/SMB-INSTALLATION.md
-c59cf8508b4d80fb0191fb7d824b0980cafd806e1fa1b5399460e5ae69455016  ./docs/SMB-VIRTUAL-NAMES.md
+41106ee306b8a3966d9457c302c7948dc3b444081f64cf7f84a425a9186e93f3  ./docs/SMB-VIRTUAL-NAMES.md
 99211788d7224410b1c8cd179de0fe3c3702ca240cd219dcda327eb75a1482ce  ./docs/STORAGE.md
 7c68cc1cce7a5401ad2512c48726e0e7ff6e6e6fc568179704a742348519cffd  ./docs/SYSTEMD-DEPLOYMENT.md
 711a17032fb6adc7b11cabb71ae1a42c1398c3bae6924d4eaaa9795aacbad0c5  ./docs/TESTING.md
@@ -199,11 +200,12 @@ fbb9340fe79b5d0e682fceee77994cc7f05ca3482da5dfb5f16f6da8635e94f1  ./docs/TROUBLE
 18a742267b25ff330f8727c700c0a012cc6ca639424bfb4d1cbad7f766030e58  ./docs/UNINSTALL.md
 8f3d9741f8682a9afa6e19c5b3e8377879f7e1a5780408530996b9747021a748  ./docs/UNIVERSAL-DROP.md
 df3b40a8138cda3152e100c55327228e37ab07318534a5e8e6cd4d095c812662  ./docs/UPDATES-AND-ROLLBACK.md
+c5578bcfcc8931fc1f10bbfb7916723769717dfe52daff16b35bef3b9a226cb8  ./docs/UPGRADE-1.1.2.md
 85dbbc6434c557e471fd620c4f936739c637d6304da11aeb18b0d9340aadc0cc  ./docs/UPGRADE.md
 64065990bc96c63d3052b1a3d82c02a8dae03a846a65a6e7b60dea7227940cb6  ./docs/WEBDAV.md
 1c5be982a6d617753548f05687dfcd65632553a5fefca8dcaee745f3497215a1  ./.env.example
 71133107430776c49980c655faac27bfb304349facf1f092e9cd924b4b07183f  ./frontend/admin.html
-68cf0f1f6f40492d1d44676f37f457f0547bd5ed42958cf61e051b40c9c95df2  ./frontend/index.html
+434de020cf705299729c2d205cf1f1392256dfa4ff8302f7744b255d49826f1e  ./frontend/index.html
 4df50773114fef0574134a664aba9110c0a9ea007059e5d7f1bd293580b2fbd5  ./frontend/package.json
 23db24bc03992b885d0d2098ea27e3e5961dd6e4188b26def4a91d3171210a21  ./frontend/package-lock.json
 5e90f8715125ce6d13ecde8d6554606ad186ec59c65931aeb3b90a090bb9b764  ./frontend/public/dumpbox-icon.svg
@@ -254,7 +256,7 @@ aaf6aa332b9c9c6587a784c91f560aa34030e7bfb17ff3fba9478b1b60f859d2  ./frontend/src
 01ad82e621f963f9d7b50faaeebccc6b11e1f9f30bbeb27cfd2685faafc5114f  ./frontend/src/PdfViewer.jsx
 e1a599d5d815be71a5a4c9285d3cdc83932a91e39d67e41ac1fbe0bbe1faded9  ./frontend/src/polish.css
 7c40254b42723c38c624e18e0a9cbbb1fef06273ef2b7ff1f76236b8b7df56fa  ./frontend/src/server-admin.css
-11eefbf00a770a17d27b6310b26cdc121de3ee3a8dce24de5013f8120f8146e4  ./frontend/src/shell.css
+2661a0cfbdf4191e263bbe634d72c453451d44248f956fb12ccf091d90270dcf  ./frontend/src/shell.css
 685e9b1a43bdbf456655cb2633c7fdc0542f4d27859aa078e190961b713ff7a6  ./frontend/src/skins/cargo.css
 b39b05da1f5f4a98d5ef325105825389fc290a2e0335a6ab7becfb472601a556  ./frontend/src/skins/explorer.css
 52c3d556f672eb952df26858745d3a3367d274c7082b2afb2bfdce365bbdf6ae  ./frontend/src/skins/glass.css
@@ -301,7 +303,7 @@ a8696219f38893adab7cc355b361ee4d54d658282c1c337d801165386e6a90f6  ./frontend/tes
 2f55155959ae05299db8cadb2ee1cce14dbc9206440220875b6152050351a8b4  ./frontend/tests/pdfviewer.test.jsx
 0f50516c2a5bace2e08e44c73f824b03eb5c0d264912f3f06dd4365a2c50e097  ./frontend/tests/phase7-remediation.test.jsx
 ecc682cc086d81718a73c52ad8d2a41b223ebe0e2741bf42d3f2b86bf72e97db  ./frontend/tests/public-note.test.jsx
-ae0f3810924b816d59d46858f6cee224ee24ca2289fc39f73c0608dc3f4304d8  ./frontend/tests/pwa-manifest.test.jsx
+bc5acf814eabe1853530f458bc01732c879e9b6daa3ae6e416452911343993da  ./frontend/tests/pwa-manifest.test.jsx
 2cfa0235001fa6db7016aebe780564a86f734266da91654ede5f986b5ea0d70d  ./frontend/tests/security-hardening.test.jsx
 1825f2dec1afa9cee7b495077c33186fc93cb244090a2c36b9d51e1676121546  ./frontend/tests/security-regressions.test.jsx
 6510fbc6a5d937cead225c55875bcd0bf7b687503ed17dc35427f5ec46d37239  ./frontend/tests/service-status.test.jsx
@@ -324,7 +326,7 @@ e71bea835ed1158881306294d96968f125b0b0c5eff66cd94df559336bd0b210  ./.github/ISSU
 0ff73f51f46e1e9724976e376acffc9c2640cf384545c64205d142223eaad878  ./.github/ISSUE_TEMPLATE/feature_request.yml
 7d829001ea49f8f669934d2b6e54a6cc1c59f1f93922495c53f30528e4d39311  ./.github/PULL_REQUEST_TEMPLATE.md
 55a36c932040cf265b8a64843257e688665b17767bf0cc1097e0ee992a2528ce  ./.github/releases/release-notes-template.md
-9710f32c75bae4a92b91144015c19a4480b714f4eb8ffa2fb0084c22e729b670  ./.github/workflows/ci.yml
+051c171f85a43c75ca750767a4124ed1fb1a4ad6304a6f403fc608442f84a7b5  ./.github/workflows/ci.yml
 19b99ec0b9a6d6f4bc4fdb53dad9b47fee97739f01afcf5582fc60783d1581b4  ./.github/workflows/release.yml
 dcd7bada9f86951689fce9819f6a8fd34fceb76992a419cbde95fe397a43b5ea  ./.github/workflows/security.yml
 2de92d80e4dd539430eb2e4e2099ccec8b18eb5be31f7ed08b6ead953892cf10  ./.gitignore
@@ -366,7 +368,7 @@ a2458654c4e274c2bb8c9ed58a09e435fd76bd6702055ca3c1dd565ea8ada586  ./native/src-t
 00bb40c24edab8e9624e33315640db9c48b13e0942eeca61a051908740f2ea96  ./native/transport/Cargo.lock
 15a92860d1828c45c7cb09a89aae075795c43ea1c91c6b5e269d7cc8bf1acf74  ./native/transport/Cargo.toml
 24c6a5f292df7af51194515b1eaf672d434ed013a8d541634cef1fdc9f8a2f90  ./native/transport/src/lib.rs
-44e16a0d7bb16be0a3d09f15cd1f10fb67c9c37b2ccc905b6bc996fdb802c95c  ./package.json
+fc3a4a976cd4a6362fd5e21bc81a8affb5c5f32c4072629be960a6b72ef32a94  ./package.json
 09683c0b1afc0d99bfaf96cf8dd05448536eeb64c9a82098bd14ef2088430583  ./package-lock.json
 a2f7ebe5424f512d878149af5d869dd795b3db296e51587283dd5bec78d75825  ./README.md
 db7197e92c990f69b0d234e89faba5a44cd6b161e52e179a04bab67d25a26c5b  ./RELEASE-MANIFEST.md
@@ -375,6 +377,7 @@ def94b0d5346e678b64f5729200d5a106fde917fd5f296621f3f413c648d8955  ./scripts/appl
 e6e5be27f9bb0853530b2eb85033e8745e9740409a9069916cc0aeadc240054b  ./scripts/build-public-source.sh
 41d6f411be7bada9807c463ba367c20f5c223fe6f538c1a9bfd19b703ea53afe  ./scripts/build-release.sh
 25d9d9d88cc3b81c0c768e070a2153dbd98da0c31e8d4522d0ea98d84b814687  ./scripts/diag-smb-root-readonly.sh
+313c3d994cf0462a22be4e2ccbcba8da35a084a24e033d9d9c25dd736c79549c  ./scripts/fix-smb-recycle.sh
 5e8f001492d3f80c37330d7acf3042a90a1aeea587bd50e03d1b2f65edd51a70  ./scripts/fixtures/quota-runner-stub.js
 da3aeb45f099f61f857ea81791e163c81d91dd261009ad5db4d28d814c3097e8  ./scripts/fixtures/smb-enable-runner-stub.js
 41e14bc76e1d66d56d73b0dbeaf1b4ca7196f8faa7093795bb553b225d84fda8  ./scripts/fixtures/smb-helper-spawn-stub.js
@@ -507,7 +510,7 @@ d1e97e251de897d09a92c95c70fcbe3a68f71d439e1bb822910cf970605a2cb6  ./scripts/test
 aab4ab46912b7256cd8fc274d677590fba4e05899bd60f9daacb4a254a127c59  ./scripts/test-webdav.js
 c7c8f68bfd3b73fc2945b3be62a40fa5667444a6453381dc86e852f73501b6cd  ./scripts/test-webdav-locks.js
 9457a0a892c261d2dbeca4a27b45bc6e9bcba0baf0295d5843bcecc29ac9bb01  ./scripts/test-webdav-matrix.sh
-3c42826b1e095cc66f06298dc7184a9ed47eedef45d378f8a53b274e675a8b87  ./scripts/upgrade-smb-view.sh
+dd6cbd19b7b55ba6df3b7defeb43e13ef6c5c645b62e83331c98888e5d4019bc  ./scripts/upgrade-smb-view.sh
 3dadbac9fed30402223eb9da6c05294e67830e1655145977d98738a0f87b927d  ./scripts/v1-route-manifest.js
 e5bdf405557b77c037b5bb2e08405ea93cd19761b84ea59726383f4b9c0e4b7a  ./SECURITY.md
 3d13356ac725601efdef4812fc776f13af77f1ae5c27368a8b696eb8766d78dc  ./test/browser/pdf-blank-regression.mjs

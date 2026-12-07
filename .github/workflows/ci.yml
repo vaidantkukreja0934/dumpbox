@@ -31,6 +31,8 @@ jobs:
           node scripts/test-migrations.js
           node scripts/test-permission-acl.js
           node scripts/test-app-integration.js
+      - name: SMB view regression tests
+        run: npm run test:backend
 
   frontend:
     name: Frontend build and unit tests

@@ -67,6 +67,7 @@ Example for the production `docker run`-based deployment:
 docker run -d --name dumpbox-server-server \
   --network host \
   --user 1000:1000 \
+  --hostname Vaidantkukrejapc \
   --restart unless-stopped \
   -e DUMPBOX_SMB_VIRTUAL_NAMES=1 \
   -e DUMPBOX_SMB_VIEW_ROOT=/storage/smb-view \

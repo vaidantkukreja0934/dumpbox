@@ -2,10 +2,10 @@
 
 ## [1.1.2] — 2026-12-03
 
-Incremental desktop update on the v1.1.1 release: no schema migration, no server
-change, and no data conversion. The server remains at v1.1.1; only the desktop
-client packages are new. Existing desktop installations keep their settings,
-server address and login.
+Incremental update on the v1.1.1 release: no schema migration, no data
+conversion, and the same accounts, files, settings, storage paths and session
+secret remain valid. Desktop client packages and the server SMB-view fix ship
+together; existing installations keep their server address and login.
 
 - **Lowercase launcher branding.** The Debian and AppImage launcher templates
   now use `Name=dumpbox` and `StartupWMClass=dumpbox` (previously
@@ -22,6 +22,18 @@ server address and login.
   configuration, Cargo metadata and the Debian changelog all report 1.1.2.
 - **Desktop release assets.** `dumpbox-client_1.1.2_amd64.deb` and
   `dumpbox-1.1.2-x86_64.AppImage` with `SHA256SUMS`.
+- **Server SMB virtual-name view restored.** The v1.1.1 server image shipped
+  without the `smb-view` engine even though the host-side SMB configuration was
+  already in place (`DUMPBOX_SMB_VIRTUAL_NAMES=1`, `DUMPBOX_SMB_VIEW_ROOT`,
+  share rooted at the view, `smb_view_links`/`smb_view_tombstones` tables, view
+  marker). This release restores the server code to match the verified
+  production implementation: files written via SMB appear in the web interface
+  with their original names, and web uploads, renames, moves, trash, restore
+  and permanent deletion are mirrored into the share in real time. See
+  `docs/SMB-VIRTUAL-NAMES.md` and `docs/UPGRADE-1.1.2.md`.
+- **Version alignment.** Server version declarations (`backend/server.js`,
+  `backend/core/db.js`), the Docker image label and Compose defaults report
+  1.1.2, matching the published source manifest.
 
 ## [1.1.1] — 2026-12-03
 

@@ -106,13 +106,9 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 for b in "${BINDS_ARR[@]}"; do CMD+=(-v "$b"); done
 CMD+=("$IMAGE")
 
-if [ "$APPLY" -eq 1 ] && [ "${DUMPBOX_SKIP_BUILD:-0}" != "1" ]; then
+if [ "$APPLY" -eq 1 ]; then
   DOCKER_BUILDKIT=0 docker build -q --network=host -t "$NEW_IMAGE" "$ROOT_DIR" >/dev/null \
     || { echo "image build failed — aborting before touching production" >&2; exit 1; }
-fi
-if [ "$APPLY" -eq 1 ]; then
-  docker image inspect "$NEW_IMAGE" >/dev/null 2>&1 \
-    || { echo "image $NEW_IMAGE is missing — build it or unset DUMPBOX_SKIP_BUILD" >&2; exit 1; }
 fi
 
 # Backup: create the directory with 0700 BEFORE anything (including secrets)
@@ -168,7 +164,9 @@ restore_previous() {
   RESTORE_NEEDED=0
   echo "restoring previous container $OLD_NAME -> $CONTAINER" >&2
   local rc=0
+  local had_old=0
   if [ -n "$OLD_NAME" ] && docker inspect "$OLD_NAME" >/dev/null 2>&1; then
+    had_old=1
     # A new container may exist under the target name; drop it, then rename the
     # preserved old container back.
     docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
