@@ -28,7 +28,7 @@ they are.
 ## 2. Pre-flight (on the host)
 
 ```bash
-cd /home/vaidantkukreja/docker/dumpbox
+cd ~/docker/dumpbox
 # 1. Backup database + storage + current repo state
 ./do-release-backup.sh            # or the equivalent manual tar of:
 #    /mnt/dumpbox-data/server-data           (SQLite + settings)
@@ -50,7 +50,7 @@ docker exec dumpbox-server-server node -e "const D=require('/opt/dumpbox/node_mo
 Keep all volumes and host mounts identical. Only the image tag changes:
 
 ```bash
-cd /home/vaidantkukreja/docker/dumpbox
+cd ~/docker/dumpbox
 # If compose currently pins an older tag:
 sed -i 's|dumpbox/server:1\.1\.1|dumpbox/server:1.1.2|' docker-compose.override.yml docker-compose.yml
 docker compose up -d --no-deps --no-recreate dumpbox-server
