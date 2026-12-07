@@ -10,7 +10,7 @@ const DATA = require('./host-adapter').getHostPort().paths.data;
 const startupStorageCheck = require('./startup-storage-check');
 const startupState = startupStorageCheck.checkStartupStorage();
 
-const VERSION = '1.1.1';
+const VERSION = '1.1.2';
 const DUMP_FOLDER = '@dump';
 const db = new Database(path.join(DATA, 'dumpbox.db'));
 require('./sqlite-config').configureConnection(db);

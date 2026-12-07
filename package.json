@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "concurrently \"npm --prefix frontend run dev\" \"PORT=3007 node backend/server.js\"",
     "start": "node backend/server.js",
+    "test:backend": "TMP=$(mktemp -d) && mkdir -p \"$TMP/data\" \"$TMP/storage/active\" \"$TMP/storage/trash\" \"$TMP/storage/rooms\" && node -e \"const D=require('better-sqlite3')('$TMP/data/dumpbox.db'); D.exec('CREATE TABLE t(x)'); D.close()\" && DUMPBOX_DATA_DIR=\"$TMP/data\" DUMPBOX_STORAGE_DIR=\"$TMP/storage\" node --test backend/test/smb-view.test.js",
     "start:receiver": "node backend/universal-drop-receiver.js",
     "build": "npm --prefix frontend run build",
     "openapi:generate": "node scripts/generate-openapi-v1.js",
