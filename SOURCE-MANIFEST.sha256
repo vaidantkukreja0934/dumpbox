@@ -326,7 +326,7 @@ e71bea835ed1158881306294d96968f125b0b0c5eff66cd94df559336bd0b210  ./.github/ISSU
 0ff73f51f46e1e9724976e376acffc9c2640cf384545c64205d142223eaad878  ./.github/ISSUE_TEMPLATE/feature_request.yml
 7d829001ea49f8f669934d2b6e54a6cc1c59f1f93922495c53f30528e4d39311  ./.github/PULL_REQUEST_TEMPLATE.md
 55a36c932040cf265b8a64843257e688665b17767bf0cc1097e0ee992a2528ce  ./.github/releases/release-notes-template.md
-9710f32c75bae4a92b91144015c19a4480b714f4eb8ffa2fb0084c22e729b670  ./.github/workflows/ci.yml
+051c171f85a43c75ca750767a4124ed1fb1a4ad6304a6f403fc608442f84a7b5  ./.github/workflows/ci.yml
 19b99ec0b9a6d6f4bc4fdb53dad9b47fee97739f01afcf5582fc60783d1581b4  ./.github/workflows/release.yml
 dcd7bada9f86951689fce9819f6a8fd34fceb76992a419cbde95fe397a43b5ea  ./.github/workflows/security.yml
 2de92d80e4dd539430eb2e4e2099ccec8b18eb5be31f7ed08b6ead953892cf10  ./.gitignore
