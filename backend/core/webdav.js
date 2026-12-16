@@ -15,18 +15,20 @@ const os = require('node:os');
 const { pipeline } = require('node:stream/promises');
 const { Router } = require('express');
 
-function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 1024 * 1024, audit = null, throttle = null, lockTokenKey = '', publicPrefix = '', renameSync = fs.renameSync } = {}) {
+function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 1024 * 1024, audit = null, throttle = null, lockTokenKey = '', publicPrefix = '', renameSync = fs.renameSync, onMutation = null, onPermanentDelete = null, onTrashStart = null, onTrashed = null } = {}) {
   const db = dbModule.db;
   const { ACTIVE, TRASH } = storageModule;
   const { createManagedFileStore } = require('./managed-file-store');
-  const { sendManagedFile, activeContentCspForMime } = require('./managed-file-http');
+  const { sendManagedFile, activeContentCspForMime, weakEtagForStat } = require('./managed-file-http');
   const { createFileLifecycle } = require('./file-lifecycle');
   const { ensurePhysicalFolderTree, pruneEmptyMirrorDirs, removePhysicalFolderTree } = require('./storage-ownership');
   const vr = require('./virtual-roots');
   const { assertUserQuota, reserveUserQuota, consumeQuotaReservation, releaseQuotaReservation } = require('./quota');
   const { inferFileMimeSync } = require('./mime-infer');
   const managedFiles = createManagedFileStore({ activeRoot: ACTIVE, trashRoot: TRASH });
-  const fileLifecycle = createFileLifecycle({ db, managedFiles, activeRoot: ACTIVE, trashRoot: TRASH, audit, dumpFolder: dbModule.DUMP_FOLDER });
+  // Same SMB-view hooks as server.js/files.js: without tombstones on trash,
+  // the smb-view reconciler adopts the leftover view hardlink as a new file.
+  const fileLifecycle = createFileLifecycle({ db, managedFiles, activeRoot: ACTIVE, trashRoot: TRASH, audit, dumpFolder: dbModule.DUMP_FOLDER, onMutation, onPermanentDelete, onTrashStart, onTrashed });
   if (typeof lockTokenKey !== 'string' || lockTokenKey.length < 32) {
     throw new Error('DumpBox WebDAV: stable lock-token encryption key is unavailable');
   }
@@ -235,6 +237,17 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
     `).get(folder, name, userId);
   }
 
+  // PROPFIND validators must match GET: physical size/mtime, not the DB row's
+  // created_at (adoption/restore/overwrite make those diverge, and clients
+  // send the PROPFIND values back as If-Range/IMS on the first read).
+  function davFileValidators(row) {
+    try {
+      const st = fs.statSync(managedFiles.ownerPath(row, 'active'));
+      if (!st.isFile()) return null;
+      return { size: st.size, modified: st.mtime.toISOString(), etag: weakEtagForStat(st.size, st.mtimeMs) };
+    } catch { return null; }
+  }
+
   function markAudit(req, action, targetType, targetId = null, append = false) {
     if (append) {
       if (!Array.isArray(req.webdavAuditEvents)) req.webdavAuditEvents = [];
@@ -278,7 +291,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
     // The public collection root contains only the two virtual roots; files
     // stored with a blank logical folder belong to FILES, not to the root.
     const fileRows = includeVirtualRoots ? [] : db.prepare(`
-      SELECT original_name AS name, size, mime, created_at
+      SELECT id, user_id, folder, storage_root, stored_name, original_name AS name, size, mime, created_at
       FROM files
       WHERE folder = ? AND user_id = ? AND trashed_at IS NULL
       ORDER BY original_name COLLATE NOCASE
@@ -978,6 +991,8 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
         `<D:getcontentlength>${Number(entry.size) || 0}</D:getcontentlength>`;
       const contentType = entry.directory ? '' :
         `<D:getcontenttype>${xmlEscape(entry.mime || 'application/octet-stream')}</D:getcontenttype>`;
+      const etag = entry.directory || !entry.etag ? '' :
+        `<D:getetag>${xmlEscape(entry.etag)}</D:getetag>`;
       const supportedLock = '<D:supportedlock>' +
         '<D:lockentry><D:lockscope><D:exclusive/></D:lockscope><D:locktype><D:write/></D:locktype></D:lockentry>' +
         '<D:lockentry><D:lockscope><D:shared/></D:lockscope><D:locktype><D:write/></D:locktype></D:lockentry>' +
@@ -995,7 +1010,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
       return `<D:response><D:href>${href}</D:href><D:propstat><D:prop>` +
         `<D:resourcetype>${resourceType}</D:resourcetype>` +
         `${displayName ? `<D:displayname>${xmlEscape(displayName)}</D:displayname>` : ''}` +
-        `${length}${contentType}` +
+        `${length}${contentType}${etag}` +
         `${supportedLock}` +
         `${lockDiscovery}` +
         `<D:getlastmodified>${xmlEscape(lastModified)}</D:getlastmodified>` +
@@ -1119,6 +1134,7 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
           if (!['0', '1'].includes(depth)) return res.status(403).end();
           const hrefPrefix = publicPrefixOf(req);
 
+          const selfValidators = (!lockNull && !isDirectory && row) ? davFileValidators(row) : null;
           const entries = lockNull ? [{
             href: hrefFor(hrefPrefix, publicParent, name, false),
             displayname: name,
@@ -1137,9 +1153,10 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
             href: hrefFor(hrefPrefix, publicParent, name, false),
             displayname: name,
             directory: false,
-            size: row.size,
+            size: selfValidators?.size ?? row.size,
             mime: row.mime,
-            modified: row.created_at,
+            modified: selfValidators?.modified ?? row.created_at,
+            etag: selfValidators?.etag,
             locks: activeLocksForPath(uid, folder, hrefPrefix)
           }];
 
@@ -1156,13 +1173,15 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
               });
             }
             for (const child of listing.files) {
+              const v = davFileValidators(child);
               entries.push({
                 href: hrefFor(hrefPrefix, publicFolder, child.name, false),
                 displayname: child.name,
                 directory: false,
-                size: child.size,
+                size: v?.size ?? child.size,
                 mime: child.mime,
-                modified: child.created_at,
+                modified: v?.modified ?? child.created_at,
+                etag: v?.etag,
                 locks: activeLocksForPath(uid, folder ? `${folder}/${child.name}` : child.name, hrefPrefix)
               });
             }
@@ -1431,7 +1450,19 @@ function createWebDAV(dbModule, storageModule, { maxUploadBytes = 20 * 1024 * 10
             markAudit(req, 'webdav.delete', 'file', row.id);
             const removeFile = db.transaction(() => {
               assertUnlocked(uid, [folder], lockTokens);
-              const outcome = fileLifecycle.trashOne(row.id, uid, { req });
+              // One name in a collection is one WebDAV resource even if
+              // duplicate DB rows exist for it (past smb-view adoptions);
+              // trash every active row with this name, not just the first.
+              const duplicates = db.prepare(
+                'SELECT id FROM files WHERE folder=? AND original_name=? AND user_id=? AND trashed_at IS NULL ORDER BY id'
+              ).all(parent, name, uid);
+              let outcome = null;
+              for (const dup of duplicates) {
+                if (dup.id !== row.id) markAudit(req, 'webdav.delete', 'file', dup.id, true);
+                const one = fileLifecycle.trashOne(dup.id, uid, { req });
+                if (one && !one.missing) outcome = one;
+                else if (!outcome) outcome = one;
+              }
               if (outcome && !outcome.missing) {
                 db.prepare('DELETE FROM webdav_locks WHERE user_id=? AND root_path=?').run(uid, folder);
               }

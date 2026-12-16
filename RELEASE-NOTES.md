@@ -1,4 +1,36 @@
 # DumpBox release notes
+## 1.1.3 — 2026-12-16
+
+**Status: published with this release.** Bugfix release on v1.1.2: no
+schema migration and no data conversion; accounts, files, Trash contents,
+settings, storage layout and the session secret are all preserved. The
+release is tagged `v1.1.3` and published on GitHub Releases with the server
+bundle, the Linux desktop packages and `SHA256SUMS` covering all three
+assets; see `CHANGELOG.md` for the full change list.
+
+### What's fixed
+
+- **WebDAV deletions no longer resurrect.** Files deleted over WebDAV
+  could reappear as new uploads because the WebDAV lifecycle lacked the
+  SMB-view tombstone hooks. Deleting a logical name now also trashes every
+  duplicate active row for that name (same user only).
+- **First downloads are consistent.** PROPFIND, HEAD and GET now report
+  the same ETag, Last-Modified and Content-Length derived from the
+  physical file, so first-time random-access reads (Range/If-Range) behave
+  correctly.
+- **Folder Trash is protected the same way.** Trashing or expiring a
+  folder tombstones its files' inodes for the SMB view; restoring a
+  folder recreates its SMB entries.
+- **SMB size recording self-heals.** Files adopted over SMB while still
+  being written no longer keep a stale prefix size in the database.
+
+### Installing / upgrading
+
+Server: see `docs/UPGRADE-1.1.3.md` for the in-place Docker upgrade and
+rollback procedure. Desktop: download the 1.1.3 AppImage or `.deb` asset
+and `SHA256SUMS`, verify the checksum, then install over the existing
+package — your server address and login are preserved.
+
 ## 1.1.2 — 2026-12-03
 
 **Status: published.** Incremental desktop update on v1.1.1. The release is

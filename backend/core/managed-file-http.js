@@ -16,6 +16,11 @@ function activeContentCspForMime(mimeType) {
  * Express's path-based sendFile/download helpers reopen by pathname after
  * authorization, leaving a symlink-swap window between validation and open.
  */
+// Single source for file validators: GET/HEAD and WebDAV PROPFIND must agree.
+function weakEtagForStat(size, mtimeMs) {
+  return `W/"${Number(size).toString(16)}-${Math.floor(Number(mtimeMs) || 0).toString(16)}"`;
+}
+
 function sendManagedFile(req, res, managedFiles, storedName, {
   area = 'active', filename, mimeType, inline = false,
   disposition = null, cacheControl = 'private, no-store', headers = {}, onOpen, openedStream = null, row = null
@@ -26,7 +31,7 @@ function sendManagedFile(req, res, managedFiles, storedName, {
   const info = stream.dumpboxStat;
   const size = Number(info.size);
   const modified = info.mtime;
-  const etag = `W/"${size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+  const etag = weakEtagForStat(size, info.mtimeMs);
   const lastModified = modified.toUTCString();
   const name = typeof filename === 'string' && filename ? filename : storedName;
   const contentType = typeof mimeType === 'string' && /^[A-Za-z0-9!#$&^_.+-]+\/[A-Za-z0-9!#$&^_.+-]+$/.test(mimeType)
@@ -108,4 +113,4 @@ function sendManagedFile(req, res, managedFiles, storedName, {
   }
 }
 
-module.exports = { sendManagedFile, activeContentCspForMime };
+module.exports = { sendManagedFile, activeContentCspForMime, weakEtagForStat };

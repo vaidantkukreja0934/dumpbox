@@ -318,6 +318,21 @@ function createSmbView({ db, activeRoot, trashRoot, viewRoot, audit = null, now 
         // so a later SMB delete of it is recognised.
         const matched = mapped;
         if (matched) noteLink(Number(matched.row.id), Number(matched.row.user_id), expectedByFull.get(entry.full));
+        // Reconcile the recorded size with the physical file. Adoption stats
+        // the view entry while an SMB writer may still be flushing through
+        // its open handle, so the first recorded size can be a prefix of the
+        // final file (observed in production: 1 MiB and 0-byte rows for files
+        // that finished at 2.7 MB / 128 KiB). The canonical link is a hardlink
+        // to the managed file, so stat.size is authoritative; quota usage is
+        // SUM(files.size), so this also corrects accounting.
+        const known = matched?.row || expected.get(expectedByFull.get(entry.full))?.row;
+        if (known && known.trashed_at == null && Number(known.size) !== stat.size) {
+          try {
+            db.prepare('UPDATE files SET size=? WHERE id=? AND user_id=? AND trashed_at IS NULL AND size=?')
+              .run(stat.size, known.id, known.user_id, known.size);
+            summary.resized = (summary.resized || 0) + 1;
+          } catch (error) { summary.errors.push(`${entry.rel}: ${error.message}`); }
+        }
         continue;
       }
 
@@ -416,11 +431,15 @@ function createSmbView({ db, activeRoot, trashRoot, viewRoot, audit = null, now 
         if (fs.existsSync(physical)) throw new Error('generated storage name collision');
         const doAdopt = () => {
           fs.renameSync(entry.full, physical);
+          // Re-stat after the rename: the writer may have flushed more bytes
+          // between the walk stat and now. Any still-open handle keeps writing
+          // to this inode afterwards; the canonical-link reconciliation above
+          // corrects the size on a later sync.
+          const fresh = fs.statSync(physical);
           const inserted = db.prepare(`INSERT INTO files(original_name,stored_name,size,mime,created_at,folder,user_id,storage_root)
             VALUES(?,?,?,?,?,?,?,?)`)
-            .run(name, storedName, stat.size, mimeFor(name), new Date(now()).toISOString(), folder, userId, 'subtree');
+            .run(name, storedName, fresh.size, mimeFor(name), new Date(now()).toISOString(), folder, userId, 'subtree');
           const id = Number(inserted.lastInsertRowid);
-          const fresh = fs.statSync(physical);
           inodeMap.bindFileInode(fresh.dev, fresh.ino, id);
           fs.linkSync(physical, entry.full);
           noteLink(id, userId, entry.rel);

@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.1.3] — 2026-12-16
+
+Bugfix release on v1.1.2: no schema migration, no data conversion, and the
+same accounts, files, settings, storage paths and session secret remain
+valid. The database schema itself is unchanged (the SMB-view link/tombstone
+tables shipped in v1.1.2 are reused as-is).
+
+- **WebDAV deletion resurrection fixed.** The WebDAV file lifecycle was
+  created without the SMB-view hooks (`onTrashStart`/`onTrashed`/
+  `onPermanentDelete`), so a file deleted over WebDAV left its SMB-view
+  hardlink behind and the next view sync re-adopted it as a brand-new
+  upload — the file appeared to come back after closing and reopening the
+  file manager. WebDAV now passes the same hooks the API lifecycle uses.
+- **Duplicate rows handled.** WebDAV DELETE now trashes every active copy
+  of the requested logical filename for that user instead of only the
+  first row (`LIMIT 1`); trash copies in the Trash folder can no longer
+  shadow a live duplicate after a restore.
+- **First-download metadata fixed.** PROPFIND previously reported
+  `created_at` and no ETag while GET/HEAD derived validators from the
+  physical file, so a client's first random-access read could be served
+  the wrong validator set. PROPFIND now reuses the same physical-file
+  validators (`weakEtagForStat`, real mtime, real size) as GET/HEAD, and
+  `DAV:displayname` emission is preserved.
+- **Folder Trash is tombstone-protected.** `folder-lifecycle` now accepts
+  the same SMB-view hooks: trashing a folder tombstones every staged
+  file inode before the metadata commit, restores notify the view, and
+  folder-trash expiry permanent-delete tombstones are recorded — trashed
+  folder contents can no longer reappear as new SMB-view uploads.
+- **SMB adoption size reconciliation.** Two production files adopted over
+  SMB while their writer was still flushing recorded prefix sizes
+  (1 MiB / 0 bytes) that never corrected themselves (`sizeMismatch` in
+  the storage integrity check). Adoption now records the post-rename
+  size and later syncs reconcile `files.size` with the physical file.
+- **Proxy PROPFIND fix carried into the release source.** `PROPFIND` is a
+  read-only method and is no longer classified as a mutation by
+  `sameOriginMutations`, which previously rejected every PROPFIND behind
+  a TLS-terminating proxy with 403 "Access was denied".
+- **Version alignment.** Root, frontend and native package metadata,
+  Tauri configuration, Cargo metadata, the Debian changelog, server
+  version declarations (`backend/server.js`, `backend/core/db.js`), the
+  Docker image label and Compose defaults all report 1.1.3.
+
 ## [1.1.2] — 2026-12-03
 
 Incremental update on the v1.1.1 release: no schema migration, no data

@@ -24,10 +24,16 @@ function moveWithinAreaNoReplace(source, destination) {
   }
 }
 
-function createFolderLifecycle({ db, managedFiles, activeRoot, trashRoot, audit, dumpFolder = '@dump' }) {
+function createFolderLifecycle({ db, managedFiles, activeRoot, trashRoot, audit, dumpFolder = '@dump', onMutation = null, onPermanentDelete = null, onTrashStart = null, onTrashed = null }) {
   const activePending = path.join(activeRoot, '.dumpbox-delete-pending');
   const trashPending = path.join(trashRoot, '.dumpbox-delete-pending');
   const userIdOf = req => Number(req.authPrincipal?.user?.id ?? req.session?.user?.id);
+
+  function notifyMutation() {
+    if (typeof onMutation === 'function') {
+      try { onMutation(); } catch { /* projection refresh must never break storage ops */ }
+    }
+  }
 
   function recordAudit(req, action, folderId) {
     if (typeof audit?.record !== 'function') throw fail(503, 'AUDIT_UNAVAILABLE', 'Security audit service is unavailable');
@@ -103,16 +109,24 @@ function createFolderLifecycle({ db, managedFiles, activeRoot, trashRoot, audit,
         fs.mkdirSync(activePending, { recursive: true, mode: 0o700 });
         const pendingInfo = fs.lstatSync(activePending);
         if (pendingInfo.isSymbolicLink() || !pendingInfo.isDirectory()) throw fail(503, 'STORAGE_UNAVAILABLE', 'Folder Trash recovery area is unsafe');
+        const tombstoneItems = [];
         for (const file of files.filter(row => row.trashed_at === null)) {
           const source = managedFiles.ownerPath(file, 'active');
           const info = fs.lstatSync(source);
           if (info.isSymbolicLink() || !info.isFile()) throw fail(409, 'CONTENT_UNAVAILABLE', 'A file in this folder is unavailable');
+          tombstoneItems.push({ userId, dev: info.dev, ino: info.ino, size: info.size, mtimeMs: info.mtimeMs });
           const destination = managedFiles.ownerPath(file, 'trash');
           if (fs.existsSync(destination)) throw fail(409, 'TRASH_CONFLICT', 'A file already exists at the Trash destination');
           const pendingName = `${file.id}-${Date.now()}-${process.pid}-${staged.length}`;
           const pendingPath = path.join(activePending, pendingName);
           moveWithinAreaNoReplace(source, pendingPath);
           staged.push({ file, source, pendingPath });
+        }
+        // Tombstone staged inodes before the metadata commit, mirroring
+        // file-lifecycle trashOne: a view sync in the cleanup window must
+        // not adopt leftover view hardlinks as new uploads.
+        if (typeof onTrashStart === 'function') {
+          try { onTrashStart(tombstoneItems); } catch { /* projection bookkeeping must never break trash */ }
         }
 
         const bytes = files.filter(row => row.trashed_at === null).reduce((sum, file) => sum + Number(file.size || 0), 0);
@@ -143,6 +157,10 @@ function createFolderLifecycle({ db, managedFiles, activeRoot, trashRoot, audit,
     try { cleanupPendingFileDeletes(db, activeRoot, trashRoot); }
     catch (error) { console.error('[DumpBox folder Trash] Recovery is pending:', error.code || error.message); }
     result.cleanupPending = staged.some(item => fs.existsSync(item.pendingPath));
+    notifyMutation();
+    if (typeof onTrashed === 'function') {
+      try { for (const item of staged) onTrashed(Number(item.file.id)); } catch { /* projection bookkeeping must never break trash */ }
+    }
     return result;
   }
 
@@ -264,6 +282,7 @@ function createFolderLifecycle({ db, managedFiles, activeRoot, trashRoot, audit,
     try { cleanupPendingFileDeletes(db, activeRoot, trashRoot); }
     catch (error) { console.error('[DumpBox folder restore] Recovery is pending:', error.code || error.message); }
     result.cleanupPending = staged.some(item => fs.existsSync(item.pendingPath));
+    notifyMutation();
     return result;
   }
 
@@ -271,13 +290,37 @@ function createFolderLifecycle({ db, managedFiles, activeRoot, trashRoot, audit,
     if (!Number.isSafeInteger(retentionDays) || retentionDays < 0 || retentionDays > 3650) throw new RangeError('Trash retention must be an integer from 0 to 3650 days');
     if (retentionDays === 0) return { count: 0, disabled: true };
     const cutoff = new Date(now - retentionDays * 86400000).toISOString();
-    const rows = db.prepare('SELECT id FROM folder_trash WHERE created_at<? ORDER BY created_at,id LIMIT ?').all(cutoff, batchSize);
+    const rows = db.prepare('SELECT id,user_id,restore_file_ids_json FROM folder_trash WHERE created_at<? ORDER BY created_at,id LIMIT ?').all(cutoff, batchSize);
     if (!rows.length) return { count: 0, disabled: false };
+    // The folder_trash records are permanently gone; tombstone the contents'
+    // inodes so no leftover view hardlink can be adopted afterwards. The
+    // files themselves stay individually trashed for file-lifecycle expiry.
+    const tombstoneItems = [];
+    for (const row of rows) {
+      let fileIds = [];
+      try { fileIds = JSON.parse(row.restore_file_ids_json); } catch { continue; }
+      if (!Array.isArray(fileIds)) continue;
+      for (const fileId of fileIds) {
+        try {
+          const file = db.prepare('SELECT id,user_id,stored_name,storage_root,folder FROM files WHERE id=? AND user_id=?').get(fileId, row.user_id);
+          if (!file) continue;
+          const info = fs.lstatSync(managedFiles.ownerPath(file, 'trash'));
+          if (info.isFile() && !info.isSymbolicLink()) {
+            tombstoneItems.push({ userId: Number(row.user_id), dev: info.dev, ino: info.ino, size: info.size, mtimeMs: info.mtimeMs });
+          }
+        } catch { /* already gone: nothing left to tombstone */ }
+      }
+    }
     const remove = db.transaction(() => {
       for (const row of rows) db.prepare('DELETE FROM folder_trash WHERE id=?').run(row.id);
       return rows.length;
     });
-    return { count: remove.immediate(), disabled: false };
+    const count = remove.immediate();
+    if (typeof onPermanentDelete === 'function' && tombstoneItems.length) {
+      try { onPermanentDelete(tombstoneItems); } catch { /* projection bookkeeping must never break deletion */ }
+    }
+    notifyMutation();
+    return { count, disabled: false };
   }
 
   return Object.freeze({ trashOne, list, restoreOne, deleteExpired, userIdOf });
