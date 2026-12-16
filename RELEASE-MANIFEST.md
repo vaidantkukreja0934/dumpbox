@@ -1,5 +1,35 @@
 # DumpBox release manifest
 
+## 1.1.3 — published assets
+
+**Version:** 1.1.3. The release is identified by the Git tag `v1.1.3` and
+published on GitHub Releases. This is a server and Linux desktop bugfix
+release on v1.1.2. It adds no database migration; the v1.1.2 schema (version
+36) is reused. The in-place upgrade preserves accounts, files, Trash,
+settings, storage paths and the session secret.
+
+| Name | Contents / status |
+|---|---|
+| `dumpbox-server-1.1.3.zip` | Generic Linux x86_64 server bundle; 1,076,067 bytes |
+| `dumpbox-1.1.3-x86_64.AppImage` | Linux x86_64 desktop client; 92,117,496 bytes |
+| `dumpbox-client_1.1.3_amd64.deb` | Debian-family desktop client; 9,281,818 bytes |
+| `SHA256SUMS` | SHA-256 checksums for exactly the three binary packages above |
+| `SOURCE-MANIFEST.sha256` and `SOURCE-MANIFEST.digest` | Source-tree integrity inventory |
+
+Published SHA-256 digests (also recorded in the uploaded `SHA256SUMS`):
+
+```text
+1677ebd964f9f979a1220eb0451cc2d7ac0648284266204f5f0913e46bd24765  dumpbox-server-1.1.3.zip
+f83a2bbf47e03e337cf339464a8ff08ec4607e970a1a11e766cffa0419813539  dumpbox-1.1.3-x86_64.AppImage
+f78377d75fb5d0e8731d96ea8378d2f2c0750f9e30c7c591cd94ce8a25676f41  dumpbox-client_1.1.3_amd64.deb
+```
+
+The official release also includes the `SHA256SUMS` file. Verify downloads
+with `sha256sum -c SHA256SUMS`. The release notes and in-place upgrade
+procedure are in [RELEASE-NOTES.md](RELEASE-NOTES.md) and
+[docs/UPGRADE-1.1.3.md](docs/UPGRADE-1.1.3.md).
+
+
 ## 1.1.2 — published assets
 
 **Version:** 1.1.2. The release is identified by the Git tag `v1.1.2` and
