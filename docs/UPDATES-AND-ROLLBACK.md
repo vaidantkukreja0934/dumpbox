@@ -11,13 +11,15 @@ directories and session secret). From the new folder run:
 ./upgrade.sh
 ```
 
+For the current v1.1.3 release, follow the dedicated [v1.1.3 in-place upgrade and rollback guide](UPGRADE-1.1.3.md). It includes release-specific checks and post-upgrade WebDAV verification. Do not use a fresh-install procedure for an existing server.
+
 The upgrade script:
 
 1. makes a backup first;
 2. tags the previous container image so it can be restored;
 3. rebuilds and deploys the new version (installations that never pinned an
    image, or that still run the default v1.0.0 tag, are moved to the
-   v1.1.1 image tag; a custom image pinned via `DUMPBOX_SERVER_IMAGE` is left
+   release-matched image tag; a custom image pinned via `DUMPBOX_SERVER_IMAGE` is left
    unchanged);
 4. waits for a health check;
 5. **automatically restores from the backup if health fails**.
@@ -35,7 +37,7 @@ There is no automatic updater and no update channel. Download the newer `.deb`
 and install it over the existing package:
 
 ```sh
-sudo apt install ./dumpbox-client_1.1.2_amd64.deb
+sudo apt install ./dumpbox-client_1.1.3_amd64.deb
 ```
 
 Your server address and login are stored in your user settings, not in the
