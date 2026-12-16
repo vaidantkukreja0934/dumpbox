@@ -16,6 +16,21 @@ next request, and a revoked or disabled account cannot authenticate. Do not
 put credentials in a URL or logs. Revoke lost credentials with the owner-scoped
 credential delete route.
 
+In v1.1.3, WebDAV DELETE uses the same Trash-aware lifecycle and SMB-view
+tombstone notifications as the web file manager. Deleting a file moves it to
+DumpBox Trash instead of leaving an SMB-view hardlink that can be rediscovered
+as a new upload. If multiple active metadata rows represent the same logical
+name for the authenticated user, DELETE trashes all of those active copies.
+Restoring from Trash remains the recovery path; permanent deletion follows the
+normal Trash retention/permanent-delete lifecycle.
+
+For downloads, v1.1.3 makes PROPFIND, HEAD and GET use consistent physical-file
+size, modification-time and ETag validators. This matters for clients that use
+random-access reads or Range/If-Range requests immediately after listing a
+file. A successful DELETE should make the target URL unavailable (404) on
+subsequent GET/HEAD/PROPFIND requests, unless a new resource is subsequently
+created at that URL.
+
 Supported verbs advertised by `OPTIONS` are `PROPFIND`, `GET`, `HEAD`, `PUT`,
 `MKCOL`, `DELETE`, `MOVE`, `COPY`, `LOCK`, and `UNLOCK`. `PROPFIND`
 responses include `D:displayname` set from the file's user-facing name, so
