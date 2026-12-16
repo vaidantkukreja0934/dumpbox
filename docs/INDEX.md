@@ -45,7 +45,7 @@ separate documentation website; every page is a Markdown file in this folder.
 | Task | Guide |
 | --- | --- |
 | Protect your data with backups | [Backup and restore](BACKUP-RESTORE.md) |
-| Install updates and roll back if needed | [Updates and rollback](UPDATES-AND-ROLLBACK.md) |
+| Install updates and roll back if needed | [Updates and rollback](UPDATES-AND-ROLLBACK.md), [v1.1.3 in-place upgrade](UPGRADE-1.1.3.md) |
 | Remove dumpbox without losing your files | [Uninstallation](UNINSTALL.md) |
 | Something is broken | [Troubleshooting](TROUBLESHOOTING.md) |
 
