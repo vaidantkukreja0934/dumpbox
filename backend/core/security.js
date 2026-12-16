@@ -1,6 +1,10 @@
 'use strict';
 
-const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+// PROPFIND is read-only (RFC 4918 §9.1, like GET) and WebDAV clients such as
+// GNOME Files/GVFS issue it to discover collections; classifying it as a
+// state-changing mutation made every davs:// mount fail with 403 behind a
+// TLS-terminating proxy. It stays authenticated by the WebDAV router.
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'PROPFIND']);
 
 // Loopback address forms (IPv4, IPv6, IPv4-mapped) plus the conventional
 // hostname. Only these are eligible for the explicit loopback HTTP carve-out.

@@ -320,11 +320,17 @@ test('S14: inode reuse cannot associate an unrelated file (tombstone match rules
   assert.equal(rowsByName(env.db)[0].original_name, 'reused.txt');
 
   // Phase 3: exact tombstone match (same size+mtime, same inode) must be
-  // treated as a ghost, never adopted.
+  // treated as a ghost, never adopted. Simulate a leftover hardlink to the
+  // deleted file by inserting a tombstone with the ghost file's actual
+  // dev/ino (the view entry is a hardlink to the same inode).
   const ghost = putViewFile(env, 'u1/FILES/ghost.txt', 'old-bytes');
   const gs = fs.statSync(ghost);
-  env.db.prepare('UPDATE smb_view_tombstones SET size=?, mtime_ms=?')
-    .run(gs.size, gs.mtimeMs);
+  // Remove the old tombstone (wrong inode) and insert one matching the ghost.
+  env.db.prepare('DELETE FROM smb_view_tombstones').run();
+  const now = new Date().toISOString();
+  const expires = new Date(Date.now() + 7 * 86400000).toISOString();
+  env.db.prepare('INSERT INTO smb_view_tombstones(user_id,dev,ino,size,mtime_ms,created_at,expires_at) VALUES(?,?,?,?,?,?,?)')
+    .run(1, gs.dev, gs.ino, gs.size, gs.mtimeMs, now, expires);
   const res2 = await view.sync();
   assert.equal(res2.summary.imported, 0);
   assert.ok(!fs.existsSync(ghost), 'exact ghost match must be removed, not adopted');
@@ -381,4 +387,26 @@ test('SMB rename/move updates metadata, not a duplicate', async (t) => {
   assert.equal(rowCount(env.db), 1);
   assert.equal(rowsByName(env.db)[0].original_name, 'renamed.txt');
   assert.ok(fs.existsSync(path.join(env.viewRoot, 'u1', 'FILES', 'renamed.txt')));
+});
+
+test('S16: size recorded at adoption is reconciled when the writer keeps flushing', async (t) => {
+  // Production evidence (v1.1.3 investigation): two adopted rows recorded
+  // 1048576 and 0 bytes while their physical files finished at 2790224 and
+  // 131072 bytes — the SMB writer was still flushing through its open handle
+  // when the sync adopted the file, and nothing ever corrected files.size.
+  const env = makeEnv(t);
+  env.managedFiles = createManagedFileStore({ activeRoot: env.activeRoot, trashRoot: env.trashRoot });
+  const view = makeView(env);
+  putViewFile(env, 'u1/FILES/growing.bin', Buffer.alloc(100, 7));
+  const res1 = await view.sync();
+  assert.equal(res1.summary.imported, 1);
+  const row = rowsByName(env.db)[0];
+  assert.equal(row.size, 100);
+
+  // Simulate the SMB writer appending through the view hardlink after adoption.
+  fs.appendFileSync(path.join(env.viewRoot, 'u1', 'FILES', 'growing.bin'), Buffer.alloc(900, 9));
+  const res2 = await view.sync();
+  assert.equal(res2.ok, true, JSON.stringify(res2.summary));
+  assert.equal(rowsByName(env.db)[0].size, 1000, 'files.size must be reconciled with the physical file');
+  assert.equal(rowCount(env.db), 1);
 });

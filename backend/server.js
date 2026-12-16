@@ -48,7 +48,7 @@ const app=express();const maintenance=require('./core/server-maintenance');const
 app.set('trust proxy', require('./core/trusted-proxy').parseTrustedProxies());
 const roomStorage=require('./core/storage-engine').createStorageEngine({roomsRoot:ROOMS});
 // DUMPBOX_V2
-const VERSION='1.1.2';
+const VERSION='1.1.3';
 // Tailscale serves DumpBox under /dumpbox while the app itself uses root-relative routes.
 app.use((req,res,next)=>{
   if(req.url==="/dumpbox") req.url="/";
@@ -106,7 +106,11 @@ function broadcast(kind, uid) {
 }
 const folderLifecycle=require('./core/folder-lifecycle').createFolderLifecycle({db,
   managedFiles:require('./core/managed-file-store').createManagedFileStore({activeRoot:ACTIVE,trashRoot:TRASH}),
-  activeRoot:ACTIVE,trashRoot:TRASH,audit,dumpFolder:DUMP_FOLDER});
+  activeRoot:ACTIVE,trashRoot:TRASH,audit,dumpFolder:DUMP_FOLDER,
+  onMutation:()=>requestSmbSync(),
+  onPermanentDelete:items=>smbView?.notePermanentDeletes?.(items),
+  onTrashStart:items=>smbView?.tombstones?.(items),
+  onTrashed:id=>smbView?.forgetRow?.(id)});
 const serverManagedFiles=require('./core/managed-file-store').createManagedFileStore({activeRoot:ACTIVE,trashRoot:TRASH});
 const fileLifecycle=require('./core/file-lifecycle').createFileLifecycle({db,
   managedFiles:serverManagedFiles,
@@ -399,7 +403,7 @@ if (process.env.DUMPBOX_RECONCILE_DISABLED !== '1') {
 const webdavDomain = require('./core/webdav').createWebDAV(
   require('./core/db'),
   require('./core/storage'),
-  { maxUploadBytes: uploadMaxGb * 1024 * 1024 * 1024, audit, throttle: webdavThrottle, lockTokenKey: getSessionSecret(), publicPrefix: process.env.DUMPBOX_WEBDAV_PUBLIC_PREFIX || '' }
+  { maxUploadBytes: uploadMaxGb * 1024 * 1024 * 1024, audit, throttle: webdavThrottle, lockTokenKey: getSessionSecret(), publicPrefix: process.env.DUMPBOX_WEBDAV_PUBLIC_PREFIX || '', onMutation: () => requestSmbSync(), onPermanentDelete: items => smbView?.notePermanentDeletes?.(items), onTrashStart: items => smbView?.tombstones?.(items), onTrashed: id => smbView?.forgetRow?.(id) }
 );
 require('./core/admin-settings')({ app, admin, db, audit, ACTIVE, STORAGE: path.dirname(ACTIVE), runningUploadMaxGb: uploadMaxGb });
 require('./core/admin-runtime')({ app, admin, hostPort, audit });

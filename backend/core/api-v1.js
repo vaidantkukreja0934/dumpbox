@@ -94,7 +94,7 @@ module.exports = function apiV1({ app, db, auth, admin, audit, queue, bcrypt, pa
   cleanFolderPath, DUMP_FOLDER, uniqueStoredName, broadcast, VERSION, maxUploadBytes, roomThrottle, folderLifecycle }) {
   const managedFiles = require('./managed-file-store').createManagedFileStore({ activeRoot: ACTIVE, trashRoot: TRASH });
   const { sendManagedFile, activeContentCspForMime } = require('./managed-file-http');
-  const fileLifecycle = require('./file-lifecycle').createFileLifecycle({ db, managedFiles, activeRoot: ACTIVE, trashRoot: TRASH, audit, dumpFolder: DUMP_FOLDER });
+  const fileLifecycle = require('./file-lifecycle').createFileLifecycle({ db, managedFiles, activeRoot: ACTIVE, trashRoot: TRASH, audit, dumpFolder: DUMP_FOLDER, onMutation: () => { if (typeof app.locals?.requestSmbSync === 'function') app.locals.requestSmbSync(); else app.locals?.smbView?.sync?.().catch(() => {}); }, onPermanentDelete: items => app.locals?.smbView?.notePermanentDeletes?.(items), onTrashStart: items => app.locals?.smbView?.tombstones?.(items), onTrashed: id => app.locals?.smbView?.forgetRow?.(id) });
   const { createFolder } = require('./folder-service');
   const fileMetadata = require('./file-metadata-service').createFileMetadataService({ db, cleanFolderPath, audit, managedFiles });
   const vr = require('./virtual-roots');
