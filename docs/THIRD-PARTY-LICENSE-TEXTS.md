@@ -379,7 +379,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ## <a id="1a9975c75cfc"></a>License text 1a9975c75cfc
 
-Bundled by: @isaacs/nonrecursive-glob-match@1.1.0, graceful-fs@4.2.12, lru-cache@11.5.3, lru-cache@11.5.4, minipass@7.1.3, path-scurry@3.0.0, sax@1.6.1
+Bundled by: @isaacs/nonrecursive-glob-match@1.1.10, graceful-fs@4.2.12, lru-cache@11.5.3, lru-cache@11.5.4, minipass@7.1.3, path-scurry@3.0.0, sax@1.6.1
 
 ```text
 # Blue Oak Model License
@@ -4137,7 +4137,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## <a id="f36e2da26df2"></a>License text f36e2da26df2
 
-Bundled by: brace-expansion@5.1.0
+Bundled by: brace-expansion@5.1.6
 
 ```text
 MIT License
@@ -4762,7 +4762,7 @@ SOFTWARE.
 
 ## <a id="0ae52fe329cc"></a>License text 0ae52fe329cc
 
-Bundled by: chownr@1.1.4, ini@1.3.8, lru-cache@5.1.1, once@1.4.0, semver@6.3.1, semver@6.3.2, semver@7.8.5, wrappy@1.0.2, yallist@3.1.1
+Bundled by: chownr@1.1.4, ini@1.3.8, lru-cache@5.1.1, once@1.4.0, semver@6.3.2, semver@7.8.6, wrappy@1.0.2, yallist@3.1.1
 
 ```text
 The ISC License
@@ -5905,27 +5905,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## <a id="64e7ffb82fa7"></a>License text 64e7ffb82fa7
-
-Bundled by: dom-serializer@2.0.0
-
-```text
-License
-
-(The MIT License)
-
-Copyright (c) 2014 The cheeriojs contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the 'Software'), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-```
-
 ## <a id="9c1f43e3cca4"></a>License text 9c1f43e3cca4
 
-Bundled by: dom-serializer@3.1.1
+Bundled by: dom-serializer@3.2.0
 
 ```text
 Copyright © 2022 The Cheerio contributors
@@ -5939,7 +5921,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 ## <a id="0e57eeaccc07"></a>License text 0e57eeaccc07
 
-Bundled by: domelementtype@2.3.0, domelementtype@3.0.0, domhandler@5.0.3, domhandler@6.0.1, domutils@3.2.2, domutils@4.0.2, entities@4.5.0, entities@7.0.1, entities@8.1.0, entities@9.0.0
+Bundled by: domelementtype@3.0.0, domhandler@6.0.1, domutils@4.1.2, entities@8.1.0, entities@9.0.0
 
 ```text
 Copyright (c) Felix Böhm
@@ -7062,7 +7044,7 @@ SOFTWARE.
 
 ## <a id="204cfa747341"></a>License text 204cfa747341
 
-Bundled by: htmlparser2@10.1.0, htmlparser2@12.0.0
+Bundled by: htmlparser2@12.0.0
 
 ```text
 Copyright 2010, 2011, Chris Winberry <chris@winberry.net>. All rights reserved.
@@ -7350,7 +7332,7 @@ SOFTWARE.
 
 ## <a id="c77d3cf83c44"></a>License text c77d3cf83c44
 
-Bundled by: launder@1.7.2
+Bundled by: launder@1.7.3
 
 ```text
 Copyright (c) 2021 Apostrophe Technologies, Inc.
@@ -7788,7 +7770,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## <a id="aa4c6585f201"></a>License text aa4c6585f201
 
-Bundled by: minimatch@11.0.9
+Bundled by: minimatch@11.0.22
 
 ```text
 # Blue Oak Model License
@@ -8267,37 +8249,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## <a id="92741828f9d7"></a>License text 92741828f9d7
-
-Bundled by: parse-srcset@1.0.2
-
-```text
-The MIT License (MIT)
-
-Copyright (c) 2014 Alex Bell
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
-
 ## <a id="2c01a01133de"></a>License text 2c01a01133de
 
-Bundled by: parse5@8.0.1, parse5@8.1.1
+Bundled by: parse5@8.1.1
 
 ```text
 Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin)
@@ -10447,7 +10401,7 @@ SOFTWARE.
 
 ## <a id="8716e490159f"></a>License text 8716e490159f
 
-Bundled by: sanitize-html@2.18.1
+Bundled by: sanitize-html@2.19.0
 
 ```text
 Copyright (c) 2013, 2014, 2015 P'unk Avenue LLC
@@ -11206,7 +11160,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 ## <a id="a26fe66748b6"></a>License text a26fe66748b6
 
-Bundled by: vite@7.3.7, vite@7.3.8
+Bundled by: vite@7.3.8
 
 ```text
 # Vite core license
