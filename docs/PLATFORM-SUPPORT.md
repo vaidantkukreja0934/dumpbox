@@ -1,6 +1,6 @@
 # System requirements and supported platforms
 
-This page describes the currently published release (v1.1.1). Historical
+This page describes the currently published release (v1.1.3). Historical
 v1.0.0 evidence is kept where relevant and labelled as such.
 
 ## Server
@@ -18,15 +18,15 @@ The generic Linux bundle uses Docker **host networking** bound to `127.0.0.1`.
 That means it is Linux-only and is not equivalent to Docker Desktop on macOS or
 Windows. Those hosts need the portable Compose example with a loopback-published
 bridge port and a TLS proxy; see [Docker reference](DOCKER.md). ARM64 server
-images are prepared but are not part of the verified 1.1.1 server release; no
+images are prepared but are not part of the verified v1.1.3 server release; no
 ARM64 claim is made.
 
 ## Desktop client
 
 | Platform | Status |
 | --- | --- |
-| Linux x86_64 — AppImage | **Primary format.** Published in the 1.1.2 release; checksum in `SHA256SUMS`; launcher name `dumpbox`; web assets carry the PDF fullscreen fix |
-| Debian-family Linux (`.deb`) | Additional published package (1.1.2), built from included source; declares WebKitGTK 4.1 and GTK 3 dependencies |
+| Linux x86_64 — AppImage | **Primary format.** Published in the v1.1.3 release; checksum in `SHA256SUMS`; launcher name `dumpbox`; web assets carry the PDF fullscreen fix |
+| Debian-family Linux (`.deb`) | Additional published package (v1.1.3), built from included source; declares WebKitGTK 4.1 and GTK 3 dependencies |
 | Fedora / openSUSE (`.rpm`) | Not included; needs an RPM builder and dependency verification |
 | Flatpak | Not included; needs a manifest and sandbox permission review |
 | Arch (PKGBUILD) | Not included; needs an Arch build environment |
