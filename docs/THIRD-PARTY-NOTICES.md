@@ -945,8 +945,6 @@ third-party attributions.
 | rust:ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:same-file | 1.0.6 | Unlicense/MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:schemars | 0.8.22 | MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:schemars | 0.9.0 | MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:schemars | 1.2.3 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:schemars_derive | 0.8.22 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:scopeguard | 1.2.0 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:selectors | 0.41.0 | MPL-2.0 | Desktop (Rust) | [text](#5a857c8b758a) |
@@ -994,16 +992,16 @@ third-party attributions.
 | rust:tao | 0.38.0 | Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tao-macros | 0.1.4 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:target-lexicon | 0.13.5 | Apache-2.0 WITH LLVM-exception | Desktop (Rust) | identifier only (no bundled text) |
-| rust:tauri | 2.13.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:tauri-build | 2.8.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:tauri-codegen | 2.8.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:tauri-macros | 2.8.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
+| rust:tauri | 2.13.1 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
+| rust:tauri-build | 2.8.1 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
+| rust:tauri-codegen | 2.8.1 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
+| rust:tauri-macros | 2.8.1 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tauri-plugin | 2.8.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tauri-plugin-dialog | 2.9.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tauri-plugin-fs | 2.8.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:tauri-runtime | 2.13.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:tauri-runtime-wry | 2.13.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:tauri-utils | 2.11.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
+| rust:tauri-runtime | 2.13.1 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
+| rust:tauri-runtime-wry | 2.14.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
+| rust:tauri-utils | 2.11.1 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tauri-winres | 0.3.7 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tempfile | 3.27.0 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tendril | 0.5.1 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
