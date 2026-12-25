@@ -141,11 +141,14 @@ jobs:
       - run: npm ci
       - run: npm --prefix frontend ci
       - run: npm --prefix native ci
-      - name: npm audit (all three lockfiles)
+      - name: npm audit (all three lockfiles; report every workspace)
+        shell: bash
         run: |
-          npm audit --audit-level=high
-          (cd frontend && npm audit --audit-level=high)
-          (cd native && npm audit --audit-level=high)
+          status=0
+          npm audit --audit-level=high || status=1
+          (cd frontend && npm audit --audit-level=high) || status=1
+          (cd native && npm audit --audit-level=high) || status=1
+          exit "$status"
       - name: Licence notices present
         run: |
           test -f LICENSE
