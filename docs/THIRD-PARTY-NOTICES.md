@@ -177,18 +177,18 @@ third-party attributions.
 | @rollup/rollup-win32-x64-msvc | 4.69.3 | MIT | Frontend (web client) | identifier only (no bundled text) |
 | @tauri-apps/api | 2.12.4 | Apache-2.0 OR MIT | Backend (server) | [text](#7c667b0cf986) |
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT | Frontend (web client) | identifier only (no bundled text) |
-| @tauri-apps/cli | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-darwin-arm64 | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-darwin-x64 | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-linux-arm-gnueabihf | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-linux-arm64-gnu | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-linux-arm64-musl | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-linux-riscv64-gnu | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-linux-x64-gnu | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-linux-x64-musl | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-win32-arm64-msvc | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-win32-ia32-msvc | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
-| @tauri-apps/cli-win32-x64-msvc | 2.12.4 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-darwin-arm64 | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-darwin-x64 | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-linux-arm-gnueabihf | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-linux-arm64-gnu | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-linux-arm64-musl | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-linux-riscv64-gnu | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-linux-x64-gnu | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-linux-x64-musl | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-win32-arm64-msvc | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-win32-ia32-msvc | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
+| @tauri-apps/cli-win32-x64-msvc | 2.13.1 | Apache-2.0 OR MIT | Desktop tooling | identifier only (no bundled text) |
 | @testing-library/dom | 10.4.2 | MIT | Backend (server), Frontend (web client) | [text](#745048d8eb46) |
 | @testing-library/react | 16.3.3 | MIT | Backend (server), Frontend (web client) | [text](#e94a669dc61a) |
 | @tiptap/core | 3.31.4 | MIT | Backend (server) | [text](#06728620f4ee) |
@@ -956,7 +956,7 @@ third-party attributions.
 | rust:serde_core | 1.0.229 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:serde_derive | 1.0.229 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:serde_derive_internals | 0.29.1 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:serde_json | 1.0.154 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
+| rust:serde_json | 1.0.157 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:serde_path_to_error | 0.1.20 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:serde_repr | 0.1.21 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:serde_spanned | 1.1.3 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
@@ -1016,7 +1016,7 @@ third-party attributions.
 | rust:time-macros | 0.2.32 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tinystr | 0.8.5 | Unicode-3.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tinyvec | 1.13.3 | Zlib OR Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:tokio | 1.54.1 | MIT | Desktop (Rust) | identifier only (no bundled text) |
+| rust:tokio | 1.54.2 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tokio-macros | 2.7.2 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tokio-rustls | 0.26.6 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:tokio-util | 0.7.20 | MIT | Desktop (Rust) | identifier only (no bundled text) |
