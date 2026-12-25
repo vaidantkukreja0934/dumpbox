@@ -640,7 +640,6 @@ third-party attributions.
 | rust:aho-corasick | 1.1.5 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:alloc-no-stdlib | 3.0.0 | BSD-3-Clause | Desktop (Rust) | identifier only (no bundled text) |
 | rust:alloc-stdlib | 0.3.0 | BSD-3-Clause | Desktop (Rust) | identifier only (no bundled text) |
-| rust:android_system_properties | 0.1.6 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:anyhow | 1.0.105 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:ashpd | 0.14.3 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:async-channel | 2.5.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
@@ -662,9 +661,7 @@ third-party attributions.
 | rust:block2 | 0.6.2 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:brotli | 9.1.3 | BSD-3-Clause AND MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:brotli-decompressor | 6.4.1 | BSD-3-Clause/MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:bs58 | 0.5.1 | MIT/Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:bumpalo | 3.20.4 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:byteorder | 1.5.1 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:bytes | 1.12.2 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:cairo-rs | 0.22.11 | MIT | Desktop (Rust) | identifier only (no bundled text) |
@@ -681,7 +678,6 @@ third-party attributions.
 | rust:cfg-expr | 0.20.11 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:cfg-if | 1.0.5 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:chacha20 | 0.10.2 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:chrono | 0.4.45 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:cipher | 0.5.2 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:cmov | 0.5.4 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:combine | 4.6.9 | MIT | Desktop (Rust) | identifier only (no bundled text) |
@@ -787,8 +783,6 @@ third-party attributions.
 | rust:hyper | 1.13.0 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:hyper-rustls | 0.27.10 | Apache-2.0 OR ISC OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:hyper-util | 0.1.21 | MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:iana-time-zone | 0.1.65 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:iana-time-zone-haiku | 0.1.2 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:ico | 0.6.0 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:icu_collections | 2.4.0 | Unicode-3.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:icu_locale_core | 2.4.0 | Unicode-3.0 | Desktop (Rust) | identifier only (no bundled text) |
@@ -808,16 +802,6 @@ third-party attributions.
 | rust:itoa | 1.0.19 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:javascriptcore-rs | 2.0.0 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:javascriptcore-rs-sys | 2.0.0 | MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:jiff | 0.2.46 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:jiff | 1.0.3 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:jiff-core | 0.1.8 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:jiff-core | 1.0.2 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:jiff-static | 0.2.46 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:jiff-static | 1.0.3 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:jiff-tzdb | 0.1.10 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:jiff-tzdb | 1.0.0 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:jiff-tzdb-platform | 0.1.3 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:jiff-tzdb-platform | 1.0.0 | Unlicense OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:jni | 0.21.1 | MIT/Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:jni-sys | 0.3.1 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:jni-sys | 0.4.1 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
@@ -902,8 +886,6 @@ third-party attributions.
 | rust:pkg-config | 0.3.34 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:plist | 1.10.5 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:png | 0.18.1 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:portable-atomic | 1.15.0 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:portable-atomic-util | 0.2.8 | Apache-2.0 OR MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:potential_utf | 0.1.6 | Unicode-3.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:powerfmt | 0.2.1 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:ppv-lite86 | 0.2.21 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
@@ -926,8 +908,6 @@ third-party attributions.
 | rust:raw-window-handle | 0.6.2 | MIT OR Apache-2.0 OR Zlib | Desktop (Rust) | identifier only (no bundled text) |
 | rust:redox_syscall | 0.5.18 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:redox_users | 0.5.3 | MIT | Desktop (Rust) | identifier only (no bundled text) |
-| rust:ref-cast | 1.0.27 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:ref-cast-impl | 1.0.27 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:regex | 1.13.2 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:regex-automata | 0.4.19 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:regex-syntax | 0.8.12 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
@@ -973,7 +953,6 @@ third-party attributions.
 | rust:slab | 0.4.12 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:smallvec | 1.16.6 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:socket2 | 0.6.5 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
-| rust:softbuffer | 0.4.8 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
 | rust:soup3 | 0.9.0 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:soup3-sys | 0.9.0 | MIT | Desktop (Rust) | identifier only (no bundled text) |
 | rust:stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | Desktop (Rust) | identifier only (no bundled text) |
