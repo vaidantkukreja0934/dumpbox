@@ -321,7 +321,7 @@ dependencies = [
  "futures-util",
  "http-body-util",
  "oo7",
- "rand 0.9.5",
+ "rand 0.10.3",
  "reqwest",
  "serde",
  "serde_json",
