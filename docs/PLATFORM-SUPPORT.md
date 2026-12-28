@@ -1,6 +1,6 @@
 # System requirements and supported platforms
 
-This page describes the currently published release (v1.1.3). Historical
+This page describes the currently published release tag (v1.1.4). Historical
 v1.0.0 evidence is kept where relevant and labelled as such.
 
 ## Server
