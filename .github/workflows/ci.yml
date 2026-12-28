@@ -135,8 +135,8 @@ jobs:
         run: cargo install cargo-audit
       - name: Rust dependency security audit
         run: |
-          cargo audit --manifest-path native/transport/Cargo.toml
-          cargo audit --manifest-path native/src-tauri/Cargo.toml
+          (cd native/transport && cargo audit)
+          (cd native/src-tauri && cargo audit)
 
   audit:
     name: Dependency and licence checks
