@@ -154,7 +154,7 @@ One server holds your data. Your browser and desktop app connect to that same se
 
 ## 🚀 Get started
 
-The supported 1.1.3 server installation is a guided Docker Compose bundle for **Linux x86_64**.
+The current release is **v1.1.4**, a source-level maintenance release with no new binaries. The downloadable server and desktop packages remain v1.1.3.
 
 **You'll need:**
 - Linux x86_64
@@ -164,8 +164,8 @@ The supported 1.1.3 server installation is a guided Docker Compose bundle for **
 
 **Install in a few steps:**
 
-1. Open the [dumpbox 1.1.3 release](https://github.com/vaidantkukreja0934/dumpbox/releases/latest).
-2. Download `dumpbox-server-1.1.3.zip` and `SHA256SUMS`.
+1. Open the [dumpbox releases page](https://github.com/vaidantkukreja0934/dumpbox/releases/latest).
+2. Download `dumpbox-server-1.1.3.zip` and `SHA256SUMS` (the current published binaries are v1.1.3; v1.1.4 is source-only).
 3. Follow the [server installation guide](docs/SERVER-INSTALL.md) to verify the download and run the guided installer.
 4. Open the local address printed by the installer in a browser on the server machine and create your owner account.
 
@@ -175,21 +175,27 @@ The optional Linux desktop app is published as an AppImage and a Debian `.deb` p
 
 ## 📦 Downloads & platform support
 
-| Package | dumpbox 1.1.3 server / 1.1.3 desktop |
+| Package | Published version |
 | --- | --- |
-| Linux x86_64 server bundle | ✅ Published (1.1.3) |
-| Linux x86_64 desktop AppImage | ✅ Published (1.1.3) |
-| Debian-family desktop `.deb` | ✅ Published (1.1.3) |
+| Linux x86_64 server bundle | ✅ v1.1.3 |
+| Linux x86_64 desktop AppImage | ✅ v1.1.3 |
+| Debian-family desktop `.deb` | ✅ v1.1.3 |
 | RPM, Flatpak, Arch packages | Not included |
 | Native Android, macOS or Windows app | Not included — use the browser |
 
-The 1.1.3 packages are a bugfix release on 1.1.2 (WebDAV deletion,
+The published binaries are v1.1.3, a bugfix release on v1.1.2 (WebDAV deletion,
 first-download metadata, folder Trash and SMB size-recording fixes; no
-schema migration). The desktop packages remain compatible with the 1.1.2
-server; the 1.1.3 desktop bundles carry the current PDF viewer fixes,
+schema migration). The desktop packages remain compatible with the v1.1.2
+server; the v1.1.3 desktop bundles carry the current PDF viewer fixes,
 including fullscreen with an expanded-view fallback. Both desktop packages
 require WebKitGTK 4.1 and GTK 3 system libraries. The AppImage does not bundle
 the complete system web engine. Check [platform support](docs/PLATFORM-SUPPORT.md) for details.
+
+The current release tag is **v1.1.4**, a source-level maintenance release that
+includes session management, ZIP download deduplication, documentation updates
+and CI security auditing. It publishes no new server or desktop binaries —
+existing v1.1.3 installations continue running without changes, and no forced
+reinstall, database migration or storage move is required.
 
 ## 🔒 Your data. Your responsibility.
 

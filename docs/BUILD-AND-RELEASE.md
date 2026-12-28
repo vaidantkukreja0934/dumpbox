@@ -1,6 +1,6 @@
 # Build and release
 
-This page describes how the DumpBox 1.1.3 artefacts are produced. It is a
+This page describes how the DumpBox artefacts are produced. It is a
 maintainer guide, not a user installation guide.
 
 > Nothing in this document publishes anything. Building creates local files
@@ -14,16 +14,24 @@ maintainer guide, not a user installation guide.
 | --- | --- |
 | Repository | `dumpbox` |
 | Product | DumpBox |
-| Server version | `1.1.3` |
-| Desktop version | `1.1.3` |
-| Git tag | `v1.1.3` |
+| Current release tag | `v1.1.4` |
+| Published binaries | v1.1.3 (no new binaries for v1.1.4) |
 | Server archive | `dumpbox-server-1.1.3.zip` |
 | Debian package | `dumpbox-client_1.1.3_amd64.deb` |
 | AppImage | `dumpbox-1.1.3-x86_64.AppImage` |
 | Checksums | `release/SHA256SUMS` |
 | Release notes | `RELEASE-NOTES.md` |
 
-The 1.1.3 release publishes the server and desktop packages.
+v1.1.4 is a source-level maintenance release. It publishes no new server or
+desktop binaries — the v1.1.3 archives remain the current downloadable
+packages. Existing v1.1.3 installations continue running without changes;
+no forced reinstall, database migration or storage move is required.
+
+The version is declared in `package.json`, `frontend/package.json`,
+`native/package.json`, `native/src-tauri/tauri.conf.json` and
+`native/src-tauri/Cargo.toml`. Change all of them together, plus
+`CHANGELOG.md` and `RELEASE-NOTES.md`. `native/transport/Cargo.toml` is an
+internal crate and keeps its own version.
 
 The version is declared in `package.json`, `frontend/package.json`,
 `native/package.json`, `native/src-tauri/tauri.conf.json` and
