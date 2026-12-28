@@ -201,6 +201,40 @@ executed for that release:
   Live desktop GUI launch/fullscreen was not exercised (headless host); the
   bundled frontend is covered by the server-side Chromium fullscreen regression.
 
+### v1.1.4 verification evidence
+
+The v1.1.4 release is a source-level maintenance release on v1.1.3 with no
+new binaries. Verification executed for this release:
+
+- **Frontend unit tests:** `npm --prefix frontend run test:unit` — all test
+  files pass, including `tests/sessions.test.jsx` (session listing, revoke,
+  revoke-all-others, current-session protection, unauthorised access,
+  cross-user prevention) and `tests/security-regressions.test.jsx` (ZIP
+  dedup and paginated folder listing).
+- **Backend tests:** `node test/session-management.test.js` (8/8 pass) and
+  `node test/file-operations-zip.test.js` (6/6 pass) cover session listing,
+  revocation, unauthorised access, cross-user prevention, current-session
+  handling, administrator permissions, error handling, ZIP entry-name
+  deduplication, nested folders and case-insensitive collisions.
+- **ZIP integration tests:** `backend/test/file-operations-zip-integration.test.js`
+  (6/6 pass) inspects real ZIP archives built by `archiver` and parsed with
+  `yauzl`, verifying all entries are unique, extensions are preserved, nested
+  folder structure is intact, and all expected file contents are present.
+- **Rust security audit:** `cargo audit` against both
+  `native/transport/Cargo.lock` and `native/src-tauri/Cargo.lock` reports no
+  security advisories after upgrading `zbus` 6.8.0 → 6.9.0 (fixes
+  RUSTSEC-2026-0724). Remaining yanked-crate warnings are not advisories.
+- **Native checks:** `cargo fmt --check`, `cargo test --locked`
+  (transport), `cargo check --locked` (src-tauri) all pass.
+- **Release archive tests:** `scripts/test-release-archive.sh` verifies the
+  built server ZIP contains expected files and no private/generated data.
+- **Privacy and secret-scanning checks:** `scripts/privacy-gates.sh`,
+  Gitleaks and Semgrep pass against the final tree.
+- **Dependency and licence audits:** `npm audit` (root, frontend, native)
+  and third-party licence notice generation pass.
+- **CI:** All 7 checks pass on push and pull request (backend, frontend,
+  packaging, native/Rust, audit, dependency/secret audits, licence inventory).
+
 ### v1.1.3 verification evidence
 
 The v1.1.3 release is a server and Linux desktop bugfix release on v1.1.2.

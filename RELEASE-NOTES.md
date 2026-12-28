@@ -1,4 +1,41 @@
 # DumpBox release notes
+## 1.1.4 — 2026-12-28
+
+**Status: published.** Source-level maintenance release on v1.1.3: no
+schema migration, no data conversion, and no new server or desktop binaries
+are published — existing v1.1.3 installations continue running without
+changes. The release is tagged `v1.1.4` on GitHub Releases; see
+`CHANGELOG.md` for the full change list.
+
+### What's fixed
+
+- **Session management.** New Settings → Security → Manage sessions screen
+  lists active sessions, marks the current session, shows device/browser
+  information, creation time, last activity and expiration, and allows
+  individual session revocation or revoking all other sessions without
+  signing out of the current device. Includes frontend and backend tests
+  covering listing, revocation, unauthorized access, cross-user prevention,
+  current-session handling and administrator permissions.
+- **ZIP download deduplication.** `uniqueArchiveEntryName` guarantees
+  collision-free ZIP entry names across `/api/files/zip` and share downloads.
+  Duplicate names receive deterministic suffixed names (e.g. `report (1).pdf`)
+  while preserving extensions, folder structure and case-insensitive Windows
+  safety. Includes unit and integration tests verifying all entries are unique
+  and all expected file contents are present.
+- **Documentation.** Release docs updated to identify v1.1.4 as the current
+  release; build instructions and testing evidence clarified.
+- **Rust security audit.** `cargo audit` added to CI against both Cargo
+  lockfiles; `zbus` upgraded 6.8.0 → 6.9.0 (fixes RUSTSEC-2026-0724).
+  `rand` is not upgraded to 0.10 due to dependency constraints with
+  `num-bigint-dig` and `oo7`.
+- **CI.** Security audit job added; all 7 checks pass on push and pull request.
+
+### Installing / upgrading
+
+No upgrade is required for existing v1.1.3 installations. No forced
+reinstall, database migration, storage directory change or credential reset
+is needed.
+
 ## 1.1.3 — 2026-12-16
 
 **Status: published with this release.** Bugfix release on v1.1.2: no

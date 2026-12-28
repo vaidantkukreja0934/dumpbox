@@ -1,4 +1,4 @@
-# Known limitations (v1.1.3)
+# Known limitations (v1.1.4)
 
 These are real, documented limits of the current release, not hidden bugs.
 They are listed plainly so you can decide whether dumpbox fits your needs.

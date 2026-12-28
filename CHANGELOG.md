@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.1.4] — 2026-12-28
+
+Source-level maintenance release on v1.1.3. No schema migration, no data
+conversion, and no new server or desktop binaries are published — existing
+v1.1.3 installations continue running without changes.
+
+- **Session management.** Settings → Security → Manage sessions lists active
+  sessions, marks the current session, shows expiry information, and allows
+  individual revocation or revoking all other sessions without signing out of
+  the current device. Administrator endpoints for viewing and revoking a
+  user's sessions are integrated into the existing session endpoints.
+- **ZIP download deduplication.** `uniqueArchiveEntryName` guarantees
+  collision-free ZIP entry names across `/api/files/zip` and share downloads.
+  Duplicate names receive deterministic suffixes (e.g. `report (1).pdf`) while
+  preserving extensions, folder structure and case-insensitive Windows safety.
+- **Documentation.** Release docs updated to identify v1.1.4 as the current
+  release; build instructions and testing evidence clarified.
+- **Rust security audit.** `cargo audit` added to CI against both Cargo
+  lockfiles; `zbus` upgraded 6.8.0 → 6.9.0 (fixes RUSTSEC-2026-0724).
+  `rand` is not upgraded to 0.10 due to dependency constraints with
+  `num-bigint-dig` and `oo7`.
+- **CI.** Security audit job added; all 7 checks pass on push and pull request.
+
 ## [1.1.3] — 2026-12-16
 
 Bugfix release on v1.1.2: no schema migration, no data conversion, and the
