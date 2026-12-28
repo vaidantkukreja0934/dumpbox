@@ -9,6 +9,31 @@ function safeArchiveEntryName(value){
   return parts.join('/')||'file';
 }
 
+/* Sanitize a ZIP entry name and guarantee it is unique among names already
+   used in this archive. Case-insensitive matching prevents Windows clients
+   from seeing entries that overwrite each other. Duplicate names receive a
+   deterministic suffix such as "report (1).pdf" while keeping the original
+   extension and any folder structure. */
+function uniqueArchiveEntryName(value, used){
+  const safe=safeArchiveEntryName(value);
+  const key=safe.toLowerCase();
+  if(!used.has(key)){
+    used.add(key);
+    return safe;
+  }
+  const ext=path.extname(safe);
+  const base=safe.slice(0,-ext.length);
+  let n=1;
+  let candidate,ckey;
+  do{
+    candidate=base+" ("+n+")"+ext;
+    ckey=candidate.toLowerCase();
+    n++;
+  }while(used.has(ckey));
+  used.add(ckey);
+  return candidate;
+}
+
 module.exports = function fileOperationsDomain({
   app,
   db,
@@ -135,8 +160,9 @@ app.post('/api/files/zip',auth,(req,res)=>{
     if(files.length>256)return res.status(413).json({error:"A ZIP request can contain at most 256 files"});
     const opened=[];
     try{
+      const used=new Set();
       for(const item of files){
-        const zipName=safeArchiveEntryName(item.zipName);
+        const zipName=uniqueArchiveEntryName(item.zipName,used);
         opened.push({...item,zipName,stream:managedFiles.createReadStreamOwned(item.f,{area:'active'})});
       }
       if(!opened.length)return res.status(404).json({error:"No files found"});
@@ -180,3 +206,7 @@ app.post('/api/files/zip',auth,(req,res)=>{
 
 
 };
+
+
+module.exports.safeArchiveEntryName = safeArchiveEntryName;
+module.exports.uniqueArchiveEntryName = uniqueArchiveEntryName;

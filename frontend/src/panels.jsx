@@ -4,6 +4,7 @@ import{Modal,Avatar,api,fmt,dt,ACCENTS}from"./ui.jsx";
 
 import AppearancePanel from"./AppearancePanel.jsx";
 import {AdminApp} from "./admin.jsx";
+import SessionsPanel from"./SessionsPanel.jsx";
 import "./server-admin.css";
 
 function shrink(file,size=256){
@@ -201,6 +202,7 @@ const SECS=["Appearance","Files","Storage","Security","About"];
 export function Settings({prefs,setPrefs,storage,onClose,openProfile,logout,profile,toast}){
  const[s,setS]=useState("Appearance"),[sys,setSys]=useState(null);
  const paneRef=useRef(null);
+ const[sessionPanel,setSessionPanel]=useState(false);
  /* "center" = one steady window; "side" = a panel docked to the right so changes show live behind it. The choice applies to every section. */
  const[dock,setDock]=useState(()=>{try{return localStorage.getItem("dumpbox.settingsDock")==="side"?"side":"center"}catch{return"center"}});
  const toggleDock=()=>setDock(d=>{const n=d==="side"?"center":"side";try{localStorage.setItem("dumpbox.settingsDock",n)}catch{}return n});
@@ -232,9 +234,11 @@ export function Settings({prefs,setPrefs,storage,onClose,openProfile,logout,prof
    {s==="Security"&&<>
     <Row t="Account" d="Change your username, password or photo"><button className="btn sm" onClick={openProfile}>Open profile</button></Row>
     <Row t="Session" d="This browser stays signed in for 30 days"><button className="btn sm danger" onClick={logout}>Sign out</button></Row>
+    <Row t="Manage sessions" d="View and revoke active sessions on other devices"><button className="btn sm" onClick={()=>setSessionPanel(true)}>Manage sessions</button></Row>
     {window.__DUMPBOX_NATIVE__&&<Row t="Server connection" d="Switch to another dumpbox server or disconnect this device"><button className="btn sm" onClick={()=>{onClose();window.dispatchEvent(new Event("dumpbox:native-switch"))}}>Switch server</button></Row>}
    </>}
    {s==="About"&&<dl className="kv"><dt>dumpbox</dt><dd>Version {sys?.version||"..."}</dd><dt>Node.js</dt><dd>{sys?.node}</dd><dt>System</dt><dd>{sys?.platform}</dd><dt>Server uptime</dt><dd>{up}</dd></dl>}
    {s==="Server Admin"&&profile?.role==="ADMIN"&&<AdminApp embedded user={profile}/> }
+   {sessionPanel&&<SessionsPanel onClose={()=>setSessionPanel(false)} profile={profile} toast={toast}/>}
   </div></div></Modal>;
 }

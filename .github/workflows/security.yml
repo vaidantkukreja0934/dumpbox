@@ -28,9 +28,9 @@ jobs:
         shell: bash
         run: |
           status=0
-          npm audit --audit-level=high || status=1
-          (cd frontend && npm audit --audit-level=high) || status=1
-          (cd native && npm audit --audit-level=high) || status=1
+          npm audit --audit-level=moderate || status=1
+          (cd frontend && npm audit --audit-level=moderate) || status=1
+          (cd native && npm audit --audit-level=moderate) || status=1
           exit "$status"
       - name: Gitleaks (no committed secrets)
         if: always()
