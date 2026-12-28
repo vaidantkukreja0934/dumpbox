@@ -1,6 +1,6 @@
-import React,{useCallback,useEffect,useRef,useState}from"react";
-import{RefreshCw,Clock,UserCheck,ShieldAlert,LogOut,Trash2,X,CheckCircle2,AlertCircle,Info,Loader2,MoreHorizontal}from"lucide-react";
-import{Modal,Confirm,api,fmt,dt}from"./ui.jsx";
+import React,{useCallback,useEffect,useState}from"react";
+import{UserCheck,X,Loader2}from"lucide-react";
+import{Modal,Confirm,api,dt}from"./ui.jsx";
 
 const prefix = typeof location !== 'undefined' && (location.pathname.startsWith('/dumpbox/') || location.pathname === '/dumpbox') ? '/dumpbox' : '';
 
@@ -10,7 +10,6 @@ export function SessionsPanel({onClose,profile,toast}){
   const[error,setError]=useState(null);
   const[revoking,setRevoking]=useState(new Set());
   const[confirm,setConfirm]=useState(null);
-  const currentSidRef=useRef(null);
 
   const load=useCallback(async()=>{
     setLoading(true);setError(null);
@@ -37,12 +36,12 @@ export function SessionsPanel({onClose,profile,toast}){
     }catch(e){
       setError(e.message||"Could not revoke session");
     }finally{setRevoking(s=>{const n=new Set(s);n.delete(id);return n;});}
-  },[]);
+  },[revoking,toast]);
 
   const revokeOthers=useCallback(async()=>{
     const others=sessions.filter(s=>!s.current);
     if(!others.length){toast("No other sessions to revoke.","ok");return;}
-    if(!confirm(`Revoke ${others.length} other session${others.length===1?"":"s"}? You will stay signed in on this device.`))return;
+    if(!window.confirm(`Revoke ${others.length} other session${others.length===1?"":"s"}? You will stay signed in on this device.`))return;
     setRevoking(new Set(others.map(s=>s.id)));
     let failed=0;
     for(const s of others){
@@ -51,7 +50,7 @@ export function SessionsPanel({onClose,profile,toast}){
     setSessions(s=>s.filter(x=>x.current));
     toast(failed?`Revoked ${others.length-failed} of ${others.length} session(s). ${failed} failed.`:"All other sessions revoked.","ok");
     setRevoking(new Set());
-  },[sessions]);
+  },[sessions,toast]);
 
   const formatSession=s=>{
     const now=Date.now();
@@ -100,7 +99,7 @@ export function SessionsPanel({onClose,profile,toast}){
        </div>
       </div>}
      )}
-     <div style={{marginTop:14,paddingTop:14,borderTop:"1px solid var(--border)}}"}>
+     <div style={{marginTop:14,paddingTop:14,borderTop:"1px solid var(--border)"}}>
       <button className="btn sm danger" disabled={revoking.size>0||sessions.filter(s=>!s.current).length===0} onClick={revokeOthers}>
        {revoking.size>0?<Loader2 size={13} className="spin"/>:"Revoke all other sessions"}
       </button>
@@ -121,6 +120,8 @@ export function SessionsPanel({onClose,profile,toast}){
     danger:true,
     label:"Revoke",
     run:()=>{setConfirm(null);revoke(confirm.id,false);}
-   }}onClose={()=>setConfirm(null)}/>
+   }}onClose={()=>setConfirm(null)}/>}
   </Modal>;
-};
+}
+
+export default SessionsPanel;
