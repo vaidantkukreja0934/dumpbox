@@ -31,8 +31,9 @@ They are listed plainly so you can decide whether dumpbox fits your needs.
 - Signing out without a connection to the server clears this device's saved
   credential, but the server session it created can remain valid until it
   expires (up to 30 days). To end that session immediately, sign out while
-  online. A signed-in session list/revocation screen is not shipped in the UI;
-  the underlying session endpoints exist but are not exposed in Server Admin.
+  online. A signed-in session list/revocation screen is available in Settings
+  → Security → Manage sessions; the underlying session endpoints are also
+  exposed in Server Admin for administrators.
 - A brand-new server must be set up once in a browser. The desktop client joins
   an existing server; it does not contain a first-run account-creation form.
 - Host Samba provisioning, kernel project quotas and fanotify watching are
@@ -40,8 +41,8 @@ They are listed plainly so you can decide whether dumpbox fits your needs.
   enabled; they remain host-operator responsibilities.
 - Remote access requires your own reverse proxy or VPN; dumpbox does not set
   that up for you.
-- ZIP downloads with duplicate file names can produce duplicate entries; this
-  is a low-impact known issue.
+- ZIP downloads assign unique entry names when files share a name, so no two
+  entries in a ZIP archive have the same path.
 - The note editor can briefly show "Unsaved changes" before settling to
   "Saved".
 - Separate-device Tailscale transfer and a real multi-gigabyte per-file Drop

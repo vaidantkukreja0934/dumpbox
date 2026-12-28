@@ -1,6 +1,6 @@
 # Build and release
 
-This page describes how the DumpBox 1.1.1 artefacts are produced. It is a
+This page describes how the DumpBox 1.1.3 artefacts are produced. It is a
 maintainer guide, not a user installation guide.
 
 > Nothing in this document publishes anything. Building creates local files
@@ -14,17 +14,16 @@ maintainer guide, not a user installation guide.
 | --- | --- |
 | Repository | `dumpbox` |
 | Product | DumpBox |
-| Server version | `1.1.1` (unchanged by the 1.1.2 desktop release) |
-| Desktop version | `1.1.2` |
-| Git tag | `v1.1.2` |
-| Server archive | `dumpbox-server-1.1.1.zip` (published unchanged on the v1.1.1 release) |
-| Debian package | `dumpbox-client_1.1.2_amd64.deb` |
-| AppImage | `dumpbox-1.1.2-x86_64.AppImage` |
+| Server version | `1.1.3` |
+| Desktop version | `1.1.3` |
+| Git tag | `v1.1.3` |
+| Server archive | `dumpbox-server-1.1.3.zip` |
+| Debian package | `dumpbox-client_1.1.3_amd64.deb` |
+| AppImage | `dumpbox-1.1.3-x86_64.AppImage` |
 | Checksums | `release/SHA256SUMS` |
 | Release notes | `RELEASE-NOTES.md` |
 
-The 1.1.2 release publishes the desktop packages; the server payload is
-unchanged from the v1.1.1 release and is not rebuilt or re-labelled.
+The 1.1.3 release publishes the server and desktop packages.
 
 The version is declared in `package.json`, `frontend/package.json`,
 `native/package.json`, `native/src-tauri/tauri.conf.json` and
@@ -78,7 +77,7 @@ bash deploy/server/build-server-zip.sh
 ```
 
 The script copies only explicit source paths into a staging directory and
-writes `release/dumpbox-server-1.1.1.zip`. It refuses to overwrite an existing
+writes `release/dumpbox-server-1.1.3.zip`. It refuses to overwrite an existing
 ZIP or `release/SHA256SUMS`, so remove the old files deliberately if you are
 rebuilding. The combined `SHA256SUMS` is generated later at release freeze time
 (Section 4).
@@ -120,9 +119,9 @@ copy the two files to `release/` using the exact public names above:
 
 ```sh
 cp native/src-tauri/target/release/bundle/appimage/*.AppImage \
-   release/dumpbox-1.1.2-x86_64.AppImage
+   release/dumpbox-1.1.3-x86_64.AppImage
 cp native/src-tauri/target/release/bundle/deb/*.deb \
-   release/dumpbox-client_1.1.2_amd64.deb
+   release/dumpbox-client_1.1.3_amd64.deb
 ```
 
 The AppImage is the primary client download. The `.deb` is an additional
@@ -151,7 +150,7 @@ To regenerate after replacing an artefact:
 
 ```sh
 cd release
-sha256sum dumpbox-server-1.1.1.zip > SHA256SUMS
+sha256sum dumpbox-server-1.1.3.zip > SHA256SUMS
 sha256sum -c SHA256SUMS
 ```
 
@@ -198,16 +197,16 @@ bash scripts/test-isolated.sh
 bash scripts/test-privacy-gates.sh
 bash scripts/test-source-manifest.sh
 (cd release && sha256sum -c SHA256SUMS)
-unzip -t release/dumpbox-server-1.1.1.zip
+unzip -t release/dumpbox-server-1.1.3.zip
 ```
 
 Also inspect, do not just trust the tests:
 
-- `unzip -l release/dumpbox-server-1.1.1.zip` — no `.env`, database, private
+- `unzip -l release/dumpbox-server-1.1.3.zip` — no `.env`, database, private
   report, `node_modules` or home-directory paths.
-- The 1.1.2 desktop packages are inspected after build (`.desktop` name,
+- The 1.1.3 desktop packages are inspected after build (`.desktop` name,
   launcher metadata, AppImage payload, checksums); see
-  `docs/TESTING.md` v1.1.2 evidence.
+  `docs/TESTING.md` v1.1.3 evidence.
 - The 1.1.0 desktop packages remain published on the 1.1.0 release as a
   rollback option; they are not rebuilt or re-uploaded.
 
@@ -217,21 +216,23 @@ The build is lockfile-pinned but **not byte-for-byte reproducible**. Tauri and
 AppImage tooling embed timestamps and build paths. A second build on another
 machine can produce different bytes with the same behaviour.
 
-What is verified for 1.1.2 (desktop):
+What is verified for 1.1.3:
 
-- Both client packages were rebuilt from the tagged v1.1.2 source with the
+- Both client packages were rebuilt from the tagged v1.1.3 source with the
   committed lockfiles; their `SHA256SUMS` match the uploaded assets, and the
-  packages report version 1.1.2.
+  packages report version 1.1.3.
 - The launcher templates and built `.desktop` files show `Name=dumpbox` and
   `StartupWMClass=dumpbox`; `desktop-file-validate` passes.
 - The bundled webview assets carry the PDF fullscreen fix (fallback string
-  present); the frontend unit suite (342 tests) passes.
-
-What is verified for 1.1.1:
-
+  present); the frontend unit suite passes.
+- Session management panel and ZIP entry-name deduplication are covered by
+  unit tests in `frontend/tests/sessions.test.jsx` and
+  `frontend/tests/security-regressions.test.jsx`, plus backend tests in
+  `backend/test/session-management.test.js` and
+  `backend/test/file-operations-zip.test.js`.
 - The server bundle is built from the tagged source with the root lockfile,
   its `SHA256SUMS` matches the uploaded asset, and the image reports version
-  1.1.1 and OCI label 1.1.1.
+  1.1.3 and OCI label 1.1.3.
 - The full automated suite and the real-browser PDF/fullscreen regression pass
   against the final image.
 

@@ -89,15 +89,18 @@ jobs:
           export DUMPBOX_SESSION_SECRET=ci-placeholder-not-a-real-secret
           docker compose -f deploy/server/docker-compose.yml config -q
       - name: Build and screen source archive
+        shell: bash
         run: |
-          bash scripts/test-privacy-gates.sh
-          bash scripts/test-source-manifest.sh
-          bash scripts/test-shell-backup-restore.sh
-          bash scripts/test-docker-install.sh
-          bash scripts/test-upgrade-rollback.sh
-          bash scripts/test-uninstall-profiles.sh
-          bash scripts/build-release.sh
-          bash scripts/test-release-archive.sh
+          status=0
+          bash scripts/test-privacy-gates.sh || status=1
+          bash scripts/test-source-manifest.sh || status=1
+          bash scripts/test-shell-backup-restore.sh || status=1
+          bash scripts/test-docker-install.sh || status=1
+          bash scripts/test-upgrade-rollback.sh || status=1
+          bash scripts/test-uninstall-profiles.sh || status=1
+          bash scripts/build-release.sh || status=1
+          bash scripts/test-release-archive.sh || status=1
+          exit "$status"
 
   native:
     name: Rust and Tauri client checks
@@ -145,17 +148,19 @@ jobs:
         shell: bash
         run: |
           status=0
-          npm audit --audit-level=high || status=1
-          (cd frontend && npm audit --audit-level=high) || status=1
-          (cd native && npm audit --audit-level=high) || status=1
+          npm audit --audit-level=moderate || status=1
+          (cd frontend && npm audit --audit-level=moderate) || status=1
+          (cd native && npm audit --audit-level=moderate) || status=1
           exit "$status"
       - name: Licence notices present
+        if: always()
         run: |
           test -f LICENSE
           test -f native/MPL-2.0.txt
           test -f docs/THIRD-PARTY-NOTICES.md
           test -f docs/THIRD-PARTY-LICENSE-TEXTS.md
       - name: Client bundle resources include licence payload
+        if: always()
         run: |
           node - <<'NODE'
           const fs = require('node:fs');

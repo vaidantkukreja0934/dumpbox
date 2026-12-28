@@ -84,9 +84,24 @@ describe("versioned API discovery", () => {
     expect(created.status).toBe(201);
     expect(created.body.data).toMatchObject({ name: folderName, path: folderName });
 
-    const listed = await admin.request("GET", "/api/v1/folders?path=FILES");
-    expect(listed.status).toBe(200);
-    expect(listed.body.data.folders.some(folder => folder.name === folderName)).toBe(true);
+    // Folder listings are paginated (default limit 50), so walk every page until
+    // the newly created folder appears or the pages run out.
+    let cursor = null;
+    let found = false;
+    for (let i = 0; i < 10; i++) {
+      const page = await admin.request(
+        "GET",
+        `/api/v1/folders?path=FILES&limit=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`
+      );
+      expect(page.status).toBe(200);
+      if (page.body.data.folders.some((folder) => folder.name === folderName)) {
+        found = true;
+        break;
+      }
+      cursor = page.body.data.page?.nextCursor ?? null;
+      if (!cursor) break;
+    }
+    expect(found).toBe(true);
 
     const unauthenticated = await globalThis.__realFetch(`${BASE}/api/v1/files`);
     expect(unauthenticated.status).toBe(401);
@@ -376,5 +391,36 @@ describe("password-protected previews", () => {
     );
     expect(viaPost.status).toBe(200);
     expect(viaPost.body.toString()).toContain(`preview body ${uniq}`);
+  });
+});
+
+describe("zip archive entry names are unique", () => {
+  it("renames same-named files so none overwrite another", async () => {
+    const aId = await uploadOk(admin, "report.pdf", `content A ${uniq}`);
+    const bId = await uploadOk(admin, "report.pdf", `content B ${uniq}`);
+
+    const zip = await admin.request("POST", "/api/files/zip", { files: [aId, bId] });
+    expect(zip.status).toBe(200, JSON.stringify(zip.body));
+    expect(Buffer.isBuffer(zip.body)).toBe(true);
+
+    const names = await zipEntries(zip.body);
+    // Both original names must appear, but as distinct entries.
+    expect(names.length).toBe(2);
+    expect(names).toContain("report.pdf");
+    expect(names.some(n => n === "report (1).pdf" || n === "report (1).PDF")).toBe(true);
+    expect(new Set(names.map(n => n.toLowerCase())).size).toBe(2, "entry names differ case-insensitively");
+  });
+
+  it("preserves subfolder structure and dedups across folders", async () => {
+    const aId = await uploadOk(admin, "notes.txt", `A ${uniq}`, "folder-a");
+    const bId = await uploadOk(admin, "notes.txt", `B ${uniq}`, "folder-b");
+
+    const zip = await admin.request("POST", "/api/files/zip", { files: [aId, bId] });
+    expect(zip.status).toBe(200);
+
+    const names = await zipEntries(zip.body);
+    expect(names.length).toBe(2);
+    expect(names).toContain("folder-a/notes.txt");
+    expect(names).toContain("folder-b/notes.txt");
   });
 });

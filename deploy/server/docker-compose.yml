@@ -11,7 +11,7 @@ services:
   server:
     image: ${DUMPBOX_SERVER_IMAGE:-dumpbox/server:1.1.3}
     build:
-      context: .
+      context: ../..
       dockerfile: Dockerfile
       # Build-time networking is separate from the runtime `network_mode` below.
       # The bundle is Linux-only, so build with host networking by default: the
