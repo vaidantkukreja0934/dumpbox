@@ -131,6 +131,12 @@ jobs:
           cargo fmt --manifest-path native/transport/Cargo.toml -- --check
           DUMPBOX_TEST_DISABLE_SECRET_SERVICE=1 cargo test --locked --manifest-path native/transport/Cargo.toml
           cargo check --locked --manifest-path native/src-tauri/Cargo.toml
+      - name: Install cargo-audit
+        run: cargo install cargo-audit
+      - name: Rust dependency security audit
+        run: |
+          cargo audit --manifest-path native/transport/Cargo.toml
+          cargo audit --manifest-path native/src-tauri/Cargo.toml
 
   audit:
     name: Dependency and licence checks

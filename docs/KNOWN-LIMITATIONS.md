@@ -49,8 +49,25 @@ They are listed plainly so you can decide whether dumpbox fits your needs.
   Room upload were not physically tested; bounded/automated evidence exists.
 - UI upload-cancel could not be driven by the test automation, although
   server-side cleanup of aborted uploads is proven.
-- `cargo-deny` was unavailable in the build environment; three Cargo advisory
-  warnings remain without direct fixes.
+## Rust dependency security
+
+- **RUSTSEC-2026-0724 (`zbus`) — fixed.** `zbus` (pulled in transitively through
+  `ashpd` → `oo7`) was vulnerable to a D-Bus header-field denial of service.
+  Fixed by upgrading `zbus` from `6.2.1`/`6.6.0` to `6.9.0` in both
+  `native/transport/Cargo.lock` and `native/src-tauri/Cargo.lock`. The advisory
+  is medium severity (5.5); the fix is compatible with the `zbus = "6.0"`
+  constraints in `ashpd` and `oo7` (both accept `>=6.0.0, <7.0.0`). No
+  database migration, storage change or user action is required.
+- **Yanked crate warnings (not security advisories).** `cargo audit` reports
+  `pin-project-lite`, `field-offset`, `serde`, `serde_core` and `serde_derive`
+  as yanked in `native/src-tauri/Cargo.lock`. Yanked crates were removed by
+  their authors from crates.io but are not vulnerabilities. They are transitive
+  dependencies; no direct fix is available without upgrading the crates that
+  require them, which is outside this maintenance cycle. They do not affect
+  runtime security.
+- Run `cargo audit` against both lockfiles as part of CI
+  (`.github/workflows/ci.yml`, `native` job) so regressions are caught on every
+  push and pull request.
 
 ## Testing boundaries
 

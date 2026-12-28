@@ -202,3 +202,122 @@ test('Non-admin cannot access admin session endpoints', async () => {
     server.closeAllConnections(); server.close(); db.close();
   }
 });
+
+
+test("Cross-user access: user cannot see another user's sessions via GET /api/sessions", async () => {
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dumpbox-session-mgmt-test-'));
+  const db = createDb(rootDir);
+  const { app } = boot(db);
+  const { server, port } = await listen(app);
+  try {
+    const aliceCookie = await login(port, 'alice');
+    const bobCookie = await login(port, 'bob');
+
+    // Bob creates a session, then Alice tries to list sessions - she only sees her own
+    const bobList = await request(port, 'GET', '/api/sessions', { cookie: bobCookie });
+    assert.equal(bobList.status, 200);
+    assert.equal(bobList.body.sessions.length, 1);
+
+    const aliceList = await request(port, 'GET', '/api/sessions', { cookie: aliceCookie });
+    assert.equal(aliceList.status, 200);
+    assert.equal(aliceList.body.sessions.length, 1);
+    assert.equal(aliceList.body.sessions[0].current, true);
+    // Alice's session is not Bob's session
+    assert.notEqual(aliceList.body.sessions[0].id, bobList.body.sessions[0].id);
+  } finally {
+    server.closeAllConnections(); server.close(); db.close();
+  }
+});
+
+test('DELETE /api/sessions/:id returns 404 for a session not owned by the caller', async () => {
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dumpbox-session-mgmt-test-'));
+  const db = createDb(rootDir);
+  const { app } = boot(db);
+  const { server, port } = await listen(app);
+  try {
+    const aliceCookie = await login(port, 'alice');
+    const bobCookie = await login(port, 'bob');
+
+    // Bob lists his sessions to get a handle
+    const bobList = await request(port, 'GET', '/api/sessions', { cookie: bobCookie });
+    assert.equal(bobList.status, 200);
+    const bobHandle = bobList.body.sessions[0].id;
+
+    // Alice tries to revoke Bob's session
+    const revoke = await request(port, 'DELETE', '/api/sessions/' + bobHandle, { cookie: aliceCookie });
+    assert.equal(revoke.status, 404, JSON.stringify(revoke.body));
+  } finally {
+    server.closeAllConnections(); server.close(); db.close();
+  }
+});
+
+test('Revoking current session invalidates it', async () => {
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dumpbox-session-mgmt-test-'));
+  const db = createDb(rootDir);
+  const { app } = boot(db);
+  const { server, port } = await listen(app);
+  try {
+    const cookie = await login(port, 'alice');
+
+    // List sessions - current session present
+    const list = await request(port, 'GET', '/api/sessions', { cookie });
+    assert.equal(list.body.sessions.length, 1);
+    assert.equal(list.body.sessions[0].current, true);
+    const sid = list.body.sessions[0].id;
+
+    // Revoke the current session
+    const revoke = await request(port, 'DELETE', '/api/sessions/' + sid, { cookie });
+    assert.equal(revoke.status, 200);
+
+    // The old cookie is now invalid (session destroyed)
+    const after = await request(port, 'GET', '/api/sessions', { cookie });
+    assert.equal(after.status, 401);
+  } finally {
+    server.closeAllConnections(); server.close(); db.close();
+  }
+});
+
+test('GET /api/sessions returns 503 when audit is unavailable', async () => {
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dumpbox-session-mgmt-test-'));
+  const db = createDb(rootDir);
+  const express = require('express');
+  const cookieParser = require('cookie-parser');
+  const { setupSession } = require('../core/auth');
+  const { requireAccountOwner, accountOwnerId } = require('../core/account-principal');
+  const registerSessionApi = require('../core/sessions');
+
+  const app = express();
+  app.use(express.json());
+  app.use(cookieParser());
+  setupSession(app, db);
+  app.use((req, res, next) => {
+    if (req.session?.user) {
+      req.authPrincipal = { type: 'session', user: req.session.user, sessionId: req.sessionID };
+    }
+    next();
+  });
+  registerSessionApi({ app, db, auth: (req, res, next) => {
+    if (!req.session?.user) return res.status(401).json({ error: 'Login required' });
+    next();
+  }, admin: (req, res, next) => {
+    if (!req.session?.user || req.session.user.role !== 'ADMIN') return res.status(403).json({ error: 'Admin required' });
+    next();
+  }, audit: {} }); // audit.record is undefined -> 503
+
+  app.post('/test-login', (req, res) => {
+    const u = db.prepare('SELECT id,username,role FROM users WHERE username=?').get(req.body.username);
+    if (!u) return res.status(401).json({ error: 'Unknown user' });
+    req.session.user = { id: u.id, username: u.username, role: u.role };
+    res.json({ ok: true });
+  });
+
+  const { server, port } = await listen(app);
+  try {
+    const cookie = await login(port, 'alice');
+    const r = await request(port, 'GET', '/api/sessions', { cookie });
+    assert.equal(r.status, 503);
+  } finally {
+    server.closeAllConnections(); server.close(); db.close();
+  }
+});
+

@@ -1,8 +1,10 @@
 const crypto = require('crypto');
 const { Readable } = require('node:stream');
+const path = require('node:path');
 const { verifyStoredPassword } = require('./password-verification');
 const { sendManagedFile, activeContentCspForMime } = require('./managed-file-http');
 const { parseExpirySeconds } = require('./share-expiry');
+const { uniqueArchiveEntryName } = require('./file-operations');
 
 function claimPublicDownload(db,row,req,audit,now=new Date().toISOString()){
  const table=row.share_type==="folder"?"folder_shares":row.share_type==="bundle"?"share_bundles":"shares";
@@ -54,25 +56,26 @@ function managedFileAvailable(row){
  finally{stream?.destroy()}
 }
 function appendManagedFiles(archive,files,res){
- for(const item of files){
-  const source=Readable.from((async function*(){
-   let stream;
-   try{
-    stream=managedFiles.createReadStreamOwned(item.row,{area:'active'});
-    for await(const chunk of stream)yield chunk;
-   }finally{stream?.destroy()}
-  })(),{objectMode:false});
-  source.once('error',error=>{
-   console.error('[DumpBox share ZIP] Managed file stream failed:',String(error.message||error).slice(0,200));
-   archive.abort();
-     if(!res.destroyed){
-      if(!res.headersSent)res.status(500).json({error:'Could not create ZIP'});
-      else res.destroy(error);
-     }
-  });
-  archive.append(source,{name:safeArchiveName(item.name)});
+  const used = new Set();
+  for(const item of files){
+   const source=Readable.from((async function*(){
+    let stream;
+    try{
+     stream=managedFiles.createReadStreamOwned(item.row,{area:'active'});
+     for await(const chunk of stream)yield chunk;
+    }finally{stream?.destroy()}
+   })(),{objectMode:false});
+   source.once('error',error=>{
+    console.error('[DumpBox share ZIP] Managed file stream failed:',String(error.message||error).slice(0,200));
+    archive.abort();
+      if(!res.destroyed){
+       if(!res.headersSent)res.status(500).json({error:'Could not create ZIP'});
+       else res.destroy(error);
+      }
+   });
+   archive.append(source,{name:uniqueArchiveEntryName(item.name, used)});
+  }
  }
-}
 function cleanupExpiredShares(){
  const now=new Date().toISOString();
  for(const table of ["shares","folder_shares","share_bundles"])
@@ -312,10 +315,10 @@ async function publicDownload(req,res){
    // ---------------- BUNDLE SHARE ----------------
 
    if(row.share_type==="bundle"){
-     const files=[],seen=new Set();
+      const files=[],seen=new Set(),used=new Set();
      for(const item of row.items||[]){
        if(item.item_type==="file"&&item.file_id&&!item.trashed_at){
-         if(managedFileAvailable({user_id:item.file_user_id,stored_name:item.stored_name,storage_root:item.file_storage_root,folder:item.file_folder})&&!seen.has(item.file_id)){seen.add(item.file_id);files.push({storedName:item.stored_name,name:String(item.original_name||"file").replace(/[\\/]/g,"_"),row:{user_id:item.file_user_id,stored_name:item.stored_name,storage_root:item.file_storage_root,folder:item.file_folder}});}
+          if(managedFileAvailable({user_id:item.file_user_id,stored_name:item.stored_name,storage_root:item.file_storage_root,folder:item.file_folder})&&!seen.has(item.file_id)){seen.add(item.file_id);files.push({storedName:item.stored_name,name:uniqueArchiveEntryName(String(item.original_name||"file").replace(/[\/]/g,"_"),used),row:{user_id:item.file_user_id,stored_name:item.stored_name,storage_root:item.file_storage_root,folder:item.file_folder}});}
        }else if(item.item_type==="folder"&&item.folder_path){
          const rows=db.prepare(`SELECT id,original_name,stored_name,folder,user_id,storage_root FROM files WHERE trashed_at IS NULL AND user_id=? AND (folder=? OR substr(folder,1,length(?))=?) ORDER BY folder COLLATE NOCASE,original_name COLLATE NOCASE`).all(row.user_id,item.folder_path,item.folder_path+"/",item.folder_path+"/");
          for(const f of rows){
@@ -323,7 +326,7 @@ async function publicDownload(req,res){
            if(!managedFileAvailable({user_id:f.user_id,stored_name:f.stored_name,storage_root:f.storage_root,folder:f.folder}))continue;
            seen.add(f.id);
            const rel=f.folder===item.folder_path?f.original_name:f.folder.slice(item.folder_path.length+1)+"/"+f.original_name;
-           files.push({storedName:f.stored_name,name:safeArchiveName(`${item.folder_path}/${rel}`),row:{user_id:f.user_id,stored_name:f.stored_name,storage_root:f.storage_root,folder:f.folder}});
+            files.push({storedName:f.stored_name,name:uniqueArchiveEntryName(safeArchiveName(`${item.folder_path}/${rel}`),used),row:{user_id:f.user_id,stored_name:f.stored_name,storage_root:f.storage_root,folder:f.folder}});
          }
        }
      }
@@ -372,12 +375,13 @@ async function publicDownload(req,res){
      );
 
      const files=[];
+     const used = new Set();
      for(const f of rows){
        if(!managedFileAvailable({user_id:f.user_id,stored_name:f.stored_name,storage_root:f.storage_root,folder:f.folder}))continue;
        const relativeFolder=f.folder===row.folder_path?'':f.folder.slice(row.folder_path.length+1);
        const safeOriginal=safeArchiveName(f.original_name||'file');
        const zipName=relativeFolder?`${relativeFolder}/${safeOriginal}`:safeOriginal;
-       files.push({storedName:f.stored_name,name:safeArchiveName(zipName),row:{user_id:f.user_id,stored_name:f.stored_name,storage_root:f.storage_root,folder:f.folder}});
+       files.push({storedName:f.stored_name,name:uniqueArchiveEntryName(zipName, used),row:{user_id:f.user_id,stored_name:f.stored_name,storage_root:f.storage_root,folder:f.folder}});
      }
      if(!files.length)return res.status(410).json({error:"The shared files are no longer available"});
 

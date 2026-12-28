@@ -134,6 +134,8 @@ Before building, run the native checks:
 cargo fmt --manifest-path native/src-tauri/Cargo.toml -- --check
 cargo test --locked --manifest-path native/transport/Cargo.toml
 cargo check --locked --manifest-path native/src-tauri/Cargo.toml
+cargo audit --manifest-path native/transport/Cargo.toml
+cargo audit --manifest-path native/src-tauri/Cargo.toml
 ```
 
 ## 4. Regenerate checksums
@@ -256,7 +258,8 @@ A clean second-machine build has not been performed. Do not claim it has.
 ## CI workflows
 
 - `.github/workflows/ci.yml` runs the isolated suite, frontend build and native
-  checks on pull requests.
+  checks (including `cargo audit` against both Cargo lockfiles) on pull
+  requests.
 - `.github/workflows/security.yml` runs the repository security checks.
 - `.github/workflows/release.yml` is manual (`workflow_dispatch`) and has
   `contents: read`. It builds the server ZIP in one job and the desktop packages

@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { PassThrough } = require('node:stream');
 const archiver = require('archiver');
+const { uniqueArchiveEntryName } = require('./file-operations');
 const { deleteUser: deleteAdminUser } = require('./user-admin-service');
 const { accountPasswordError } = require('./password-policy');
 
@@ -50,12 +51,6 @@ function parseSearchCursor(value) {
 }
 
 function encodeCursor(value) { return Buffer.from(JSON.stringify(value)).toString('base64url'); }
-
-function safeArchiveEntryName(value) {
-  const parts = String(value || '').replace(/\\/g, '/').split('/').filter(part =>
-    part && part !== '.' && part !== '..' && !/^[A-Za-z]:$/.test(part) && !/[\x00-\x1f\x7f]/.test(part));
-  return parts.join('/') || 'file';
-}
 
 const NOTE_V1_ROUTE_MAP = Object.freeze([
   { methods: ['GET', 'HEAD', 'POST'], path: /^\/api\/v1\/notes$/ },
@@ -984,9 +979,10 @@ module.exports = function apiV1({ app, db, auth, admin, audit, queue, bcrypt, pa
     try { folders = [...new Set(rawFolders.map(cleanFolderPath))]; }
     catch { return res.status(400).json({ error: { code: 'INVALID_PATH', message: 'Folder selection is invalid' } }); }
     const entries = new Map();
+    const used = new Set();
     const add = (row, zipName) => {
       if (!entries.has(Number(row.id))) {
-        const safeName = safeArchiveEntryName(zipName);
+        const safeName = uniqueArchiveEntryName(zipName, used);
         entries.set(Number(row.id), { row, zipName: safeName });
       }
     };
